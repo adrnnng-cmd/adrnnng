@@ -600,20 +600,53 @@ const refresher = polling
 let starting = false;
 let startFailedAt = 0;
 
+/** Live snapshot written into the initial HTML. Demo documents are ignored. */
+function readEmbeddedSnapshot() {
+  const node = document.getElementById('hkm-snapshot');
+  if (!node) return null;
+  try {
+    const doc = JSON.parse(node.textContent || '');
+    if (doc?.data_source !== 'live') return null;
+    return validateSnapshot(doc).ok ? doc : null;
+  } catch {
+    return null;
+  }
+}
+
 async function start() {
   if (starting) return;
   starting = true;
-  if (!state.data) body.innerHTML = '<p class="hkm-loading">資料載入中…</p>';
   try {
-    state.load = await loadData();
-    state.data = state.load.data;
-    startFailedAt = 0;
+    if (!state.data) {
+      const embedded = readEmbeddedSnapshot();
+      if (embedded) {
+        state.data = embedded;
+        state.load = { fellBack: false, data: embedded };
+        refresher?.seed();
+        render();
+      }
+    }
+    // Keep a server-rendered snapshot on screen. Only the empty shell shows the placeholder.
+    if (!state.data) body.innerHTML = '<p class="hkm-loading">資料載入中…</p>';
+    const loaded = await loadData();
+    // A live reading already on the page is never replaced by the demo file.
+    const keepLive = state.data?.data_source === 'live' && loaded?.data?.data_source !== 'live';
+    if (!keepLive) {
+      state.load = loaded;
+      state.data = loaded.data;
+      render();
+    }
     refresher?.seed();
-    render();
+    startFailedAt = 0;
   } catch (e) {
-    startFailedAt = Date.now();
-    renderError('請稍後再試，或重新整理此頁。');
-    console.warn('movers:', e);
+    if (state.data?.data_source === 'live') {
+      refresher?.seed();
+      startFailedAt = 0;
+    } else {
+      startFailedAt = Date.now();
+      renderError('請稍後再試，或重新整理此頁。');
+      console.warn('movers:', e);
+    }
   } finally {
     starting = false;
   }
