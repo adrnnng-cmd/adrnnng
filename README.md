@@ -183,11 +183,11 @@ on the site yet.
 | `HSI_BARS` | Pages project binding, namespace `f6577e29d4b249dea5a81b4f00443082` | KV keys `v1/1m/…` and `v1/results/…` |
 | `HSI_BARS_URL` | Worker or pack environment | Public base URL for that prefix |
 | `HSI_BARS_BASE` | `window.__HSI_BARS_BASE` or `<meta name="hsi-bars-base">` | Same base, read in the browser |
-| bar paths | `/backtest/data/hsi/` | `v1/1m/manifest.json`, `v1/1m/YYYY.bin`, optional `v1/1d/HSImain.csv` |
+| bar paths | `/backtest/data/hsi/` | `v1/1m/manifest-v2.json`, `v1/1m/YYYY.bin` (`v1/1m/2026v2.bin` for 2026), optional `v1/1d/HSImain.csv` |
 | result paths | `/backtest/data/hsi/` | `v1/results/{1\|5\|30\|60}m-{10\|11\|12\|13\|14}/all.json.gz` |
 
 `_routes.json` includes `/*` so `functions/_middleware.js` can 301 `utm_*` and other click ids on `news-chart.com` to the same path. `/latest`, `/backtesting`, `/hsi-lab`, and the `/hk-movers` page aliases stay excluded, so `_redirects` still owns them. A request with no tracking parameters calls `next()`, and the static page or the HSI Function answers as before.
-Minute objects are `v1/1m/YYYY.bin` (magic `HSI1`). Every equity and index on the page has daily bars
+Minute objects are `v1/1m/YYYY.bin` (magic `HSI1`). 2026 is `v1/1m/2026v2.bin`, and the catalog is `v1/1m/manifest-v2.json`. The old names still resolve to those keys; `v1/1m/2026.bin` and `v1/1m/manifest.json` are frozen and are not read. After this ships, purge `/backtest/data/hsi/v1/1m/2026.bin` and `/backtest/data/hsi/v1/1m/manifest.json` so a cached copy of the old pack (year bins use `Cache-Control: max-age=86400`) is not kept for a day. The v2 URLs are new, so they are not in that cache. Every equity and index on the page has daily bars
 in the site files. HSI futures daily, weekly, and monthly use `v1/1d/HSImain.csv` when that file is
 published. 1m, 5m, 30m, and 1h stay disabled for every other ticker, and choosing them locks the
 security to HSI futures. There is no 15-minute choice. The page never names a data vendor.

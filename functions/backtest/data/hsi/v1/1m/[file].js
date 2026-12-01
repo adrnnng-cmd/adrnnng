@@ -1,17 +1,33 @@
 // Public read of one HSI futures object from the Pages KV binding HSI_BARS.
 // Routes:
-//   GET /backtest/data/hsi/v1/1m/manifest.json
+//   GET /backtest/data/hsi/v1/1m/manifest-v2.json
 //   GET /backtest/data/hsi/v1/1m/YYYY.bin
-// Keys in KV match those paths under v1/1m/. The year packs stay out of git.
+//   GET /backtest/data/hsi/v1/1m/2026v2.bin
+// 2026 and the catalog read v1/1m/2026v2.bin and v1/1m/manifest-v2.json.
+// The old public names still resolve to those keys. The frozen KV keys
+// v1/1m/2026.bin and v1/1m/manifest.json are not read. Other years stay on
+// v1/1m/YYYY.bin. The year packs stay out of git.
+//
+// A cached GET of /backtest/data/hsi/v1/1m/2026.bin can keep the old pack for
+// a day (Cache-Control max-age=86400; manifest.json is max-age=300). The v2
+// names are new URLs, so they miss that cache. After publish, purge:
+//   /backtest/data/hsi/v1/1m/2026.bin
+//   /backtest/data/hsi/v1/1m/manifest.json
 
-const MANIFEST = 'manifest.json';
-const YEAR_PACK = /^\d{4}\.bin$/;
+import { HSI_ARCHIVE, hsiObjectKey } from '../../../../../../backtest/providers/hsi-archive.js';
+
+const MANIFEST_NAMES = new Set(['manifest.json', 'manifest-v2.json']);
+const YEAR_PACK = /^(\d{4})(v2)?\.bin$/;
 
 export function hsiPublicKey(file) {
   const name = Array.isArray(file) ? file[file.length - 1] : String(file ?? '');
-  if (name !== MANIFEST && !YEAR_PACK.test(name)) return null;
   if (name.includes('/') || name.includes('\\') || name.includes('..')) return null;
-  return `v1/1m/${name}`;
+  if (MANIFEST_NAMES.has(name)) return HSI_ARCHIVE.manifestKey;
+  const match = YEAR_PACK.exec(name);
+  if (!match) return null;
+  const key = hsiObjectKey(Number(match[1]));
+  if (match[2] === 'v2' && !key.endsWith('v2.bin')) return null;
+  return key;
 }
 
 function cacheControl(key) {

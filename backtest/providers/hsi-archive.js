@@ -1,6 +1,7 @@
 // Year-pack format for HSI futures 1-minute bars.
 //
 // Key:    v1/1m/YYYY.bin
+//         v1/1m/2026v2.bin for 2026. v1/1m/2026.bin is frozen in KV.
 // Header: 16 bytes, little-endian
 //   0  char[4]  magic "HSI1"
 //   4  uint8    version = 1
@@ -32,11 +33,13 @@ export const HSI_ARCHIVE = Object.freeze({
   recordBytes: RECORD,
   priceEncoding: 'float64-le',
   prefix: 'v1/1m/',
+  manifestKey: 'v1/1m/manifest-v2.json',
   timezone: 'Asia/Hong_Kong',
   binding: 'HSI_BARS',
 });
 
 export function hsiObjectKey(year) {
+  if (Number(year) === 2026) return 'v1/1m/2026v2.bin';
   return `v1/1m/${year}.bin`;
 }
 
