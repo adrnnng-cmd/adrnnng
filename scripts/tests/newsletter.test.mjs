@@ -9,20 +9,20 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 
 function visibleFinePrint(html) {
-  return html.replace(/<a href="https:\/\/buttondown\.com\/adrrr">Buttondown<\/a>/, 'Buttondown');
+  return html.replace(/<a href="https:\/\/buttondown\.com\/news-chart">Buttondown<\/a>/, 'Buttondown');
 }
 
 test('signup card posts to Buttondown with the locked copy', () => {
   const html = newsletterCardHtml();
-  assert.equal(NEWSLETTER.action, 'https://buttondown.com/api/emails/embed-subscribe/adrrr');
-  assert.equal(NEWSLETTER.subscribeUrl, 'https://buttondown.com/adrrr');
-  assert.match(html, /action="https:\/\/buttondown\.com\/api\/emails\/embed-subscribe\/adrrr"/);
+  assert.equal(NEWSLETTER.action, 'https://buttondown.com/api/emails/embed-subscribe/news-chart');
+  assert.equal(NEWSLETTER.subscribeUrl, 'https://buttondown.com/news-chart');
+  assert.match(html, /action="https:\/\/buttondown\.com\/api\/emails\/embed-subscribe\/news-chart"/);
   assert.match(html, /method="post"/);
   assert.match(html, /type="email"[^>]*name="email"[^>]*required|name="email"[^>]*required/);
   assert.match(html, /name="email"/);
   assert.match(html, /required/);
   assert.match(html, /type="hidden"[^>]*name="embed"[^>]*value="1"/);
-  assert.match(html, /href="https:\/\/buttondown\.com\/adrrr"/);
+  assert.match(html, /href="https:\/\/buttondown\.com\/news-chart"/);
   const text = visibleFinePrint(html);
   for (const line of [NEWSLETTER.eyebrow, NEWSLETTER.title, NEWSLETTER.body, NEWSLETTER.button, NEWSLETTER.fine, NEWSLETTER.disclaimer]) {
     assert.ok(text.includes(line), line);
@@ -34,7 +34,7 @@ test('signup card posts to Buttondown with the locked copy', () => {
 });
 
 function subscribeForms(html) {
-  return [...html.matchAll(/<form\b[^>]*embed-subscribe\/adrrr[\s\S]*?<\/form>/gi)].map((m) => m[0]);
+  return [...html.matchAll(/<form\b[^>]*embed-subscribe\/news-chart[\s\S]*?<\/form>/gi)].map((m) => m[0]);
 }
 
 function assertSubscribeForm(html) {
@@ -68,7 +68,7 @@ test('homepage strip, shared card, and tracker card use the signup outside news/
 
   for (const html of [home, backtest]) {
     assert.match(html, /id="newsletter"/);
-    assert.match(html, /action="https:\/\/buttondown\.com\/api\/emails\/embed-subscribe\/adrrr"/);
+    assert.match(html, /action="https:\/\/buttondown\.com\/api\/emails\/embed-subscribe\/news-chart"/);
     assert.match(html, /name="embed" value="1"/);
     assertSubscribeForm(html);
     for (const line of [NEWSLETTER.eyebrow, NEWSLETTER.title, NEWSLETTER.body, NEWSLETTER.button, NEWSLETTER.disclaimer]) {
@@ -84,7 +84,7 @@ test('homepage strip, shared card, and tracker card use the signup outside news/
   assert.match(missing, /data-newsletter="off"/);
 
   for (const html of [tracker, render]) {
-    assert.match(html, /action="https:\/\/buttondown\.com\/api\/emails\/embed-subscribe\/adrrr"/);
+    assert.match(html, /action="https:\/\/buttondown\.com\/api\/emails\/embed-subscribe\/news-chart"/);
     assert.match(html, /name="embed" value="1"/);
     assertSubscribeForm(html);
     assert.ok(visibleFinePrint(html).includes(NEWSLETTER.fine));

@@ -171,7 +171,7 @@ test('assemble-deploy writes the sitemap from the merged news tree', async () =>
     assert.match(archive, /name="description" content="News Chart 港股美股晨報往期全文。每朝 9 點前更新；訂閱 Newsletter 收最新盤前摘要。"/);
     assert.match(archive, /property="og:site_name" content="News Chart"/);
     assert.match(archive, /<title>[^<]*港股美股[^<]*<\/title>/);
-    assert.match(archive, /embed-subscribe\/adrrr/);
+    assert.match(archive, /embed-subscribe\/news-chart/);
   } finally {
     await rm(news, { recursive: true, force: true });
     await rm(out, { recursive: true, force: true });
