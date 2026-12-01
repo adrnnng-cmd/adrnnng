@@ -26,7 +26,7 @@ const TITLE = '港股異動｜升跌幅與近似影響度觀察 — News Chart';
 const H1 = '<h1>港股異動 <small>Movers</small></h1>';
 const SUBTITLE = '<p class="subtitle">港股異動與板塊熱力圖</p>';
 const CANONICAL = '<link rel="canonical" href="https://news-chart.com/movers/">';
-const DESCRIPTION = '恒生指數、恒生科技指數成分股與港股全市場的升跌幅榜、板塊熱力圖及全部成分股權重與升跌幅表，並附每隻異動股的最新相關新聞預覽。News Chart by ADRRR。';
+const DESCRIPTION = '查看今日港股升幅榜、跌幅榜與板塊熱力圖，涵蓋恒生指數、恒生科技指數成分股與港股全市場。資料為更新快照並在頁面標示時間，並非即時串流。News Chart by ADRRR。';
 const BREADCRUMB = '{"@type":"ListItem","position":2,"name":"港股異動","item":"https://news-chart.com/movers/"}';
 
 const NOW = Date.parse('2026-11-30T01:41:00Z');
@@ -51,7 +51,7 @@ function assertLocked(html, label) {
   assert.ok(html.includes(H1), `${label} h1`);
   assert.ok(html.includes(SUBTITLE), `${label} subtitle`);
   assert.equal((html.match(/<link rel="canonical" href="https:\/\/news-chart\.com\/movers\/">/g) || []).length, 1, `${label} canonical`);
-  assert.ok(html.includes(`content="${DESCRIPTION}"`), `${label} description`);
+  assert.equal(html.split(`content="${DESCRIPTION}"`).length - 1, 3, `${label} description/og/twitter`);
   assert.ok(html.includes(BREADCRUMB), `${label} breadcrumb`);
   assert.ok(html.includes('property="og:url" content="https://news-chart.com/movers/"'), `${label} og:url`);
 }
