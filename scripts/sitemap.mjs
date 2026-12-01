@@ -30,6 +30,8 @@ function walkHtml(dir, root, out = []) {
   for (const name of readdirSync(dir)) {
     if (SKIP_DIRS.has(name)) continue;
     const abs = join(dir, name);
+    const relHere = relative(root, abs).split('\\').join('/');
+    if (relHere === 'blog/posts') continue;
     const st = statSync(abs);
     if (st.isDirectory()) walkHtml(abs, root, out);
     else if (name.endsWith('.html')) {

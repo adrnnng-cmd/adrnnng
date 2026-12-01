@@ -10,6 +10,7 @@ import { staticChromeError } from './static-chrome.mjs';
 import { indexingHeaderErrors } from './headers.mjs';
 import { findIndexNowKey } from './indexnow.mjs';
 import { SITE_ORIGIN } from './seo-meta.mjs';
+import { blogDrift } from './blog.mjs';
 import { sitemapDrift } from './sitemap.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -241,6 +242,7 @@ else {
   if (!redirectRules.some((line) => line.startsWith('/hsi-lab /backtest/?strategy='))) err('_redirects must keep the /hsi-lab alias');
   if (!redirectRules.some((line) => line.startsWith('/hsi-lab/ /backtest/?strategy='))) err('_redirects must keep the /hsi-lab/ alias');
 }
+for (const problem of blogDrift(ROOT)) err(problem);
 for (const problem of sitemapDrift(ROOT)) err(problem);
 
 for (const n of notes) console.log(`  · ${n}`);

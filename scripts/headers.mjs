@@ -63,6 +63,8 @@ const INDEXABLE_SAMPLES = [
   '/blog/index.html',
   '/blog/hsi-constituents-weights/',
   '/blog/hsi-constituents-weights/index.html',
+  '/blog/hstech-constituents-weights/',
+  '/blog/hstech-constituents-weights/index.html',
   '/hsi-lab/',
   '/news/',
   '/news/index.html',

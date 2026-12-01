@@ -42,7 +42,7 @@ find "$out" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 # functions/ and _routes.json are part of the upload. Pages serves the HSI
 # year packs from KV at /backtest/data/hsi/; those bins are not in git.
 git ls-files -z \
-  | grep -zvE '^(\.github/|scripts/|backtest/tests/|\.gitignore$|package\.json$|.*\.md$)' \
+  | grep -zvE '^(\.github/|scripts/|backtest/tests/|blog/posts/|\.gitignore$|package\.json$|.*\.md$)' \
   | tar --null -cf - -T - | tar -xf - -C "$out"
 
 if [ -n "$news" ]; then
@@ -65,6 +65,9 @@ if [ -n "${ADRRR_DIGEST_DIR:-}" ] && [ -d "$ADRRR_DIGEST_DIR" ]; then
 elif [ -d "$root/../digest/data" ]; then
   digest_args=(--digest "$root/../digest/data")
 fi
+# Public /blog/ pages are rendered from blog/posts (not uploaded). seo-meta leaves them alone.
+node "$root/scripts/build-blog.mjs" --site "$out" --posts "$root/blog/posts"
+
 node "$root/scripts/home-preview.mjs" --site "$out" "${digest_args[@]}"
 
 # Organization + WebSite JSON-LD, locale, twitter:site, breadcrumbs, publisher.logo,
