@@ -1,0 +1,331 @@
+// Content-driven static blog. One post is a folder under blog/posts/<slug>/:
+//   post.json   metadata (title, description, dates, category, tags, faq, scripts)
+//   body.html   the article <main> contents (copy, charts, table, FAQ markup)
+//   *.js        post-only data and behaviour listed in post.scripts
+// blog/blog.json is the collection page. `node scripts/build-blog.mjs` writes
+// blog/index.html and blog/<slug>/index.html from that source. A second post
+// is a new folder; the shared template, CSS, and JSON-LD shape stay here.
+// postsPerPage pages the index when the list outgrows one page (page 1 is
+// /blog/, later pages are /blog/page/N/). Drafts (post.draft) are not published.
+
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { headerInner } from '../assets/js/chrome-html.js';
+import { SITE_ORIGIN } from './seo-meta.mjs';
+
+export const POSTS_PER_PAGE_DEFAULT = 24;
+const REQUIRED = ['slug', 'title', 'headline', 'description', 'summary', 'publishedAt', 'updatedAt', 'category', 'tags', 'readingMinutes', 'breadcrumb', 'faq', 'scripts'];
+
+export function zhDate(iso) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!match) throw new Error(`blog date must be YYYY-MM-DD, got ${iso}`);
+  return `${match[1]}年${Number(match[2])}月${Number(match[3])}日`;
+}
+
+export function pagePosts(posts, perPage = POSTS_PER_PAGE_DEFAULT) {
+  const size = Math.max(1, Number(perPage) || POSTS_PER_PAGE_DEFAULT);
+  const pages = [];
+  for (let i = 0; i < posts.length; i += size) pages.push(posts.slice(i, i + size));
+  return pages.length ? pages : [[]];
+}
+
+function esc(value) {
+  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function assertPost(meta, folder) {
+  for (const key of REQUIRED) {
+    if (meta[key] == null || meta[key] === '') throw new Error(`${folder}: post.json missing ${key}`);
+  }
+  if (meta.slug !== folder) throw new Error(`${folder}: post.json slug is ${meta.slug}`);
+  if (!/^[a-z0-9-]+$/.test(meta.slug)) throw new Error(`${folder}: slug must be kebab-case`);
+  zhDate(meta.publishedAt);
+  zhDate(meta.updatedAt);
+  if (!Number.isInteger(meta.readingMinutes) || meta.readingMinutes < 1) throw new Error(`${folder}: readingMinutes must be a positive integer`);
+  if (!Array.isArray(meta.tags) || !Array.isArray(meta.faq) || !Array.isArray(meta.scripts)) {
+    throw new Error(`${folder}: tags, faq, and scripts must be arrays`);
+  }
+  for (const item of meta.faq) {
+    if (!item || !item.q || !item.a) throw new Error(`${folder}: each faq item needs q and a`);
+  }
+  for (const file of meta.scripts) {
+    if (typeof file !== 'string' || file.includes('/') || file.includes('..')) throw new Error(`${folder}: script names stay inside the post folder`);
+  }
+}
+
+export function loadPosts(postsDir) {
+  if (!existsSync(postsDir)) throw new Error(`blog posts directory missing: ${postsDir}`);
+  const posts = [];
+  for (const name of readdirSync(postsDir)) {
+    const dir = join(postsDir, name);
+    if (!statSync(dir).isDirectory()) continue;
+    const metaPath = join(dir, 'post.json');
+    if (!existsSync(metaPath)) continue;
+    const meta = JSON.parse(readFileSync(metaPath, 'utf8'));
+    assertPost(meta, name);
+    const bodyPath = join(dir, 'body.html');
+    if (!existsSync(bodyPath)) throw new Error(`${name}: body.html missing`);
+    posts.push({ ...meta, dir, body: readFileSync(bodyPath, 'utf8') });
+  }
+  return posts
+    .filter((post) => !post.draft)
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug));
+}
+
+export function loadBlog(postsDir) {
+  const file = join(dirname(postsDir), 'blog.json');
+  if (!existsSync(file)) throw new Error(`blog collection metadata missing: ${file}`);
+  const blog = JSON.parse(readFileSync(file, 'utf8'));
+  for (const key of ['title', 'name', 'description', 'dek', 'kicker', 'h1']) {
+    if (!blog[key]) throw new Error(`blog.json missing ${key}`);
+  }
+  blog.ogImage = blog.ogImage || `${SITE_ORIGIN}/assets/brand/og-image.png`;
+  blog.postsPerPage = blog.postsPerPage || POSTS_PER_PAGE_DEFAULT;
+  return blog;
+}
+
+function registryOf(siteDir) {
+  return JSON.parse(readFileSync(join(siteDir, 'assets/tools.json'), 'utf8'));
+}
+
+function mast(registry, path) {
+  const inner = headerInner(registry, { path }).replace(/^/gm, '    ');
+  return `  <header class="mast" data-site-header>\n${inner}\n  </header>`;
+}
+
+const FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap';
+
+function head({ title, description, canonical, ogType, image, jsonLd }) {
+  return `<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
+  <link rel="canonical" href="${esc(canonical)}">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:site_name" content="News Chart">
+  <meta property="og:locale" content="zh_HK">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${esc(canonical)}">
+  <meta property="og:type" content="${esc(ogType)}">
+  <meta property="og:image" content="${esc(image)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:image" content="${esc(image)}">
+  <link rel="icon" href="/assets/brand/favicon.svg?v=nc-2026-11-13" type="image/svg+xml">
+  <link rel="icon" href="/assets/brand/favicon.ico?v=nc-2026-11-13" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="${FONTS}">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/blog.css">
+  <link rel="stylesheet" href="/assets/css/newsletter.css">
+  <script type="application/ld+json">
+${JSON.stringify(jsonLd, null, 2)}
+  </script>
+</head>`;
+}
+
+function articleJsonLd(post) {
+  const url = `${SITE_ORIGIN}/blog/${post.slug}/`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        '@id': `${url}#article`,
+        headline: post.headline,
+        name: post.headline,
+        description: post.description,
+        inLanguage: 'zh-Hant-HK',
+        datePublished: post.publishedAt,
+        dateModified: post.updatedAt,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+        url,
+        isAccessibleForFree: true,
+        author: { '@type': 'Organization', name: 'News Chart', url: `${SITE_ORIGIN}/` },
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${url}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: '首頁', item: `${SITE_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_ORIGIN}/blog/` },
+          { '@type': 'ListItem', position: 3, name: post.breadcrumb, item: url },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${url}#faq`,
+        mainEntity: post.faq.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
+      },
+    ],
+  };
+}
+
+function indexJsonLd(blog, posts) {
+  const url = `${SITE_ORIGIN}/blog/`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': ['CollectionPage', 'Blog'],
+        '@id': `${url}#page`,
+        name: blog.name,
+        headline: blog.name,
+        description: blog.description,
+        url,
+        inLanguage: 'zh-Hant-HK',
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: posts.map((post, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            url: `${SITE_ORIGIN}/blog/${post.slug}/`,
+            name: post.headline,
+          })),
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${url}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: '首頁', item: `${SITE_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: url },
+        ],
+      },
+    ],
+  };
+}
+
+function card(post) {
+  return `      <li>
+        <a class="post-card" href="/blog/${esc(post.slug)}/">
+          <p class="post-meta"><span>${esc(post.category)}</span><span>${esc(zhDate(post.publishedAt))}</span><span>約 ${post.readingMinutes} 分鐘閱讀</span></p>
+          <h2>${esc(post.headline)}</h2>
+          <p>${esc(post.summary)}</p>
+          <span class="post-go">閱讀文章 →</span>
+        </a>
+      </li>`;
+}
+
+export function renderIndex(blog, posts, registry) {
+  const canonical = `${SITE_ORIGIN}/blog/`;
+  return `<!doctype html>
+<html lang="zh-Hant-HK">
+${head({
+    title: blog.title,
+    description: blog.description,
+    canonical,
+    ogType: 'website',
+    image: blog.ogImage,
+    jsonLd: indexJsonLd(blog, posts),
+  })}
+<body>
+${mast(registry, '/blog/')}
+
+  <main class="container">
+    <nav class="crumbs" aria-label="麵包屑">
+      <a href="/">首頁</a><span class="sep">/</span><span>Blog</span>
+    </nav>
+    <header class="hero">
+      <p class="kicker">${esc(blog.kicker)}</p>
+      <h1>${esc(blog.h1)}</h1>
+      <p class="dek">${esc(blog.dek)}</p>
+    </header>
+    <ul class="post-list">
+${posts.map(card).join('\n')}
+    </ul>
+  </main>
+
+  <footer data-site-footer></footer>
+  <script type="module" src="/assets/js/site.js"></script>
+</body>
+</html>
+`;
+}
+
+export function renderArticle(post, registry) {
+  const canonical = `${SITE_ORIGIN}/blog/${post.slug}/`;
+  const scripts = ['/assets/js/blog.js', ...(post.scripts || []).map((file) => `/blog/${post.slug}/${file}`), '/assets/js/site.js'];
+  const body = post.body.replace(/\s+$/, '');
+  return `<!doctype html>
+<html lang="zh-Hant-HK">
+${head({
+    title: post.title,
+    description: post.description,
+    canonical,
+    ogType: 'article',
+    image: post.ogImage || `${SITE_ORIGIN}/assets/brand/og-image.png`,
+    jsonLd: articleJsonLd(post),
+  })}
+<body>
+${mast(registry, `/blog/${post.slug}/`)}
+
+  <main class="container">
+${body}
+  </main>
+
+  <footer data-site-footer></footer>
+${scripts.map((src) => `  <script type="module" src="${src}"></script>`).join('\n')}
+</body>
+</html>
+`;
+}
+
+export function buildBlog(siteDir, { postsDir } = {}) {
+  const postsRoot = resolve(postsDir || join(siteDir, 'blog/posts'));
+  const blog = loadBlog(postsRoot);
+  const registry = registryOf(siteDir);
+  const posts = loadPosts(postsRoot);
+  const pages = pagePosts(posts, blog.postsPerPage);
+  const files = new Map();
+  pages.forEach((slice, index) => {
+    const html = renderIndex(blog, slice, registry);
+    const rel = index === 0 ? 'blog/index.html' : `blog/page/${index + 1}/index.html`;
+    files.set(rel, html);
+  });
+  for (const post of posts) {
+    files.set(`blog/${post.slug}/index.html`, renderArticle(post, registry));
+    for (const file of post.scripts) {
+      files.set(`blog/${post.slug}/${file}`, readFileSync(join(post.dir, file), 'utf8'));
+    }
+  }
+  return files;
+}
+
+export function writeBlog(siteDir, opts = {}) {
+  const files = buildBlog(siteDir, opts);
+  for (const [rel, data] of files) {
+    const abs = join(siteDir, rel);
+    mkdirSync(dirname(abs), { recursive: true });
+    writeFileSync(abs, data);
+  }
+  return files;
+}
+
+export function blogDrift(siteDir, opts = {}) {
+  let files;
+  try {
+    files = buildBlog(siteDir, opts);
+  } catch (error) {
+    return [error.message];
+  }
+  const problems = [];
+  for (const [rel, data] of files) {
+    const abs = join(siteDir, rel);
+    if (!existsSync(abs)) problems.push(`${rel} is missing (node scripts/build-blog.mjs)`);
+    else if (readFileSync(abs, 'utf8') !== String(data)) problems.push(`${rel} is stale (node scripts/build-blog.mjs)`);
+  }
+  return problems;
+}

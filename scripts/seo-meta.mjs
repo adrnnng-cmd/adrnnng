@@ -257,10 +257,18 @@ function editionCrumbName(html, ymd) {
   return 'Morning Report';
 }
 
+/** Blog HTML is hand-authored. Assemble must not rewrite its meta or JSON-LD. */
+export function isHandAuthoredBlog(rel) {
+  const norm = String(rel || '').replace(/\\/g, '/');
+  return norm === 'blog/index.html' || norm.startsWith('blog/');
+}
+
 export function stampHtml(html, { kind = 'home', crumb = '', url = '', ymd = '' } = {}) {
   // Chrome only. Does not change an existing canonical, og:url, or body.
   // Historical Morning Report HTML keeps the canonical the builder wrote.
   // Replacing those hosts is an explicit metadata pass after HTTPS, not --all.
+  // Blog pages keep their approved Article, FAQPage, CollectionPage and breadcrumbs.
+  if (kind === 'blog') return html;
   let out = html;
   out = ensureMeta(out, 'property', 'og:locale', LOCALE);
   out = ensureMeta(out, 'property', 'og:site_name', PRODUCT_NAME);
@@ -313,6 +321,7 @@ export function stampSite(siteDir) {
   }
   let stamped = 0;
   for (const job of jobs) {
+    if (isHandAuthoredBlog(job.rel)) continue;
     const abs = join(siteDir, job.rel);
     if (!existsSync(abs)) continue;
     const before = readFileSync(abs, 'utf8');

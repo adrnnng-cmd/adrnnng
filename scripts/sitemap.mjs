@@ -1,6 +1,8 @@
 // Build a sitemap index from the HTML files in a site directory.
 // News editions are /news/YYYYMMDD/index.html (the Morning Report layout).
 // A future section such as /hsi-lab/ is included when its index.html exists.
+// /blog/ and each /blog/{slug}/index.html are included the same way. Assemble
+// rewrites sitemap-pages.xml from those files, so the committed copy must list them.
 // Static member pages are any other HTML page under politician-tracker/.
 
 import { existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -28,6 +30,8 @@ function walkHtml(dir, root, out = []) {
   for (const name of readdirSync(dir)) {
     if (SKIP_DIRS.has(name)) continue;
     const abs = join(dir, name);
+    const relHere = relative(root, abs).split('\\').join('/');
+    if (relHere === 'blog/posts') continue;
     const st = statSync(abs);
     if (st.isDirectory()) walkHtml(abs, root, out);
     else if (name.endsWith('.html')) {

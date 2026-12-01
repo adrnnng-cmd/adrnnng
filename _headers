@@ -73,6 +73,15 @@
 /about/*
   ! X-Robots-Tag
 
+/blog
+  ! X-Robots-Tag
+
+/blog/
+  ! X-Robots-Tag
+
+/blog/*
+  ! X-Robots-Tag
+
 /hsi-lab
   ! X-Robots-Tag
 
