@@ -43,14 +43,14 @@ test('current pages use the News Chart wordmark and keep the live host', () => {
   assert.match(home, /news-chart\.com/);
 
   const backtest = read('backtest/index.html');
-  assert.match(backtest, /<title>Backtest · News Chart<\/title>/);
+  assert.match(backtest, /<title>港股美股策略回測｜恒指期貨 SuperTrend 與 TD Sequential — News Chart<\/title>/);
   assert.match(backtest, /property="og:site_name" content="News Chart"/);
   assert.match(backtest, /rel="canonical" href="https:\/\/news-chart\.com\/backtest\/"/);
   assert.match(backtest, /property="og:url" content="https:\/\/news-chart\.com\/backtest\/"/);
   assert.match(backtest, /src="\/assets\/brand\/news-chart-white\.svg"/);
 
   const tracker = read('politician-tracker/index.html');
-  assert.match(tracker, /<title>Politician Tracker · 政治人物持股動向 — News Chart<\/title>/);
+  assert.match(tracker, /<title>美國國會議員持股追蹤｜政治人物交易動向（STOCK Act） — News Chart<\/title>/);
   assert.match(tracker, /property="og:site_name" content="News Chart"/);
   assert.match(tracker, /rel="canonical" href="https:\/\/news-chart\.com\/politician-tracker\/"/);
   assert.match(tracker, /property="og:url" content="https:\/\/news-chart\.com\/politician-tracker\/"/);
