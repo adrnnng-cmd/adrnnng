@@ -25,8 +25,8 @@ export const RSS_HREF = `${SITE_ORIGIN}/news/feed.xml`;
 export const RSS_TITLE = `${PRODUCT_NAME} Morning Report`;
 
 const SECTION_PAGES = [
-  { rel: 'backtest/index.html', crumb: 'Backtest', url: `${SITE_ORIGIN}/backtest/` },
-  { rel: 'politician-tracker/index.html', crumb: 'Politician Tracker', url: `${SITE_ORIGIN}/politician-tracker/` },
+  { rel: 'backtest/index.html', crumb: '策略回測', url: `${SITE_ORIGIN}/backtest/` },
+  { rel: 'politician-tracker/index.html', crumb: '美國國會議員持股追蹤', url: `${SITE_ORIGIN}/politician-tracker/` },
   { rel: 'hsi-lab/index.html', crumb: 'Strategy Lab', url: `${SITE_ORIGIN}/hsi-lab/` },
 ];
 

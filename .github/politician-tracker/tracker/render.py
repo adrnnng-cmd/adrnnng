@@ -420,10 +420,10 @@ def render_page(cfg: dict, payload: dict, now: datetime) -> str:
 
     stale = '<span class="stale">Data may be stale — sources unavailable at last build</span>' if payload.get("stale") else ""
     robots = '<meta name="robots" content="noindex,nofollow,noarchive">' if site.get("noindex") else ""
-    title = "Politician Tracker · 政治人物持股動向 — News Chart"
+    title = "美國國會議員持股追蹤｜政治人物交易動向（STOCK Act） — News Chart"
     description = (
-        "STOCK Act disclosures from a VIP list of members of Congress, "
-        "plus any trade that hits Adrian's Watchlist. Updated daily."
+        "每日約早上 7:05（香港時間）更新美國國會議員 STOCK Act 交易申報，"
+        "追蹤重點政治人物持股與熱門美股買賣動向。News Chart by ADRRR。"
     )
     image = f"{origin}/assets/brand/og-image.png"
     seo = (
@@ -445,7 +445,7 @@ def render_page(cfg: dict, payload: dict, now: datetime) -> str:
         '<script type="application/ld+json" id="adrnnng-breadcrumb">'
         '{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":['
         f'{{"@type":"ListItem","position":1,"name":"Home","item":"{origin}/"}},'
-        f'{{"@type":"ListItem","position":2,"name":"Politician Tracker","item":"{canonical}"}}'
+        f'{{"@type":"ListItem","position":2,"name":"美國國會議員持股追蹤","item":"{canonical}"}}'
         ']}</script>\n'
         '<script type="application/ld+json" id="adrnnng-site">'
         '{"@context":"https://schema.org","@graph":['
@@ -458,7 +458,7 @@ def render_page(cfg: dict, payload: dict, now: datetime) -> str:
     empty_hidden = " hidden" if trades else ""
     weekday = WEEKDAYS[today.weekday()]
 
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+    return f"""<!doctype html><html lang="zh-Hant-HK"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 {robots}<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#000000">
 {seo}<link rel="icon" href="/assets/brand/favicon.svg?v=nc-2026-11-13" type="image/svg+xml">
@@ -476,7 +476,7 @@ def render_page(cfg: dict, payload: dict, now: datetime) -> str:
 <main class="wrap">
 <section class="edition">
 <div class="kicker">Trackers<span class="sep">/</span>追蹤器</div>
-<h1>Politician Tracker<span class="zh">政治人物持股動向</span></h1>
+<h1>美國國會議員持股追蹤<span class="zh">Politician Tracker</span></h1>
 <p class="dek">STOCK Act disclosures · VIP list + Watchlist overlap</p>
 <div class="byl"><span>Updated <span class="num">{_e(stamp)}</span></span><span>Window since <span class="num">{_e(payload['window_start'])}</span></span><span>Sorted by newest disclosure</span><a href="#vip" class="whylink">Why these VIPs? ↓</a>{stale}</div>
 </section>
