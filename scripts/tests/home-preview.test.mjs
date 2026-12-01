@@ -115,7 +115,7 @@ test('archive patch aligns the title, adds the description, and is idempotent', 
   assert.match(once, /<title>港股美股盤前早報 往期｜HK &amp; US Stocks Morning Report Archive — News Chart<\/title>/);
   assert.match(once, /property="og:site_name" content="News Chart"/);
   assert.match(once, new RegExp(`name="description" content="${ARCHIVE_DESCRIPTION}"`));
-  assert.match(once, /embed-subscribe\/adrrr/);
+  assert.match(once, /embed-subscribe\/news-chart/);
   assert.match(once, /\/assets\/css\/newsletter\.css/);
   assert.doesNotMatch(once, /晨報摘要 · 往期 Archive/);
 });

@@ -197,8 +197,8 @@ for (const [file, canonical] of indexable) {
   if (!html.includes(`"@id":"${SITE_ORIGIN}/#organization"`)) err(`${file}: Organization @id must use ${SITE_ORIGIN}`);
   if (html.includes('https://adrnnng.com')) err(`${file}: absolute public URL still uses https://adrnnng.com`);
   if (file === 'index.html') {
-    if (!html.includes('https://buttondown.com/api/emails/embed-subscribe/adrrr')) err('index.html must keep the Buttondown /adrrr sender');
-    if (!html.includes('https://buttondown.com/adrrr')) err('index.html must keep the Buttondown /adrrr subscribe link');
+    if (!html.includes('https://buttondown.com/api/emails/embed-subscribe/news-chart')) err('index.html must keep the Buttondown /news-chart sender');
+    if (!html.includes('https://buttondown.com/news-chart')) err('index.html must keep the Buttondown /news-chart subscribe link');
   }
   for (const prop of ['og:title', 'og:description', 'og:url', 'og:image']) {
     if (!html.includes(`property="${prop}"`)) err(`${file}: missing ${prop}`);

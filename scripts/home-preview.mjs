@@ -336,13 +336,13 @@ export function patchNewsArchive(html) {
   out = upsertMeta(out, { kind: 'property', key: 'og:title', content: title });
   out = upsertMeta(out, { kind: 'name', key: 'twitter:title', content: title });
   out = upsertMeta(out, { kind: 'name', key: 'description', content: ARCHIVE_DESCRIPTION });
-  if (!/embed-subscribe\/adrrr/.test(out)) {
+  if (!/embed-subscribe\/news-chart/.test(out)) {
     const card = newsletterCardHtml();
     if (/<footer\b/i.test(out)) out = out.replace(/<footer\b/i, `${card}\n<footer`);
     else if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, `${card}\n</body>`);
     else out += `\n${card}\n`;
   }
-  if ((out.includes('id="newsletter"') || out.includes('embed-subscribe/adrrr')) && !out.includes('/assets/css/newsletter.css')) {
+  if ((out.includes('id="newsletter"') || out.includes('embed-subscribe/news-chart')) && !out.includes('/assets/css/newsletter.css')) {
     const link = '<link rel="stylesheet" href="/assets/css/newsletter.css">';
     if (/<head[^>]*>/i.test(out)) out = out.replace(/<head[^>]*>/i, (m) => `${m}\n${link}`);
     else out = `<head>${link}</head>\n${out}`;

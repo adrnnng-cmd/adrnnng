@@ -4,8 +4,8 @@
 // on the Buttondown newsletter, not as a per-form redirect field.
 
 export const NEWSLETTER = {
-  subscribeUrl: 'https://buttondown.com/adrrr',
-  action: 'https://buttondown.com/api/emails/embed-subscribe/adrrr',
+  subscribeUrl: 'https://buttondown.com/news-chart',
+  action: 'https://buttondown.com/api/emails/embed-subscribe/news-chart',
   strip: '喜歡今日早報？每朝 9 點前免費送到你的信箱 →',
   eyebrow: 'News Chart · NEWSLETTER',
   title: '每朝 9 點前，港美股早報直送信箱',

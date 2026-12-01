@@ -33,8 +33,8 @@ test('current pages use the News Chart wordmark and keep the live host', () => {
   assert.match(home, /aria-label="News Chart home"/);
   assert.match(home, /src="\/assets\/brand\/news-chart-white\.svg"/);
   assert.match(home, /title="News Chart Morning Report"/);
-  assert.match(home, /embed-subscribe\/adrrr/);
-  assert.match(home, /https:\/\/buttondown\.com\/adrrr/);
+  assert.match(home, /embed-subscribe\/news-chart/);
+  assert.match(home, /https:\/\/buttondown\.com\/news-chart/);
   assert.match(home, /2026年11月27日（五）/);
   assert.match(home, /href="\/news\/20261127\/"/);
   assert.match(home, /亞洲股市連升兩日，布蘭特原油站上96美元/);
@@ -87,7 +87,7 @@ test('shared chrome reads the registry name and does not draw the old wordmark',
   assert.match(home, /reg\?\.site\?\.name/);
   assert.match(card, /eyebrow: 'News Chart · NEWSLETTER'/);
   assert.match(card, /body: 'News Chart — 隔夜美股、港股盤前、經濟數據與異動股，5 分鐘掌握開市前重點。'/);
-  assert.match(card, /embed-subscribe\/adrrr/);
+  assert.match(card, /embed-subscribe\/news-chart/);
   assert.match(read('scripts/templates/tool/index.html'), /__TITLE__ · News Chart/);
   assert.match(read('llms.txt'), /^# News Chart/m);
   assert.match(read('llms.txt'), /ADRRR/);

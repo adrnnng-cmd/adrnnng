@@ -5,7 +5,7 @@ from datetime import datetime
 
 from tracker.render import render_page
 
-ACTION = "https://buttondown.com/api/emails/embed-subscribe/adrrr"
+ACTION = "https://buttondown.com/api/emails/embed-subscribe/news-chart"
 COPY = [
     "News Chart · NEWSLETTER",
     "每朝 9 點前，港美股早報直送信箱",
@@ -39,7 +39,7 @@ class NewsletterTests(unittest.TestCase):
         self.assertNotIn("target=", form)
         self.assertNotIn("redirect", form.lower())
         self.assertEqual(form.count('type="hidden"'), 1)
-        self.assertIn('href="https://buttondown.com/adrrr"', html)
+        self.assertIn('href="https://buttondown.com/news-chart"', html)
         self.assertIn('href="/assets/css/newsletter.css"', html)
         for line in COPY:
             self.assertIn(line, html)

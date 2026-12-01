@@ -500,7 +500,7 @@ document (`hstech.index.last`, `returns`, a few `members[].ret_*`) before announ
 
 This repo does not deploy, attach a domain, or edit DNS. News Analyst remains the only production assembler. `publish.sh` / `check_sections.sh` (outside this repo) fetch `main`, assemble this tree with `news/` and the `/latest` rules, and upload to Pages project `adrnnng`. A repo-only `wrangler pages deploy` replaces the deployment and deletes `news/` and `/latest`. Do not run it. Do not target project `adrnnng-bot-office`.
 
-Leave these identifiers as they are: Pages project `adrnnng`, the `HSI_BARS` KV binding and its namespace id, the IndexNow key file, `notify-host.yml` webhook secret names, Buttondown sender `https://buttondown.com/adrrr` and embed action `https://buttondown.com/api/emails/embed-subscribe/adrrr`, Buttondown mail records, `news@adrnnng.com` and any other mailbox, author Adrian Ng, the ADRRR name, wordmarks, and the tools.json tagline. X stays `https://x.com/adrnnng` and `twitter:site` stays `@adrnnng`.
+Leave these identifiers as they are: Pages project `adrnnng`, the `HSI_BARS` KV binding and its namespace id, the IndexNow key file, `notify-host.yml` webhook secret names, Buttondown sender `https://buttondown.com/news-chart` and embed action `https://buttondown.com/api/emails/embed-subscribe/news-chart`, Buttondown mail records, `news@adrnnng.com` and any other mailbox, author Adrian Ng, the ADRRR name, wordmarks, and the tools.json tagline. X stays `https://x.com/adrnnng` and `twitter:site` stays `@adrnnng`.
 
 ### Historical canonicals
 
