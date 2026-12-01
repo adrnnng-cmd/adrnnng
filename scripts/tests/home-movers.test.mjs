@@ -289,7 +289,7 @@ test('home doors lay out 2x2 at 1280 and one column at 390 with no overflow, cli
   }
   assert.equal(head.h1, '港股異動 Movers');
   assert.equal(head.sub, '港股異動與板塊熱力圖');
-  assert.deepEqual(head.footer, ['Backtest>/backtest/', 'Movers>/movers/', 'Politician Tracker>/politician-tracker/', 'Morning Report>/news/']);
+  assert.deepEqual(head.footer, ['Backtest>/backtest/', 'Movers>/movers/', 'Politician Tracker>/politician-tracker/', 'Morning Report>/news/', 'Blog>/blog/']);
   assert.deepEqual(head.nav, ['晨報>/news/', '港股異動>/movers/', '政治人物持股動向>/politician-tracker/', '策略回測>/backtest/']);
   await shot(sub, 'movers-subpage-1280.png', 'top');
   await sub.close();

@@ -1,0 +1,348 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { execFile } from 'node:child_process';
+import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import { promisify } from 'node:util';
+import { BLOG_LINK, TOP_NAV, headerInner } from '../../assets/js/chrome-html.js';
+import { applyHeaders } from '../headers.mjs';
+import { isHandAuthoredBlog, stampHtml, stampSite } from '../seo-meta.mjs';
+import { buildSitemaps, extractLocs } from '../sitemap.mjs';
+
+const exec = promisify(execFile);
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const read = (rel) => readFileSync(join(root, rel), 'utf8');
+const registry = JSON.parse(read('assets/tools.json'));
+
+const ARTICLE = 'blog/hsi-constituents-weights/index.html';
+const INDEX = 'blog/index.html';
+const TITLE = '恒生指數成分股與權重拆解｜2026年12月7日生效95隻名單 — News Chart';
+const H1 = '恒生指數成分股與權重拆解：2026年12月7日生效完整名單';
+const DESC = '拆解恒生指數點樣計、權重點樣左右升跌，並列出 2026 年 12 月 7 日生效的完整 95 隻成分股與模擬權重。資料來自恒生指數公司 2026 年 11 月 20 日季度檢討公告。';
+const CANON = 'https://news-chart.com/blog/hsi-constituents-weights/';
+const BANNED = /News Lab|V14 Capital|爭取|如發現錯誤，本站擬按公開資料核對並更正/;
+
+function jsonLdBlocks(html) {
+  return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+}
+
+function typesOf(node, out = []) {
+  if (!node || typeof node !== 'object') return out;
+  if (Array.isArray(node)) {
+    for (const item of node) typesOf(item, out);
+    return out;
+  }
+  for (const t of [].concat(node['@type'] || [])) if (typeof t === 'string') out.push(t);
+  if (node['@graph']) typesOf(node['@graph'], out);
+  return out;
+}
+
+test('blog index lists the HSI article with Traditional Chinese meta and collection schema', () => {
+  const html = read(INDEX);
+  assert.match(html, /<html lang="zh-Hant-HK">/);
+  assert.match(html, /<title>Blog｜港股研究筆記 — News Chart<\/title>/);
+  assert.match(html, /<h1>Blog<\/h1>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/news-chart\.com\/blog\/">/);
+  assert.match(html, /property="og:url" content="https:\/\/news-chart\.com\/blog\/"/);
+  assert.match(html, /property="og:locale" content="zh_HK"/);
+  assert.match(html, /property="og:title" content="Blog｜港股研究筆記 — News Chart"/);
+  assert.match(html, /name="twitter:title" content="Blog｜港股研究筆記 — News Chart"/);
+  assert.match(html, /name="description" content="[^"]+港股研究筆記[^"]+"/);
+  assert.match(html, /href="\/assets\/css\/blog\.css"/);
+  assert.match(html, /href="\/assets\/css\/theme\.css"/);
+  assert.match(html, /src="\/assets\/js\/site\.js"/);
+  assert.match(html, /data-site-header/);
+  assert.match(html, /<footer data-site-footer><\/footer>/);
+  assert.match(html, /港股專題/);
+  assert.match(html, /2026年12月1日/);
+  assert.match(html, /約 9 分鐘閱讀/);
+  assert.match(html, /<a class="post-card" href="\/blog\/hsi-constituents-weights\/">/);
+  assert.match(html, new RegExp(H1));
+  const types = typesOf(jsonLdBlocks(html)[0]);
+  assert.ok(types.includes('CollectionPage') && types.includes('Blog'));
+  assert.ok(types.includes('BreadcrumbList'));
+  assert.doesNotMatch(html, /FAQPage|adrnnng-site|twitter:site/);
+  assert.doesNotMatch(html, BANNED);
+});
+
+test('the HSI article keeps the approved head, 95 constituents, and article schema', () => {
+  const html = read(ARTICLE);
+  assert.match(html, /<html lang="zh-Hant-HK">/);
+  assert.match(html, new RegExp(`<title>${TITLE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<\\/title>`));
+  assert.match(html, new RegExp(`<h1>${H1}<\\/h1>`));
+  assert.match(html, new RegExp(`<meta name="description" content="${DESC.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}">`));
+  assert.match(html, new RegExp(`<link rel="canonical" href="${CANON}">`));
+  assert.match(html, new RegExp(`property="og:url" content="${CANON}"`));
+  assert.match(html, /property="og:type" content="article"/);
+  assert.match(html, /property="og:locale" content="zh_HK"/);
+  assert.match(html, new RegExp(`property="og:title" content="${TITLE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
+  assert.match(html, new RegExp(`name="twitter:description" content="${DESC.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
+  assert.match(html, /href="\/assets\/brand\/favicon\.svg\?v=nc-2026-11-13"/);
+  assert.match(html, /src="\/assets\/js\/site\.js"/);
+  assert.match(html, /src="\/assets\/js\/blog\.js"/);
+  assert.match(html, /src="\/blog\/hsi-constituents-weights\/hsi\.js"/);
+  assert.match(html, /href="\/assets\/css\/blog\.css"/);
+  assert.doesNotMatch(html, /data:image/);
+  assert.match(html, /港股美股早報，每朝 9 點前/);
+  assert.doesNotMatch(html, BANNED);
+  assert.doesNotMatch(html, /instagram|threads\.net|twitter\.com|x\.com/i);
+  const codes = [...html.matchAll(/data-code="(\d{4})"/g)].map((m) => m[1]);
+  assert.equal(codes.length, 95);
+  assert.equal(new Set(codes).size, 95);
+  assert.equal((html.match(/data-changed="1"/g) || []).length, 13);
+  assert.equal((html.match(/class="pill-faf"/g) || []).length, 13);
+  assert.match(html, /class="cell-wrap"/);
+  assert.doesNotMatch(html, /<t[dh] class="wrap"/);
+  assert.match(html, /class="table-wrap hsi-scroll"/);
+  assert.match(html, /class="dpill up">\+0\.63%/);
+  assert.match(html, /class="dpill down">-0\.25%/);
+  assert.match(html, /class="dpill up">\+1\.28%/);
+  const graph = jsonLdBlocks(html)[0];
+  const types = typesOf(graph);
+  assert.deepEqual(types.filter((t) => ['Article', 'BreadcrumbList', 'FAQPage'].includes(t)).sort(), ['Article', 'BreadcrumbList', 'FAQPage']);
+  const article = graph['@graph'].find((n) => n['@type'] === 'Article');
+  assert.equal(article.headline, H1);
+  assert.equal(article.description, DESC);
+  assert.equal(article.inLanguage, 'zh-Hant-HK');
+  assert.equal(article.datePublished, '2026-12-01');
+  assert.equal(article.author.name, 'News Chart');
+  const crumbs = graph['@graph'].find((n) => n['@type'] === 'BreadcrumbList').itemListElement.map((item) => item.name);
+  assert.deepEqual(crumbs, ['首頁', 'Blog', '恒生指數成分股與權重拆解']);
+  const faq = graph['@graph'].find((n) => n['@type'] === 'FAQPage');
+  assert.equal(faq.mainEntity.length, 6);
+  assert.doesNotMatch(html, /id="adrnnng-site"|id="adrnnng-breadcrumb"|twitter:site/);
+  const header = /<header\b[^>]*data-site-header[^>]*>([\s\S]*?)<\/header>/.exec(html)[1].trim();
+  assert.equal(header, headerInner(registry, { path: '/blog/hsi-constituents-weights/' }).replace(/^/gm, '    ').trim());
+  assert.deepEqual(TOP_NAV.map((item) => item.label), ['晨報', '港股異動', '政治人物持股動向', '策略回測']);
+  assert.equal(BLOG_LINK.href, '/blog/');
+});
+
+test('shared blog css keeps the delta column visible and the review cells off the layout wrap class', () => {
+  const css = read('assets/css/blog.css');
+  assert.match(css, /#hsi-table td\.c-delta[\s\S]*overflow:\s*visible/);
+  assert.match(css, /\.table td\.cell-wrap[\s\S]*white-space:\s*normal/);
+  assert.match(css, /\.hsi-scroll[\s\S]*overflow-x:\s*auto/);
+  assert.match(css, /--measure:\s*740px/);
+  assert.doesNotMatch(css, /\.wrap\s*\{[^}]*white-space:\s*normal/);
+  const js = read('blog/hsi-constituents-weights/hsi.js');
+  assert.match(js, /const HSI95 = \[/);
+  assert.equal((js.match(/"code":/g) || []).length, 95);
+  assert.match(read('assets/js/blog.js'), /export function initBlog/);
+  assert.doesNotMatch(read('assets/js/blog.js'), /HSI95|calc-stock/);
+});
+
+test('sitemap lists both blog URLs and seo-meta leaves their JSON-LD untouched', async () => {
+  const locs = extractLocs(read('sitemap-pages.xml'));
+  assert.ok(locs.includes('https://news-chart.com/blog/'));
+  assert.ok(locs.includes('https://news-chart.com/blog/hsi-constituents-weights/'));
+  const built = extractLocs(buildSitemaps(root).files['sitemap-pages.xml']);
+  assert.ok(built.includes('https://news-chart.com/blog/'));
+  assert.ok(built.includes('https://news-chart.com/blog/hsi-constituents-weights/'));
+  assert.equal(isHandAuthoredBlog('blog/index.html'), true);
+  assert.equal(isHandAuthoredBlog('blog/hsi-constituents-weights/index.html'), true);
+  assert.equal(isHandAuthoredBlog('index.html'), false);
+
+  const article = read(ARTICLE);
+  const index = read(INDEX);
+  assert.equal(stampHtml(article, { kind: 'blog' }), article);
+  assert.equal(stampHtml(index, { kind: 'blog' }), index);
+  const stampedAsSection = stampHtml(article, { kind: 'section', crumb: 'Blog', url: CANON });
+  assert.match(stampedAsSection, /id="adrnnng-site"/);
+  assert.notEqual(stampedAsSection, article);
+
+  const dir = await mkdtemp(join(tmpdir(), 'adrnnng-blog-'));
+  try {
+    for (const rel of ['index.html', INDEX, ARTICLE, '404.html']) {
+      const abs = join(dir, rel);
+      await mkdir(dirname(abs), { recursive: true });
+      await writeFile(abs, rel === 'index.html' ? '<html><head><title>Home</title></head><body></body></html>' : read(rel));
+    }
+    stampSite(dir);
+    assert.equal(await readFile(join(dir, ARTICLE), 'utf8'), article);
+    assert.equal(await readFile(join(dir, INDEX), 'utf8'), index);
+    const home = await readFile(join(dir, 'index.html'), 'utf8');
+    assert.match(home, /id="adrnnng-site"/);
+    assert.doesNotMatch(home, /FAQPage/);
+    const pages = buildSitemaps(dir).files['sitemap-pages.xml'];
+    assert.match(pages, /https:\/\/news-chart\.com\/blog\/</);
+    assert.match(pages, /https:\/\/news-chart\.com\/blog\/hsi-constituents-weights\//);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('assemble-deploy copies blog pages without rewriting their approved meta', async () => {
+  const news = await mkdtemp(join(tmpdir(), 'adrnnng-blog-news-'));
+  const out = await mkdtemp(join(tmpdir(), 'adrnnng-blog-out-'));
+  try {
+    await writeFile(join(news, 'index.html'), '<html><head><title>Archive</title></head></html>');
+    await exec('bash', ['scripts/assemble-deploy.sh', out, '--news', news], { cwd: root });
+    const article = await readFile(join(out, ARTICLE), 'utf8');
+    const index = await readFile(join(out, INDEX), 'utf8');
+    assert.equal(article, read(ARTICLE));
+    assert.equal(index, read(INDEX));
+    assert.match(article, /"@type": "FAQPage"/);
+    assert.match(article, /"@type": "Article"/);
+    assert.doesNotMatch(article, /id="adrnnng-site"|twitter:site/);
+    assert.match(index, /"CollectionPage"/);
+    assert.match(index, /"Blog"/);
+    const pages = await readFile(join(out, 'sitemap-pages.xml'), 'utf8');
+    assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/<\/loc>/);
+    assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hsi-constituents-weights\/<\/loc>/);
+    assert.match(await readFile(join(out, 'index.html'), 'utf8'), /href="\/blog\/">Blog<\/a>/);
+  } finally {
+    await rm(news, { recursive: true, force: true });
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
+test('blog HTML stays indexable when a sitewide noindex rule is prepended', () => {
+  const text = `/*\n  X-Robots-Tag: noindex, nofollow\n${read('_headers')}`;
+  for (const path of ['/blog', '/blog/', '/blog/index.html', '/blog/hsi-constituents-weights/', '/blog/hsi-constituents-weights/index.html']) {
+    assert.equal(applyHeaders(text, path).get('x-robots-tag'), null, path);
+  }
+});
+
+const types = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
+  '.ico': 'image/x-icon', '.xml': 'application/xml',
+};
+
+async function chromePath() {
+  for (const path of [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean)) {
+    try { await stat(path); return path; } catch { /* next */ }
+  }
+  return '';
+}
+
+function serve() {
+  const server = createServer(async (req, res) => {
+    try {
+      let rel = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+      if (rel.endsWith('/')) rel += 'index.html';
+      const abs = normalize(join(root, rel));
+      if (!abs.startsWith(root)) return void res.writeHead(403).end();
+      const body = await readFile(abs);
+      res.writeHead(200, { 'content-type': types[extname(abs)] || 'application/octet-stream' });
+      res.end(body);
+    } catch {
+      res.writeHead(404).end();
+    }
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
+}
+
+test('blog pages fit the viewport and the delta column is fully visible', { timeout: 120000 }, async (t) => {
+  const chrome = await chromePath();
+  if (!chrome) throw new Error('Chrome is required. Set CHROME_PATH.');
+  const server = await serve();
+  const { port } = server.address();
+  const profile = await mkdtemp(join(tmpdir(), 'blog-chrome-'));
+  const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let debugPort = 0;
+  const ready = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('no debugging port')), 15000);
+    proc.stderr.on('data', (buf) => {
+      const m = String(buf).match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//);
+      if (m) { debugPort = Number(m[1]); clearTimeout(timer); resolve(); }
+    });
+  });
+  t.after(async () => {
+    proc.kill('SIGKILL');
+    await new Promise((resolve) => (proc.exitCode != null || proc.signalCode != null ? resolve() : proc.once('exit', resolve)));
+    server.close();
+    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  });
+  await ready;
+
+  const probe = `(() => {
+    const nav = [...document.querySelectorAll('[data-site-header] .mast-r a')].map((a) => a.textContent.trim() + '>' + a.getAttribute('href'));
+    const footer = [...document.querySelectorAll('[data-site-footer] a')].map((a) => a.getAttribute('href'));
+    const deltas = [...document.querySelectorAll('#hsi-body .c-delta')];
+    const clipped = deltas.filter((cell) => {
+      const pill = cell.querySelector('.dpill');
+      if (!pill) return true;
+      const c = cell.getBoundingClientRect();
+      const p = pill.getBoundingClientRect();
+      return p.width < 1 || p.left < c.left - 0.5 || p.right > c.right + 0.5 || pill.scrollWidth > pill.clientWidth + 1;
+    }).length;
+    const review = document.querySelector('.review-table');
+    const longCell = document.querySelector('.review-table td.cell-wrap');
+    const scroller = document.querySelector('.hsi-scroll');
+    const firstDelta = document.querySelector('#hsi-body .c-delta');
+    const scrollerBox = scroller?.getBoundingClientRect();
+    const deltaBox = firstDelta?.getBoundingClientRect();
+    return {
+      nav,
+      footer,
+      rows: document.querySelectorAll('#hsi-body tr').length,
+      h1: document.querySelector('h1')?.textContent || '',
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+      clipped,
+      sample: document.querySelector('#hsi-body .dpill')?.textContent || '',
+      reviewOverflow: review ? review.scrollWidth - review.clientWidth : 0,
+      longRight: longCell ? longCell.getBoundingClientRect().right : 0,
+      reviewRight: review ? review.getBoundingClientRect().right : 0,
+      tableScroll: scroller ? scroller.scrollWidth - scroller.clientWidth : 0,
+      deltaInView: !!(scrollerBox && deltaBox && deltaBox.right <= scrollerBox.right + 1 && deltaBox.left >= scrollerBox.left - 1 && deltaBox.width > 40),
+    };
+  })()`;
+
+  for (const [path, width] of [['/blog/', 1280], ['/blog/', 390], ['/blog/hsi-constituents-weights/', 1280], ['/blog/hsi-constituents-weights/', 390], ['/', 390]]) {
+    const created = await fetch(`http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(`http://127.0.0.1:${port}${path}`)}`, { method: 'PUT' });
+    const target = await created.json();
+    const ws = new WebSocket(target.webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => { ws.addEventListener('open', resolve, { once: true }); ws.addEventListener('error', reject, { once: true }); });
+    let id = 0;
+    const pending = new Map();
+    ws.addEventListener('message', (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.id && pending.has(msg.id)) {
+        const { resolve, reject } = pending.get(msg.id);
+        pending.delete(msg.id);
+        if (msg.error) reject(new Error(JSON.stringify(msg.error)));
+        else resolve(msg.result);
+      }
+    });
+    const send = (method, params = {}) => new Promise((resolve, reject) => {
+      const msgId = ++id;
+      pending.set(msgId, { resolve, reject });
+      ws.send(JSON.stringify({ id: msgId, method, params }));
+    });
+    await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 800 });
+    await send('Page.enable');
+    await send('Page.reload', { ignoreCache: true });
+    let s = null;
+    for (let i = 0; i < 40; i++) {
+      s = (await send('Runtime.evaluate', { expression: probe, returnByValue: true })).result.value;
+      if (s?.nav?.length === 4 && s.footer.includes('/blog/')) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    assert.deepEqual(s.nav, ['晨報>/news/', '港股異動>/movers/', '政治人物持股動向>/politician-tracker/', '策略回測>/backtest/'], `${path} ${width} nav`);
+    assert.ok(s.footer.includes('/blog/'), `${path} ${width} footer`);
+    assert.ok(s.scroll <= s.client + 1, `${path} ${width} page overflow ${s.scroll} > ${s.client}`);
+    if (path.includes('hsi-constituents')) {
+      assert.equal(s.h1, H1);
+      assert.equal(s.rows, 95, `${width} rows`);
+      assert.equal(s.clipped, 0, `${width} clipped delta cells`);
+      assert.match(s.sample, /^[+-]?\d+\.\d+%$/);
+      if (width >= 1040) {
+        assert.ok(s.tableScroll <= 1, `${width} constituent table still scrolls by ${s.tableScroll}`);
+        assert.equal(s.deltaInView, true, `${width} delta column is outside the visible table`);
+      }
+      assert.ok(s.reviewOverflow <= 1, `${width} review table scrolls by ${s.reviewOverflow}`);
+      assert.ok(s.longRight <= s.reviewRight + 1, `${width} long review cell escapes the table`);
+    } else if (path === '/blog/') {
+      assert.equal(s.h1, 'Blog');
+    }
+    ws.close();
+    await fetch(`http://127.0.0.1:${debugPort}/json/close/${target.id}`);
+  }
+});

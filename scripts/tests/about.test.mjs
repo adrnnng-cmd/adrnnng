@@ -66,6 +66,8 @@ test('About is in the page sitemap and every other URL is unchanged', () => {
     'https://news-chart.com/backtest/',
     'https://news-chart.com/politician-tracker/',
     'https://news-chart.com/movers/',
+    'https://news-chart.com/blog/',
+    'https://news-chart.com/blog/hsi-constituents-weights/',
   ]);
   const built = extractLocs(buildSitemaps(root).files['sitemap-pages.xml']);
   assert.ok(built.includes('https://news-chart.com/about/'));
@@ -209,7 +211,7 @@ test('About renders at phone and desktop widths without overflow, with the foote
     assert.equal(s.footerNavLook.deco, 'none', `${width} section nav is not underlined at rest`);
     assert.equal(s.footerAboutLook.color, 'rgb(51, 51, 51)', `${width} footer About keeps its color`);
     assert.equal(s.footerAboutLook.deco, 'none', `${width} footer About is not underlined at rest`);
-    assert.deepEqual(s.footerLinks, ['Backtest>/backtest/', 'Movers>/movers/', 'Politician Tracker>/politician-tracker/', 'Morning Report>/news/']);
+    assert.deepEqual(s.footerLinks, ['Backtest>/backtest/', 'Movers>/movers/', 'Politician Tracker>/politician-tracker/', 'Morning Report>/news/', 'Blog>/blog/']);
     assert.ok(!s.navLinks.some((l) => l.includes('/about/')), 'no About in top nav');
     assert.equal(s.newsletter, false);
     assert.equal(s.forms, 0);

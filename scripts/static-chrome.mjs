@@ -87,6 +87,7 @@ export function staticChromeError(root = ROOT) {
     if (footer === undefined) continue;
     for (const href of CANONICAL) if (!footer.includes(`href="${href}"`)) missing.push(`${file} footer -> ${href}`);
     if (!footer.includes('href="/about/"')) missing.push(`${file} footer -> /about/`);
+    if (!footer.includes('href="/blog/"')) missing.push(`${file} footer -> /blog/`);
   }
   const home = readFileSync(join(root, 'index.html'), 'utf8');
   const doors = DOORS_RE.exec(home)?.[2] || '';

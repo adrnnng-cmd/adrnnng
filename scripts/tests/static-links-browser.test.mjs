@@ -16,7 +16,7 @@ const OLD = join(root, 'scripts/tests/fixtures/pre-static');
 const SHOT_DIR = process.env.STATIC_SHOT_DIR || '';
 const CANONICAL = ['/backtest/', '/movers/', '/politician-tracker/', '/news/'];
 const PUBLIC = PUBLIC_LINKS.map((link) => link.href);
-const FOOTER = [...CANONICAL, ...PUBLIC, '/about/'];
+const FOOTER = [...CANONICAL, '/blog/', ...PUBLIC, '/about/'];
 
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -302,7 +302,7 @@ test('an empty shared shell still receives the same scripted header and footer, 
   await settle(500);
   const s = await page.evaluate(`({ header: [...document.querySelectorAll('[data-site-header] a')].map((a) => a.getAttribute('href')), footer: [...document.querySelectorAll('[data-site-footer] .row a')].map((a) => a.getAttribute('href')), current: [...document.querySelectorAll('[aria-current="page"]')].map((a) => a.getAttribute('href')), toggles: document.querySelectorAll('.nav-toggle').length })`);
   assert.deepEqual(dupes(s.header), []);
-  assert.deepEqual(s.footer, CANONICAL);
+  assert.deepEqual(s.footer, [...CANONICAL, '/blog/']);
   assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('[data-site-footer] .fine a')].map((a) => a.getAttribute('href'))`), ['/about/']);
   assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('[data-site-footer] .site-links a')].map((a) => a.textContent + '>' + a.getAttribute('href') + '>' + a.getAttribute('target') + '>' + a.getAttribute('rel'))`), PUBLIC_LINKS.map((link) => `${link.label}>${link.href}>_blank>noopener noreferrer`));
   assert.deepEqual(s.current, ['/backtest/']);
