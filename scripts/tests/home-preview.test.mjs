@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import {
   ARCHIVE_DESCRIPTION,
+  ARCHIVE_TITLE,
   HOME_DESCRIPTION,
   HOME_H1,
   HOME_TITLE,
@@ -107,17 +108,32 @@ test('digest serp_hook wins, including an explicit empty string', async () => {
   assert.equal(preview.lead, 'Lead headline for the fixture edition');
 });
 
-test('archive patch aligns the title, adds the description, and is idempotent', () => {
-  const raw = '<html><head><title>晨報摘要 · 往期 Archive</title><meta property="og:title" content="港股美股盤前早報 往期｜HK &amp; US Stocks Morning Report Archive — ADRRR"></head><body><footer class="foot"></footer></body></html>';
+test('archive patch writes the approved title and description on every meta field', () => {
+  const title = '港股美股盤前早報往期 — News Chart';
+  const description = '港股美股盤前早報往期全文，涵蓋隔夜美股、港股盤前、經濟數據與異動股。港股美股早報，每朝 9 點前。News Chart by ADRRR。';
+  assert.equal(ARCHIVE_TITLE, title);
+  assert.equal(ARCHIVE_DESCRIPTION, description);
+  const raw = '<html lang="zh-Hant-HK"><head><title>晨報摘要 · 往期 Archive</title><link rel="canonical" href="https://news-chart.com/news/"><meta property="og:title" content="港股美股盤前早報 往期｜HK &amp; US Stocks Morning Report Archive — ADRRR"><meta property="og:description" content="old og"><meta name="twitter:title" content="old twitter title"><meta name="twitter:description" content="old twitter"></head><body><h1>港股美股盤前早報往期 <small>Archive</small></h1><p class="dek">共 41 期</p><footer class="foot"></footer></body></html>';
   const once = patchNewsArchive(raw);
   const twice = patchNewsArchive(once);
   assert.equal(twice, once);
-  assert.match(once, /<title>港股美股盤前早報 往期｜HK &amp; US Stocks Morning Report Archive — News Chart<\/title>/);
+  assert.match(once, /<html lang="zh-Hant-HK">/);
+  assert.match(once, /rel="canonical" href="https:\/\/news-chart\.com\/news\/"/);
+  assert.match(once, /<h1>港股美股盤前早報往期 <small>Archive<\/small><\/h1>/);
+  assert.match(once, /共 41 期/);
+  assert.match(once, /<title>港股美股盤前早報往期 — News Chart<\/title>/);
+  assert.match(once, /property="og:title" content="港股美股盤前早報往期 — News Chart"/);
+  assert.match(once, /name="twitter:title" content="港股美股盤前早報往期 — News Chart"/);
+  assert.match(once, /name="description" content="港股美股盤前早報往期全文，涵蓋隔夜美股、港股盤前、經濟數據與異動股。港股美股早報，每朝 9 點前。News Chart by ADRRR。"/);
+  assert.match(once, /property="og:description" content="港股美股盤前早報往期全文，涵蓋隔夜美股、港股盤前、經濟數據與異動股。港股美股早報，每朝 9 點前。News Chart by ADRRR。"/);
+  assert.match(once, /name="twitter:description" content="港股美股盤前早報往期全文，涵蓋隔夜美股、港股盤前、經濟數據與異動股。港股美股早報，每朝 9 點前。News Chart by ADRRR。"/);
   assert.match(once, /property="og:site_name" content="News Chart"/);
-  assert.match(once, new RegExp(`name="description" content="${ARCHIVE_DESCRIPTION}"`));
   assert.match(once, /embed-subscribe\/news-chart/);
   assert.match(once, /\/assets\/css\/newsletter\.css/);
   assert.doesNotMatch(once, /晨報摘要 · 往期 Archive/);
+  assert.doesNotMatch(once, /HK &amp; US Stocks Morning Report Archive/);
+  assert.doesNotMatch(once, /港股美股晨報往期全文/);
+  assert.doesNotMatch(once, /爭取|V14 Capital|News Lab/);
 });
 
 test('applyHomePreview refuses an index shell without the cover markers', () => {

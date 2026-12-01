@@ -145,6 +145,7 @@ test('assemble-deploy writes the sitemap from the merged news tree', async () =>
     assert.match(editionHtml, /name="twitter:site" content="@adrnnng"/);
     assert.match(editionHtml, /id="adrnnng-site"/);
     assert.match(editionHtml, /"@type":"WebSite"/);
+    assert.match(editionHtml, /"name":"Morning Report","item":"https:\/\/news-chart\.com\/news\/"/);
     assert.doesNotMatch(editionHtml, /SearchAction|FAQPage|article:published_time/);
     const homeBlock = /<loc>https:\/\/news-chart\.com\/<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/.exec(pages);
     assert.equal(homeBlock?.[1], `${today.slice(0, 4)}-${today.slice(4, 6)}-${today.slice(6, 8)}`);
@@ -168,9 +169,15 @@ test('assemble-deploy writes the sitemap from the merged news tree', async () =>
     assert.match(home, /property="og:url" content="https:\/\/news-chart\.com\/"/);
     assert.match(home, /News Chart by ADRRR/);
     const archive = await readFile(join(out, 'news/index.html'), 'utf8');
-    assert.match(archive, /name="description" content="News Chart 港股美股晨報往期全文。每朝 9 點前更新；訂閱 Newsletter 收最新盤前摘要。"/);
+    assert.match(archive, /<title>港股美股盤前早報往期 — News Chart<\/title>/);
+    assert.match(archive, /property="og:title" content="港股美股盤前早報往期 — News Chart"/);
+    assert.match(archive, /name="twitter:title" content="港股美股盤前早報往期 — News Chart"/);
+    assert.match(archive, /name="description" content="港股美股盤前早報往期全文，涵蓋隔夜美股、港股盤前、經濟數據與異動股。港股美股早報，每朝 9 點前。News Chart by ADRRR。"/);
+    assert.match(archive, /property="og:description" content="港股美股盤前早報往期全文，涵蓋隔夜美股、港股盤前、經濟數據與異動股。港股美股早報，每朝 9 點前。News Chart by ADRRR。"/);
+    assert.match(archive, /name="twitter:description" content="港股美股盤前早報往期全文，涵蓋隔夜美股、港股盤前、經濟數據與異動股。港股美股早報，每朝 9 點前。News Chart by ADRRR。"/);
+    assert.match(archive, /"name":"港股美股盤前早報往期","item":"https:\/\/news-chart\.com\/news\/"/);
+    assert.doesNotMatch(archive, /"name":"Morning Report"/);
     assert.match(archive, /property="og:site_name" content="News Chart"/);
-    assert.match(archive, /<title>[^<]*港股美股[^<]*<\/title>/);
     assert.match(archive, /embed-subscribe\/news-chart/);
   } finally {
     await rm(news, { recursive: true, force: true });
