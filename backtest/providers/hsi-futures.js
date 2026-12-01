@@ -10,7 +10,7 @@
 //   HSI_BARS_URL   public base URL a worker or the page should fetch
 //   HSI_BARS_BASE  same, read in the browser from window.__HSI_BARS_BASE
 //                  or <meta name="hsi-bars-base" content="https://…/">
-//   prefix         v1/1m/   year packs v1/1m/YYYY.bin and v1/1m/manifest.json
+//   prefix         v1/1m/   year packs v1/1m/YYYY.bin (2026 is v1/1m/2026v2.bin) and v1/1m/manifest-v2.json
 //   daily          v1/1d/HSImain.csv  page load for daily, weekly, and monthly
 //   static fallback  /backtest/data/hsi/  (this provider's default base)
 
@@ -72,7 +72,7 @@ function manifestYears(manifest) {
  */
 export async function loadHsiFutures({ base, fetchImpl = globalThis.fetch } = {}) {
   const root = base || hsiBarsBase();
-  const manifestText = await fetchText(fetchImpl, joinUrl(root, 'v1/1m/manifest.json'));
+  const manifestText = await fetchText(fetchImpl, joinUrl(root, HSI_ARCHIVE.manifestKey));
   if (manifestText) {
     let manifest;
     try {

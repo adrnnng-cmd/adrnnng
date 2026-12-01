@@ -13,6 +13,9 @@ test('year packs round-trip and name the public bind', () => {
   const back = decodeHsiYear(bytes);
   assert.deepEqual(back, bars.map((b) => ({ ...b, volume: b.volume })));
   assert.equal(hsiObjectKey(2024), 'v1/1m/2024.bin');
+  assert.equal(hsiObjectKey(2025), 'v1/1m/2025.bin');
+  assert.equal(hsiObjectKey(2026), 'v1/1m/2026v2.bin');
+  assert.equal(HSI_ARCHIVE.manifestKey, 'v1/1m/manifest-v2.json');
   assert.equal(HSI_ARCHIVE.binding, 'HSI_BARS');
   assert.equal(HSI_ARCHIVE.prefix, 'v1/1m/');
   assert.equal(HSI_BARS_BINDING, 'HSI_BARS');
@@ -34,7 +37,7 @@ test('load reads a published year pack from the public base', async () => {
   const bytes = encodeHsiYear(bars, 2024);
   const manifest = JSON.stringify({ objects: [{ year: 2024, key: 'v1/1m/2024.bin' }] });
   const fetchImpl = async (url) => {
-    if (String(url).endsWith('manifest.json')) return { status: 200, ok: true, text: async () => manifest };
+    if (String(url).endsWith('v1/1m/manifest-v2.json')) return { status: 200, ok: true, text: async () => manifest };
     if (String(url).endsWith('2024.bin')) return { status: 200, ok: true, arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) };
     return { status: 404, ok: false, text: async () => '' };
   };
@@ -45,6 +48,40 @@ test('load reads a published year pack from the public base', async () => {
   assert.equal(loaded.bars[1].close, 18015);
   assert.equal(loaded.source.name, 'HSI futures');
   assert.equal(loaded.sample, false);
+});
+
+test('load fetches manifest-v2, a plain year pack, and the 2026 v2 pack', async () => {
+  const older = [{ time: '2025-06-03T09:15:00', open: 18000, high: 18010, low: 17990, close: 18005, volume: 12 }];
+  const current = [{ time: '2026-12-01T03:00:00', open: 19000, high: 19010, low: 18990, close: 19005, volume: 4 }];
+  const olderBytes = encodeHsiYear(older, 2025);
+  const currentBytes = encodeHsiYear(current, 2026);
+  const manifest = JSON.stringify({
+    objects: [
+      { year: 2025, key: 'v1/1m/2025.bin' },
+      { year: 2026, key: 'v1/1m/2026v2.bin' },
+    ],
+  });
+  const urls = [];
+  const fetchImpl = async (url) => {
+    urls.push(String(url));
+    const path = String(url);
+    if (path.endsWith('v1/1m/manifest-v2.json')) return { status: 200, ok: true, text: async () => manifest };
+    if (path.endsWith('v1/1m/2025.bin')) {
+      return { status: 200, ok: true, arrayBuffer: async () => olderBytes.buffer.slice(olderBytes.byteOffset, olderBytes.byteOffset + olderBytes.byteLength) };
+    }
+    if (path.endsWith('v1/1m/2026v2.bin')) {
+      return { status: 200, ok: true, arrayBuffer: async () => currentBytes.buffer.slice(currentBytes.byteOffset, currentBytes.byteOffset + currentBytes.byteLength) };
+    }
+    return { status: 404, ok: false, text: async () => '', arrayBuffer: async () => new ArrayBuffer(0) };
+  };
+  const loaded = await loadHsiFutures({ base: 'https://bars.example/', fetchImpl });
+  assert.deepEqual(urls, [
+    'https://bars.example/v1/1m/manifest-v2.json',
+    'https://bars.example/v1/1m/2025.bin',
+    'https://bars.example/v1/1m/2026v2.bin',
+  ]);
+  assert.equal(loaded.resolution, '1m');
+  assert.deepEqual(loaded.bars.map((bar) => bar.time), ['2025-06-03T09:15:00', '2026-12-01T03:00:00']);
 });
 
 test('the daily loader fetches the daily file and no year pack', async () => {
