@@ -46,8 +46,37 @@ test('edition stamp adds publisher.logo and published_time without touching the 
   assert.equal(article.publisher.logo.width, 180);
   assert.equal(article.publisher.logo.height, 180);
   assert.match(once, /"name":"晨報摘要｜2026年10月26日（一）"/);
+  assert.match(once, /"name":"Morning Report","item":"https:\/\/news-chart\.com\/news\/"/);
   assert.match(once, /https:\/\/news-chart\.com\/news\/20261026\//);
   assert.doesNotMatch(once, /SearchAction|FAQPage/);
+});
+
+test('archive stamp names the list page and leaves the edition crumb on Morning Report', () => {
+  const raw = `<html lang="zh-Hant-HK"><head><title>old</title>
+<link rel="canonical" href="https://news-chart.com/news/">
+<script type="application/ld+json" id="adrnnng-breadcrumb">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://news-chart.com/"},{"@type":"ListItem","position":2,"name":"Morning Report","item":"https://news-chart.com/news/"}]}</script>
+</head><body><h1>港股美股盤前早報往期 <small>Archive</small></h1><p class="dek">共 41 期</p></body></html>`;
+  const once = stampHtml(raw, { kind: 'archive' });
+  const twice = stampHtml(once, { kind: 'archive' });
+  assert.equal(twice, once);
+  assert.match(once, /<html lang="zh-Hant-HK">/);
+  assert.match(once, /rel="canonical" href="https:\/\/news-chart\.com\/news\/"/);
+  assert.match(once, /<h1>港股美股盤前早報往期 <small>Archive<\/small><\/h1>/);
+  assert.match(once, /共 41 期/);
+  const crumb = /<script type="application\/ld\+json" id="adrnnng-breadcrumb">([\s\S]*?)<\/script>/.exec(once)[1];
+  const data = JSON.parse(crumb);
+  assert.deepEqual(data.itemListElement.map((item) => [item.position, item.name, item.item]), [
+    [1, 'Home', 'https://news-chart.com/'],
+    [2, '港股美股盤前早報往期', 'https://news-chart.com/news/'],
+  ]);
+  assert.doesNotMatch(crumb, /Morning Report/);
+
+  const edition = stampHtml(raw, { kind: 'edition', ymd: '20261130' });
+  const editionCrumb = JSON.parse(/<script type="application\/ld\+json" id="adrnnng-breadcrumb">([\s\S]*?)<\/script>/.exec(edition)[1]);
+  assert.equal(editionCrumb.itemListElement[1].name, 'Morning Report');
+  assert.equal(editionCrumb.itemListElement[1].item, 'https://news-chart.com/news/');
+  assert.equal(editionCrumb.itemListElement[2].item, 'https://news-chart.com/news/20261130/');
+  assert.match(edition, /<h1>港股美股盤前早報往期 <small>Archive<\/small><\/h1>/);
 });
 
 test('stamp leaves a historical canonical, og:url, prose, author, and mailbox', () => {

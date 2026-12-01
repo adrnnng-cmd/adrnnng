@@ -1,7 +1,7 @@
 // Publish-time home lead. assemble-deploy.sh runs this after news/ is copied in.
 // It rewrites assets/news-preview.json and the static cover in index.html from the
-// newest /news/YYYYMMDD/ edition, and patches /news/index.html (archive meta,
-// title aligned with og:title, static newsletter card).
+// newest /news/YYYYMMDD/ edition, and patches /news/index.html (approved archive
+// title and description, static newsletter card).
 //
 // Daily edition <title> / og:title / twitter:title / JSON-LD headline are owned by
 // News Analyst (digest serp_hook → day page). This script only reads them.
@@ -15,8 +15,8 @@ import { PRODUCT_NAME } from './seo-meta.mjs';
 export const HOME_H1 = '港股美股盤前早報';
 export const HOME_TITLE = `港股美股盤前早報｜${PRODUCT_NAME}`;
 export const HOME_DESCRIPTION = `港股美股早報，每朝 9 點前。${PRODUCT_NAME} by ADRRR — 訂閱電郵，追蹤盤前重點、政治人物持股與回測工具。`;
-export const ARCHIVE_TITLE = `港股美股盤前早報 往期｜HK & US Stocks Morning Report Archive — ${PRODUCT_NAME}`;
-export const ARCHIVE_DESCRIPTION = `${PRODUCT_NAME} 港股美股晨報往期全文。每朝 9 點前更新；訂閱 Newsletter 收最新盤前摘要。`;
+export const ARCHIVE_TITLE = '港股美股盤前早報往期 — News Chart';
+export const ARCHIVE_DESCRIPTION = '港股美股盤前早報往期全文，涵蓋隔夜美股、港股盤前、經濟數據與異動股。港股美股早報，每朝 9 點前。News Chart by ADRRR。';
 
 // Reads a day title. This file does not rewrite day titles. ADRRR stays
 // readable so an already published title still yields its hook.
@@ -155,13 +155,6 @@ function metaByName(html, name) {
     if (tagAttr(tag, 'name') === name && /\bcontent\s*=/.test(tag)) return tagAttr(tag, 'content');
   }
   return undefined;
-}
-
-function metaByProperty(html, prop) {
-  for (const tag of metaTags(html)) {
-    if (tagAttr(tag, 'property') === prop && /\bcontent\s*=/.test(tag)) return tagAttr(tag, 'content');
-  }
-  return '';
 }
 
 export function resolveSerpHook({ digestDir, siteDir, ymd, html }) {
@@ -313,10 +306,6 @@ function setTitle(html, title) {
   return `${tag}\n${html}`;
 }
 
-function brandedTitle(title) {
-  return title.replaceAll('ADRRR News Lab', PRODUCT_NAME).replaceAll('ADRRR', PRODUCT_NAME);
-}
-
 export function applyHomeChrome(html) {
   let out = setTitle(html, HOME_TITLE);
   out = upsertMeta(out, { kind: 'property', key: 'og:site_name', content: PRODUCT_NAME });
@@ -329,13 +318,13 @@ export function applyHomeChrome(html) {
 }
 
 export function patchNewsArchive(html) {
-  const og = metaByProperty(html, 'og:title');
-  const title = brandedTitle(og.includes('港股美股') ? og : ARCHIVE_TITLE);
-  let out = setTitle(html, title);
+  let out = setTitle(html, ARCHIVE_TITLE);
   out = upsertMeta(out, { kind: 'property', key: 'og:site_name', content: PRODUCT_NAME });
-  out = upsertMeta(out, { kind: 'property', key: 'og:title', content: title });
-  out = upsertMeta(out, { kind: 'name', key: 'twitter:title', content: title });
+  out = upsertMeta(out, { kind: 'property', key: 'og:title', content: ARCHIVE_TITLE });
+  out = upsertMeta(out, { kind: 'name', key: 'twitter:title', content: ARCHIVE_TITLE });
   out = upsertMeta(out, { kind: 'name', key: 'description', content: ARCHIVE_DESCRIPTION });
+  out = upsertMeta(out, { kind: 'property', key: 'og:description', content: ARCHIVE_DESCRIPTION });
+  out = upsertMeta(out, { kind: 'name', key: 'twitter:description', content: ARCHIVE_DESCRIPTION });
   if (!/embed-subscribe\/news-chart/.test(out)) {
     const card = newsletterCardHtml();
     if (/<footer\b/i.test(out)) out = out.replace(/<footer\b/i, `${card}\n<footer`);

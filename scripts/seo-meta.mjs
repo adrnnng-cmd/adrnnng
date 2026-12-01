@@ -278,7 +278,7 @@ export function stampHtml(html, { kind = 'home', crumb = '', url = '', ymd = '' 
   } else if (kind === 'archive') {
     out = upsertJsonLd(out, 'adrnnng-breadcrumb', breadcrumbGraph([
       { name: 'Home', url: `${SITE_ORIGIN}/` },
-      { name: 'Morning Report', url: `${SITE_ORIGIN}/news/` },
+      { name: '港股美股盤前早報往期', url: `${SITE_ORIGIN}/news/` },
     ]));
   } else if (kind === 'section' && crumb && url) {
     out = upsertJsonLd(out, 'adrnnng-breadcrumb', breadcrumbGraph([
