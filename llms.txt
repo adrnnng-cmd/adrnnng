@@ -1,16 +1,17 @@
 # News Chart
 
-> ADRRR's trading and investing site. Morning Report, a congressional-trading tracker, and a TD Sequential backtest. Research and education, not investment advice.
+> Free financial news, charts, and research tools by ADRRR for Hong Kong and US stock investors — 港股美股早報，每朝 9 點前. Includes the daily Morning Report, Hong Kong Stock Movers (港股異動), a US congressional-trading tracker, and a TD Sequential / SuperTrend backtest tool. Research and education only, not investment advice.
 
-The public site is https://news-chart.com. Pages are static HTML on Cloudflare Pages. Crawlers may fetch every public URL. `/api/` is not a public page. There is no site search. Discovery files: `/robots.txt`, `/sitemap.xml` (a sitemap index), and `/news/feed.xml` (RSS for Morning Report editions). Daily Morning Report editions are `/news/YYYYMMDD/`.
+The public site is https://news-chart.com. Pages are static HTML on Cloudflare Pages. Crawlers may fetch every public URL. `/api/` is not a public page. There is no site search. Discovery files: `/robots.txt`, `/sitemap.xml` (a sitemap index), and `/news/feed.xml` (RSS for Morning Report editions). Daily Morning Report editions are `/news/YYYYMMDD/`. Free newsletter signup: https://buttondown.com/news-chart.
 
 ## Sections
 
 - [Home](https://news-chart.com/): Landing page. The latest Morning Report lead, a market tape, and doors into each section.
+- [Morning Report](https://news-chart.com/news/): 港股美股早報，每朝 9 點前（通常約 08:15 HKT 發佈）與過往存檔。Each daily edition lives at `/news/YYYYMMDD/`.
+- [Movers](https://news-chart.com/movers/): 港股異動與板塊熱力圖. Hang Seng Index (恒生指數), Hang Seng Tech Index (恒生科技指數) constituents, and the whole Hong Kong stock market, with 12 sector heat map groups, top 10 gainers and losers, and one related news item per mover. Static market snapshots are rendered in raw HTML in Traditional Chinese. Approximate impact is price change times market cap, not official index points.
 - [Backtest](https://news-chart.com/backtest/): Run TD Sequential or ATR SuperTrend on daily history, and HSI futures on 1-minute and 5-minute bars. The chart, profit curve, and statistics run in the browser.
 - [Politician Tracker](https://news-chart.com/politician-tracker/): STOCK Act disclosures from a VIP list of members of Congress, plus any member's trade in a Watchlist ticker. Refreshed about 07:05 HKT. Members are listed on this one page; there is no separate URL per member unless a static member page is published later.
-- [Movers](https://news-chart.com/movers/): 港股異動與板塊熱力圖. Hang Seng Index constituents and the whole Hong Kong market, with 12 sector heat map groups, top 10 gainers and losers, and one related news item per mover. The page is in Traditional Chinese. Approximate impact is price change times market cap, not official index points.
-- [Morning Report](https://news-chart.com/news/): The daily market briefing, published around 08:15 HKT, and its archive. Each edition is `/news/YYYYMMDD/`.
+- [About](https://news-chart.com/about/): About News Chart (by ADRRR), public positioning, data sources, update schedule (每朝 9 點前), and disclaimer.
 - [Morning Report RSS](https://news-chart.com/news/feed.xml): One item per edition that exists under `/news/YYYYMMDD/`. Titles, links, and descriptions come from those pages. A publish time is included only when the page already has one.
 
 `/hsi-lab/` redirects to [Backtest](https://news-chart.com/backtest/) with the HSI futures SuperTrend recipe. That is the only strategy lab URL.
