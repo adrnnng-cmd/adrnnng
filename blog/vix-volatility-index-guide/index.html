@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>VIX 恐慌指數全解：點樣計、高低區間點睇、為何買唔到現貨｜News Chart</title>
+  <meta name="description" content="拆解 Cboe VIX 恐慌指數點樣計、高低區間點睇，以及為何買唔到現貨。附 Rule of 16 計算器、歷史極端事件與 VIXY、VXX、UVXY、SVIX、SVXY 對比。收市與高低點來自 Cboe 官方日線，截至 2026 年 12 月 1 日。">
+  <link rel="canonical" href="https://news-chart.com/blog/vix-volatility-index-guide/">
+  <link rel="prev" href="https://news-chart.com/blog/hsi-constituents-weights/">
+  <link rel="next" href="https://news-chart.com/blog/taiex-constituents-weights/">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:site_name" content="News Chart">
+  <meta property="og:locale" content="zh_HK">
+  <meta property="og:title" content="VIX 恐慌指數全解：點樣計、高低區間點睇、為何買唔到現貨｜News Chart">
+  <meta property="og:description" content="拆解 Cboe VIX 恐慌指數點樣計、高低區間點睇，以及為何買唔到現貨。附 Rule of 16 計算器、歷史極端事件與 VIXY、VXX、UVXY、SVIX、SVXY 對比。收市與高低點來自 Cboe 官方日線，截至 2026 年 12 月 1 日。">
+  <meta property="og:url" content="https://news-chart.com/blog/vix-volatility-index-guide/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://news-chart.com/assets/brand/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VIX 恐慌指數全解：點樣計、高低區間點睇、為何買唔到現貨｜News Chart">
+  <meta name="twitter:description" content="拆解 Cboe VIX 恐慌指數點樣計、高低區間點睇，以及為何買唔到現貨。附 Rule of 16 計算器、歷史極端事件與 VIXY、VXX、UVXY、SVIX、SVXY 對比。收市與高低點來自 Cboe 官方日線，截至 2026 年 12 月 1 日。">
+  <meta name="twitter:image" content="https://news-chart.com/assets/brand/og-image.png">
+  <link rel="icon" href="/assets/brand/favicon.svg?v=nc-2026-11-13" type="image/svg+xml">
+  <link rel="icon" href="/assets/brand/favicon.ico?v=nc-2026-11-13" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/blog.css">
+  <link rel="stylesheet" href="/assets/css/newsletter.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://news-chart.com/blog/vix-volatility-index-guide/#article",
+      "headline": "VIX 恐慌指數全解：點樣計、高低區間點睇、為何買唔到現貨",
+      "name": "VIX 恐慌指數全解：點樣計、高低區間點睇、為何買唔到現貨",
+      "description": "拆解 Cboe VIX 恐慌指數點樣計、高低區間點睇，以及為何買唔到現貨。附 Rule of 16 計算器、歷史極端事件與 VIXY、VXX、UVXY、SVIX、SVXY 對比。收市與高低點來自 Cboe 官方日線，截至 2026 年 12 月 1 日。",
+      "inLanguage": "zh-Hant-HK",
+      "datePublished": "2026-12-02",
+      "dateModified": "2026-12-02",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://news-chart.com/blog/vix-volatility-index-guide/"
+      },
+      "url": "https://news-chart.com/blog/vix-volatility-index-guide/",
+      "isAccessibleForFree": true,
+      "author": {
+        "@type": "Organization",
+        "name": "News Chart",
+        "url": "https://news-chart.com/"
+      },
+      "publisher": {
+        "@id": "https://news-chart.com/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://news-chart.com/blog/vix-volatility-index-guide/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://news-chart.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://news-chart.com/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "VIX 恐慌指數全解",
+          "item": "https://news-chart.com/blog/vix-volatility-index-guide/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://news-chart.com/blog/vix-volatility-index-guide/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "VIX 恐慌指數係乜？點樣計？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "VIX 是 Cboe 編製的標普 500 前瞻 30 日預期年化波幅指數，市場習稱恐慌指數。現行方法在 2003 年 9 月 22 日改用標普 500 價外認沽與認購的無模型變異數，再按「30 日區間法」把近月（剩餘期限少於或等於 30 日）與次月（剛超過 30 日）插值到剛好 30 日。計算用的是 SPX 與 SPXW 買賣盤中間價，並以美國國債孳息曲線推導無風險利率。它量度的是期權市場的預期，不是已經實現的漲跌幅。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "VIX 低於 15、15 至 20、20 至 30、高於 30 代表咩？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "這是市場慣用讀法，不是 Cboe 官方警戒級：低於 15 多被視為偏平靜，15 至 20 為正常偏穩，20 至 30 為警戒，高於 30 則接近恐慌或危機定價。以 Cboe 官方日線 1990 年 1 月 2 日至 2026 年 12 月 1 日收市自行分箱，四個區間分別佔 31.9%、31.2%、29.1% 與 7.9%。2026 年 12 月 1 日收市 19.26，落在 15 至 20 的上沿。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "點解買唔到 VIX 現貨？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "VIX 是計算指數，不是證券，沒有可交收的現貨單位。要表達看法，只能交易 VIX 期貨、VIX 期權，或持有（或掛鈎）VIX 期貨的 ETF／ETN。這些產品追蹤的是指定期限的期貨回報，官方文件亦寫明並不提供對現貨 VIX 的直接曝險，因此走勢可以與現貨指數明顯偏離，尤其是持有超過一日的時候。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "VIX ETF（VIXY、UVXY）點解會長揸蝕？正價差 Contango 係乜？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "VIXY、VXX、UVXY 要維持大約一個月的常數期限，須每日把部分近月 VIX 期貨轉到次月。當曲線處於正價差（較遠月份比近月更貴，這是多數平靜日子的狀態），轉倉等於賣平買貴，淨值會被結構性折讓侵蝕，這與 0.85% 或 0.95% 的開支比率是分開的。危機時曲線或會變成逆價差，長倉產品可以短期大升；但在沒有新衝擊的月份，轉倉損耗往往才是長揸最大的成本。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Rule of 16 點用？準唔準？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Rule of 16 是把年化 VIX 換成更直觀單位的市場慣例：單日約等於 VIX 除以 √252（約 15.87，接近 16），單月約等於 VIX 除以 √12。以 2026 年 12 月 1 日收市 19.26 為例，隱含單日約 1.21%、單月約 5.56%。它不是 Cboe 方法學裡的官方公式，也不保證標普 500 真的會移動那麼多，只是把「30 日年化預期」翻譯成一日或一個月的量級。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "VIX 同標普 500 係咪一定反向？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "兩者通常是負相關，而且並不對稱：股市急跌、投資者搶買下跌保護時，VIX 往往升得更陡；股市平穩或緩慢上升時，VIX 的回落可以較慢、較淺。它不是每日對鎖的保險單，更不能單靠長期持有長倉 VIX 產品來對沖美股——正價差轉倉會在沒有危機的月份持續扣減。標普 500 本身的權重結構，可見已上線的標普 500 成分股與權重拆解。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "VIX、VIX1D、VVIX 有咩分別？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "VIX 量度未來約 30 日的預期年化波幅；VIX1D 是 Cboe 在 2023 年 4 月 24 日推出的一日波幅指數，量度「今日」的預期，不可直接買賣，短線新聞往往會讓它比 30 日 VIX 更劇烈。VVIX 則量度 VIX 本身的隱含波幅，也就是「恐慌指數有多波動」。2026 年 12 月 1 日，官方 VIX 收市 19.26，VVIX 收市 89.93。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "港人可以點樣接觸這些工具？VIXY、VXX、UVXY、SVIX、SVXY 點分？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "這些都是在美國交易所上市的期貨、ETF 或 ETN，香港投資者通常要經可買賣美股的券商參與，並自行了解交易時段、稅務與產品結構。VIXY 與 VXX 都是每日 1 倍長倉短倉期產品，分別是 ETF 與巴克萊發行的 ETN（後者有發行人信用風險）；UVXY 是 1.5 倍長倉；SVXY 是 −0.5 倍短倉；SVIX 是 −1 倍短倉（商品池，發 K-1）。它們全部不追蹤現貨 VIX，都有轉倉與單日槓桿重置風險，不適合作長期持有的保險。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="mast" data-site-header>
+    <div class="wrap mast-in">
+      <a class="logo" href="/" aria-label="News Chart home"><img class="mark" src="/assets/brand/news-chart-white.svg" alt="News Chart" height="17"></a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span></button>
+      <div class="mast-r">
+        <span class="d"></span>
+        <a href="/news/">晨報</a>
+        <a href="/movers/">港股異動</a>
+        <a href="/politician-tracker/">政治人物持股動向</a>
+        <a href="/backtest/">策略回測</a>
+        <a href="/blog/" aria-current="page">Blog</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <nav class="crumbs" aria-label="麵包屑">
+      <a href="/">首頁</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog/">Blog</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">VIX 恐慌指數全解</span>
+    </nav>
+
+    <header class="hero">
+      <p class="kicker">Blog · VIX 恐慌指數（Cboe Volatility Index）</p>
+      <h1>VIX 恐慌指數全解：點樣計、高低區間點睇、為何買唔到現貨</h1>
+      <p class="lede">VIX 量度的是期權市場為標普 500 未來 30 日標的預期年化波幅，不是已經跌了多少。截至 2026 年 12 月 1 日，Cboe 官方收市 19.26，已從 11 月 20 日年內高位（盤中 40.03、收市 35.89）回落。本文講清它點樣計、高低區間點睇、為何現貨買不到，以及 VIX 期貨正價差如何讓長倉 ETP 出現結構性損耗。</p>
+      <p class="byline">News Chart · 2026 年 12 月 2 日整理 · 收市與高低點來自 Cboe 官方 VIX 日線，截至 2026 年 12 月 1 日</p>
+      <nav class="postnav" aria-label="文章導航">
+        <a class="postnav-prev" href="/blog/hsi-constituents-weights/">← 上一篇</a>
+        <a class="postnav-next" href="/blog/taiex-constituents-weights/">下一篇 →</a>
+      </nav>
+    </header>
+
+    <div class="kpi-strip" role="group" aria-label="本篇重點數字">
+      <div class="kpi"><div class="kpi-val">19.26</div><div class="kpi-lab">2026 年 12 月 1 日 Cboe 官方收市</div></div>
+      <div class="kpi"><div class="kpi-val">40.03</div><div class="kpi-lab">2026 年內盤中高（11 月 20 日；當日收市 35.89）</div></div>
+      <div class="kpi"><div class="kpi-val">89.53</div><div class="kpi-lab">歷史盤中高（2008 年 10 月 24 日）</div></div>
+      <div class="kpi"><div class="kpi-val">82.69</div><div class="kpi-lab">歷史收市高（2020 年 3 月 16 日）</div></div>
+    </div>
+
+    <nav class="secnav" aria-label="本文章節">
+      <ul>
+        <li><a href="#tldr">摘要<span class="e">TL;DR</span></a></li>
+        <li><a href="#what">點樣計<span class="e">VIX</span></a></li>
+        <li><a href="#regime">區間試算<span class="e">Calc</span></a></li>
+        <li><a href="#geo">現貨與轉倉<span class="e">GEO</span></a></li>
+        <li><a href="#fun-facts">冷知識<span class="e">Facts</span></a></li>
+        <li><a href="#spikes">極端與工具<span class="e">ETPs</span></a></li>
+        <li><a href="#faq">常見問題<span class="e">FAQ</span></a></li>
+        <li><a href="#sources">資料來源<span class="e">Sources</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="ed-wrap">
+      <div>
+        <section class="tldr" id="tldr">
+          <div class="tldr-in">
+            <p class="k">重點摘要 TL;DR</p>
+            <p>VIX（Cboe Volatility Index，市場習稱<strong>恐慌指數</strong>）衡量的，不是股市已經跌了多少，而是期權市場為<a href="/blog/sp500-constituents-weights/">標普 500</a>未來 <strong>30 日</strong>所標的預期年化波幅。它由近月、次月價外標普 500 期權（SPX／SPXW）的買賣盤中間價，用無模型變異數方法，再插值到剛好 30 日。Cboe 官方稱這套揀月規則為「30 日區間法」（30 Day Bracket Method）。</p>
+            <p>截至 <strong>2026 年 12 月 1 日</strong>，Cboe 官方日線收市 <strong>19.26</strong>，已從 11 月 20 日年內高位（盤中 40.03、收市 35.89）回落。按市場慣例「Rule of 16」，19.26 約等於標普 500 未來一個交易日波動 <strong>1.21%</strong>、一個月約 <strong>5.56%</strong>——這是把年化數字除以 √252 與 √12 的速算，並非 Cboe 方法學裡的官方公式，也不保證真正實現。</p>
+            <p>VIX 本身<strong>不是證券，現貨買不到</strong>。交易所可買賣的是 VIX 期貨與期權，以及追蹤 VIX 期貨（不是現貨）的 ETP，例如 VIXY、VXX、UVXY、SVIX、SVXY。因為這些產品要每日轉倉，在期貨曲線多數處於正價差（Contango）時，長倉會承受結構性損耗；這也是它們不適合作「買了放着當保險」的原因。</p>
+          </div>
+        </section>
+
+        <header class="sh" id="what">
+          <h2><span class="zh">一、VIX 係甚麼，點樣計出來</span>How VIX is calculated</h2>
+        </header>
+        <div class="prose">
+          <p>VIX 在 1993 年 4 月由 Cboe 推出，最初是用<strong>標普 100（OEX）平價期權</strong>去估計未來 30 日波幅。2003 年 9 月 22 日，Cboe 與高盛把方法改寫：改用<strong>標普 500（SPX）</strong>一籃子價外認沽與認購，權重與變異數掉期的複製組合一致，使指數從「抽象的隱含波幅讀數」變成可以對沖、可以衍生的實務標準。舊有的 OEX 版本其後以 <strong>VXO</strong> 之名獨立發布，直至 Cboe 在 2021 年 8 月 10 日的諮詢總結中宣布，VXO 將於 <strong>2021 年 8 月 31 日開市前</strong>停用。</p>
+          <p>現行官方方法學寫明：VIX 量度的是標普 500「前瞻 30 日」預期波幅。計算時同時納入上午結算的標準 SPX，以及週五到期的下午結算 SPXW 週期權（但會剔除與標準 SPX 同一日到期的週合約）。揀月份時採用 <strong>30 日區間法</strong>：近月是剩餘期限少於或等於 30 日的到期日，次月是剛超過 30 日的到期日，再把兩個到期日的無模型變異數，插值成剛好 30 日的常數期限。官方計算示例（2022 年 9 月 26 日）用的就是剩餘 24 日與 31 日的兩組合約——所以坊間常講的「23 至 37 日」，比較像這套規則實際落到的視窗，而不是現行文件裡的正式名稱。</p>
+          <p>讀數本身是<strong>年化百分比</strong>。VIX 報 20，意思大約是期權市場認為，未來 30 日標普 500 的年化波幅約 20%，不是「明天會跌 20%」。Cboe 方法學亦提醒：現貨 VIX 用的是買賣盤報價的中間價；結算 VIX 期貨、期權的特別開盤報價（SOQ）則用剛好 30 日的單一到期日，<strong>不再做近月／次月插值</strong>，因此現貨與結算值可以不同。</p>
+          <p>同一家族還有量度當日預期波幅的 <strong>VIX1D</strong>（Cboe 於 2023 年 4 月 24 日推出，不可直接買賣）、較短的 VIX9D、較長的 VIX3M／VIX6M／VIX1Y，以及量度「VIX 本身有多波動」的 <strong>VVIX</strong>。2026 年 12 月 1 日，官方 VVIX 收市為 <strong>89.93</strong>，已較 11 月 20 日的 138.03 明顯回落。</p>
+        </div>
+
+        <header class="sh" id="regime">
+          <h2><span class="zh">二、高低區間點睇，同 Rule of 16 試算</span>Regimes and Rule of 16</h2>
+        </header>
+        <div class="prose">
+          <p>市場習慣把 VIX 收市分成幾個常用區間，方便快速判斷氣氛。這些分界不是 Cboe 的官方「警戒級」，但長期日線的分布，可以說明它們並非隨意劃線。根據 Cboe 官方日線（1990 年 1 月 2 日至 2026 年 12 月 1 日，共 9,328 個交易日）自行統計：收市低於 15 佔 31.9%，15 至 20 佔 31.2%，20 至 30 佔 29.1%，30 或以上只佔 7.9%。2004 年以後（現行方法學已運作、週期權後來加入），低於 15 的日子再升至 36.5%，30 或以上仍約 7.8%。換言之，<strong>高於 30 從來都不是日常狀態</strong>；2026 年 12 月 1 日收市 19.26，落在「正常偏穩」的上沿，尚未重返 20 以上的警戒區。</p>
+        </div>
+        <div class="table-wrap no-xscroll" style="max-width:var(--measure)">
+          <table class="table review-table" id="regime-table">
+            <thead>
+              <tr>
+                <th class="cell-wrap">VIX 收市區間</th>
+                <th class="cell-wrap">市場慣常讀法</th>
+                <th class="cell-wrap">Rule of 16 單日／單月約數</th>
+                <th class="cell-wrap">1990 至今收市佔比</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-wrap">&lt; 15</td>
+                <td class="cell-wrap">偏平靜。期權定價的 30 日波幅偏低，往往對應股市相對順暢的時段，但不代表不會突然轉向。</td>
+                <td class="cell-wrap">12：約 0.76%／3.46%</td>
+                <td class="cell-wrap">31.9%</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">15–20<span class="now-pill">現況</span></td>
+                <td class="cell-wrap">正常偏穩。2026 年 12 月 1 日收市 19.26 正在此區上沿，已較 11 月 20 日的急升明顯回順。</td>
+                <td class="cell-wrap">19.26：約 1.21%／5.56%；20：約 1.26%／5.77%</td>
+                <td class="cell-wrap">31.2%</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">20–30</td>
+                <td class="cell-wrap">警戒。市場為未來 30 日付出更高的保險費，往往伴隨較大的單日擺盪或事件風險。</td>
+                <td class="cell-wrap">30：約 1.89%／8.66%</td>
+                <td class="cell-wrap">29.1%</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">&gt; 30</td>
+                <td class="cell-wrap">恐慌或危機定價。歷史上多數對應重大衝擊；官方日線顯示此區不足一成交易日。</td>
+                <td class="cell-wrap">40：約 2.52%／11.55%；80：約 5.04%／23.09%</td>
+                <td class="cell-wrap">7.9%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="calc-hint">佔比由 Cboe 官方 VIX 日線收市自行分箱，樣本為 1990-01-02 至 2026-12-01，並非 Cboe 發布的官方統計。區間解讀是市場慣用框架，不是投資訊號。</p>
+
+        <aside class="calc" id="calc">
+          <p class="calc-k">Rule of 16 計算器</p>
+          <p class="calc-hint" style="margin-top:0">輸入任何 VIX 讀數，即時計算標普 500 市場隱含的單日波幅（÷√252）與單月波幅（÷√12）。這是把年化 30 日預期波幅換成更直觀單位的市場慣例，不是 Cboe 方法學公式，也不保證實際漲跌。</p>
+          <div class="calc-row">
+            <div class="field">
+              <label for="calc-vix">VIX 讀數</label>
+              <input id="calc-vix" class="input" type="number" min="1" max="150" step="0.01" value="19.26" inputmode="decimal">
+            </div>
+          </div>
+          <div class="preset-row" role="group" aria-label="常用讀數">
+            <button type="button" data-vix="12">12</button>
+            <button type="button" data-vix="19.26" aria-pressed="true">19.26</button>
+            <button type="button" data-vix="30">30</button>
+            <button type="button" data-vix="40">40</button>
+            <button type="button" data-vix="80">80</button>
+          </div>
+          <div class="calc-out">
+            <div class="pair">
+              <span class="lbl">隱含單日波幅</span>
+              <span id="calc-daily" class="big num">1.21%</span>
+            </div>
+            <div class="pair">
+              <span class="lbl">隱含單月波幅</span>
+              <span id="calc-monthly" class="big num">5.56%</span>
+            </div>
+          </div>
+          <p class="calc-hint" id="calc-hint">以 VIX 19.26 計算：19.26 ÷ √252 ≈ 1.21%，19.26 ÷ √12 ≈ 5.56%。預設值為 2026 年 12 月 1 日 Cboe 官方收市。</p>
+        </aside>
+
+        <header class="sh" id="geo">
+          <h2><span class="zh">三、點解買唔到現貨，以及轉倉損耗從何而來</span>Spot, contango, S&amp;P 500</h2>
+        </header>
+        <div class="prose">
+          <p>最常見的誤會，是把 VIX 當成一隻可以像股票那樣買入、持有的「恐慌股」。它不是。VIX 是 Cboe 用期權報價即時<strong>計算出來的指數</strong>，沒有發行單位，也沒有現貨市場可以交收「一單位 VIX」。投資者能夠交易的，是 2004 年 3 月 24 日在 Cboe 期貨交易所推出的 VIX 期貨、2006 年 2 月推出的 VIX 期權，以及後來把期貨倉位包裝成股票代碼的 ETF／ETN。Barclays 官方補充說明書把這一點寫得很直白：VXX 提供的是指定期限 VIX 期貨的回報，<strong>「並非對 VIX 指數或其現貨水平的直接曝險」</strong>。</p>
+          <p>短倉期 VIX 產品（VIXY、VXX、UVXY，以及反向的 SVXY、SVIX）要維持大約一個月的常數期限，做法是同時持有近月與次月 VIX 期貨，並且幾乎每日把一部分近月轉到次月。當曲線處於<strong>正價差（Contango）</strong>——較遠月份比近月更貴，而這正是 VIX 期貨大多數平靜日子的狀態——轉倉等於賣掉較便宜的近月、買入較貴的遠月，倉位會被這道結構性折讓慢慢侵蝕。這與管理費或投資人費用是分開的：即使費用只有每年 0.85% 至 0.95%（VXX 的投資人費用約 0.89%），正價差轉倉仍可以在幾個月內造成遠大於費用的損耗。反向產品在正價差環境則可能受惠於同一道滾動，但一旦曲線翻成<strong>逆價差（Backwardation）</strong>——危機時近月往往比遠月更貴——長倉 VIX 產品可以短期大升，反向產品卻可能一日內出現極端虧損。2018 年 2 月 XIV 終止、ProShares 把 UVXY 由 2 倍降至 1.5 倍、把 SVXY 由 −1 倍降至 −0.5 倍，正是這類一日風險被市場重新定價的結果。</p>
+          <p>VIX 與<a href="/blog/sp500-constituents-weights/">標普 500</a>的關係，是<strong>不對稱的負相關</strong>，不是每日對鎖的保險單。因為 VIX 來自標普 500 期權價格，股市急跌、投資者搶買下跌保護時，隱含波幅通常會被急速推高，VIX 往往升得比股市跌幅更「陡」；相反，股市平穩或緩慢上升時，VIX 的回落可以較慢、較淺。所以短線它常常與標普 500 反向，但把長期做多 VIX 產品當成「永遠對沖美股」並不可靠——正價差損耗會在沒有危機的月份持續扣減。想對照科技股成長股那一端的權重結構，亦可參考已上線的 <a href="/blog/qqq-nasdaq-100-constituents-weights/">Nasdaq-100／QQQ 成分股與權重拆解</a>。</p>
+        </div>
+
+        <header class="sh" id="fun-facts">
+          <h2><span class="zh">四、VIX 冷知識與大事件</span>Fun facts</h2>
+        </header>
+        <ol class="timeline">
+          <li><span class="yr">1993</span><span class="cap">4 月推出<br>原版 VIX</span></li>
+          <li><span class="yr">2003</span><span class="cap">9 月 22 日<br>改用標普 500</span></li>
+          <li><span class="yr">2004</span><span class="cap">3 月 24 日<br>推出 VIX 期貨</span></li>
+          <li><span class="yr">2018</span><span class="cap">2 月<br>XIV 終止</span></li>
+          <li><span class="yr">2020</span><span class="cap">3 月 16 日<br>收市高 82.69</span></li>
+          <li><span class="yr">2023</span><span class="cap">4 月 24 日<br>推出 VIX1D</span></li>
+          <li><span class="yr">2024</span><span class="cap">8 月 5 日<br>日圓平倉盤</span></li>
+          <li><span class="yr">2026</span><span class="cap">11 月 20 日<br>年內高 40.03</span></li>
+        </ol>
+        <div class="fact-grid">
+          <article class="fact-card">
+            <p class="fact-stat">現貨</p>
+            <h3>VIX 是計算指數，沒有可買的現貨</h3>
+            <p>VIX 由標普 500 期權報價即時計算，本身沒有股份或基金單位。要取得升跌曝險，只能走期貨、期權，或持有（或掛鈎）這些期貨的 ETP。官方文件亦提醒：追蹤短倉期期貨，並不等於買入現貨 VIX。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">2003</p>
+            <h3>今天的 VIX，已經不是 1993 年那一條</h3>
+            <p>1993 年的原版用標普 100 平價期權；2003 年 9 月 22 日起改用標普 500 價外期權的無模型變異數，並把舊序列改稱 VXO。Cboe 其後在 2021 年 8 月宣布 VXO 於 8 月 31 日開市前停用。現行 VIX 的官方日線則回溯至 1990 年 1 月。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">÷√252</p>
+            <h3>Rule of 16：把年化讀數還原成「一天大概幾多」</h3>
+            <p>VIX 報的是年化數字。市場習慣將它除以 √252（約 15.87，接近 16）得到隱含單日波幅，除以 √12 得到隱含單月波幅。例如 12 月 1 日收市 19.26，約等於單日 1.21%、單月 5.56%。這是速算，不是對實現波幅的保證。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">−0.5×</p>
+            <h3>2018 年 2 月之後，反向產品的槓桿被永久削低</h3>
+            <p>2018 年 2 月 5 日至 6 日 VIX 急升（5 日收市 37.32，6 日盤中高見 50.30），Credit Suisse 的 XIV 隨後於 2 月 21 日提前終止。ProShares 亦在 2 月 27 日收市起，把 UVXY 由 2 倍調至 1.5 倍、SVXY 由 −1 倍調至 −0.5 倍，以降低單日爆倉風險。這些倍數至今仍然適用。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">82.69</p>
+            <h3>收市歷史高與盤中歷史高，不是同一日</h3>
+            <p>Cboe 官方日線裡，收市最高是 2020 年 3 月 16 日的 82.69（當日高 83.56）；盤中最高則是 2008 年 10 月 24 日的 89.53（當日收市 79.13）。2020 年疫情那一波的盤中高位其實出現在 3 月 18 日的 85.47，與收市高並不是同一節。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">Contango</p>
+            <h3>長倉 VIX 產品的最大敵人，往往是平靜而不是費用</h3>
+            <p>短倉期產品每日把近月轉到次月。曲線處於正價差時，轉倉是「賣平買貴」，即使沒有新的市場恐慌，淨值也可以持續向下磨。費用（例如 VIXY 0.85%、UVXY 0.95%）只是額外一層；結構性轉倉損耗才是長揸最需要先看懂的機制。</p>
+          </article>
+        </div>
+        <header class="sh" id="spikes">
+          <h2><span class="zh">五、歷史極端事件與相關工具</span>Spikes and ETPs</h2>
+        </header>
+        <div class="prose">
+          <p>以下高低點全部直接取自 Cboe 官方 VIX 日線（Open／High／Low／Close，可回溯至 1990 年）。事件名稱是市場慣用標籤，不是 Cboe 官方分類。請留意：同一波衝擊的「收市高峰」與「盤中高峰」不一定落在同一日——2018 年 2 月、2020 年 3 月、2025 年 4 月都是如此。</p>
+        </div>
+        <div class="table-wrap">
+          <table class="table review-table" id="spike-table">
+            <thead>
+              <tr>
+                <th class="cell-wrap">事件</th>
+                <th class="nowrap">收市高峰</th>
+                <th class="nowrap">盤中高峰</th>
+                <th class="cell-wrap">備註</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-wrap">1998 年 LTCM／俄羅斯違約餘波</td>
+                <td class="nowrap">45.74（1998-10-08）</td>
+                <td class="nowrap">49.53（同日）</td>
+                <td class="cell-wrap">8 月 31 日收市已見 44.28、高 45.02；整段峰值在 10 月 8 日。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">2008 年全球金融危機</td>
+                <td class="nowrap">80.86（2008-11-20）</td>
+                <td class="nowrap">89.53（2008-10-24）</td>
+                <td class="cell-wrap">89.53 是官方日線的歷史盤中高；當日收市 79.13。收市高則要到 11 月 20 日。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">2011 年 8 月美國主權評級下調</td>
+                <td class="nowrap">48.00（2011-08-08）</td>
+                <td class="nowrap">48.00（同日）</td>
+                <td class="cell-wrap">當日開市 36.90，收市即見階段高位 48.00。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">2015 年 8 月人民幣匯改／「黑色星期一」</td>
+                <td class="nowrap">40.74（2015-08-24）</td>
+                <td class="nowrap">53.29（同日）</td>
+                <td class="cell-wrap">開市已在 28.03，盤中一度衝上 53.29，收市回落至 40.74。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">2018 年 2 月 Volmageddon</td>
+                <td class="nowrap">37.32（2018-02-05）</td>
+                <td class="nowrap">50.30（2018-02-06）</td>
+                <td class="cell-wrap">5 日高只到 38.80；6 日盤中才到 50.30，當日反而收在 29.98。其後 XIV 於 2 月 21 日終止。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">2020 年 3 月新冠疫情衝擊</td>
+                <td class="nowrap">82.69（2020-03-16）</td>
+                <td class="nowrap">85.47（2020-03-18）</td>
+                <td class="cell-wrap">82.69 是官方日線的歷史收市高（當日高 83.56）。疫情波段的盤中高是兩日後的 85.47。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">2024 年 8 月 5 日日圓套息交易平倉</td>
+                <td class="nowrap">38.57（2024-08-05）</td>
+                <td class="nowrap">65.73（同日）</td>
+                <td class="cell-wrap">開市 23.39，盤中一度見 65.73，收市大幅回落到 38.57，是近年開市至高位波幅最大的一日之一。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">2025 年 4 月關稅衝擊</td>
+                <td class="nowrap">52.33（2025-04-08）</td>
+                <td class="nowrap">60.13（2025-04-07）</td>
+                <td class="cell-wrap">7 日開市即見 60.13（開＝高），收市 46.98；收市高峰在翌日 52.33。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">2026 年 11 月賣盤</td>
+                <td class="nowrap">35.89（2026-11-20）</td>
+                <td class="nowrap">40.03（同日）</td>
+                <td class="cell-wrap">此為 2026 年至今（截至 12 月 1 日）的年內高。之後逐步回落，12 月 1 日收市 19.26。2026 年內低為 9 月 4 日盤中 13.80、9 月 22 日收市 14.21。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="prose">
+          <p>若要交易「恐慌」而不是只看指數，市場上最常用的是短倉期 VIX 期貨，以及幾隻把它包裝成股票代碼的產品。下表費用與規模均取自發行人官方頁或章程，並標明截至日期。VXX 是巴克萊發行的<strong>交易所買賣票據（ETN）</strong>，法律上是發行人無抵押債務，不是基金；官方 2026 年 2 月定價補充文件列出投資人費用約 0.89%，但並未在該份靜態文件給出可直接引用的最新資產規模，故下表不填入互相衝突的第三方數字。</p>
+        </div>
+        <div class="table-wrap no-xscroll" style="max-width:var(--measure)">
+          <table class="table review-table" id="etp-table">
+            <thead>
+              <tr>
+                <th class="cell-wrap">工具／發行人</th>
+                <th class="cell-wrap">追蹤與槓桿</th>
+                <th class="cell-wrap">費用與規模（截至）</th>
+                <th class="cell-wrap">法律結構</th>
+                <th class="cell-wrap">核心風險</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-wrap"><span class="etp-name">VIX 期貨（VX）</span><span class="etp-issuer">Cboe Futures Exchange</span></td>
+                <td class="cell-wrap">現金交割的 VIX 期貨；標準倉為近月、次月及更遠月份</td>
+                <td class="cell-wrap">交易所／結算費用，無基金開支比率</td>
+                <td class="cell-wrap">期貨</td>
+                <td class="cell-wrap">2004 年 3 月 24 日推出。不會一比一追蹤現貨 VIX；曲線形態會直接決定轉倉損益。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap"><span class="etp-name">VIXY</span><span class="etp-issuer">ProShares</span></td>
+                <td class="cell-wrap">S&amp;P 500 VIX Short-Term Futures Index，每日 <strong>1 倍</strong></td>
+                <td class="cell-wrap">開支比率 0.85%；8066.23 萬美元（2026-12-01）</td>
+                <td class="cell-wrap">ETF</td>
+                <td class="cell-wrap">持有近月與次月並每日轉倉。正價差環境下長倉有結構性損耗。2011 年 1 月 3 日成立。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap"><span class="etp-name">VXX</span><span class="etp-issuer">Barclays Bank PLC（iPath Series B）</span></td>
+                <td class="cell-wrap">S&amp;P 500 VIX Short-Term Futures Index TR，每日 <strong>1 倍</strong></td>
+                <td class="cell-wrap">投資人費用年率約 0.89%，每日從指示價值扣除。發行人 2026 年 2 月 9 日定價補充文件未給出可引用的最新資產規模</td>
+                <td class="cell-wrap">ETN（無抵押債務）</td>
+                <td class="cell-wrap">2018 年 1 月 17 日首售、1 月 19 日發行，2048 年 1 月 23 日到期。受巴克萊信用風險約束；官方已聲明不提供現貨 VIX 直接曝險，轉倉成本可造成長期顯著下跌。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap"><span class="etp-name">UVXY</span><span class="etp-issuer">ProShares</span></td>
+                <td class="cell-wrap">同一短倉期指數，每日 <strong>1.5 倍</strong>（2018-02-27 收市前為 2 倍）</td>
+                <td class="cell-wrap">開支比率 0.95%；1.1662 億美元（2026-12-01）</td>
+                <td class="cell-wrap">ETF</td>
+                <td class="cell-wrap">槓桿會放大正價差損耗與單日波動。2011 年 10 月 3 日成立。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap"><span class="etp-name">SVIX</span><span class="etp-issuer">Volatility Shares</span></td>
+                <td class="cell-wrap">Short VIX Futures Index（SHORTVOL），每日 <strong>−1 倍</strong></td>
+                <td class="cell-wrap">管理費年率 1.35%（2026-09-15 章程）；估計 12 個月打和點 0.64%（已扣利息收入）；5.4381 億美元（2026-11-30）</td>
+                <td class="cell-wrap">ETF（商品池，發 K-1）</td>
+                <td class="cell-wrap">2022 年 3 月 28 日成立。反向產品在波動率急升時可單日出現極大虧損；持倉頁 2026-12-02 顯示為做空 2026 年 12 月及 2027 年 1 月 VIX 期貨。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap"><span class="etp-name">SVXY</span><span class="etp-issuer">ProShares</span></td>
+                <td class="cell-wrap">同一短倉期指數，每日 <strong>−0.5 倍</strong>（2018-02-27 收市前為 −1 倍）</td>
+                <td class="cell-wrap">開支比率 0.95%；2.5425 億美元（2026-12-01）</td>
+                <td class="cell-wrap">ETF</td>
+                <td class="cell-wrap">槓桿已由 −1 倍削至 −0.5 倍，單日反向曝險低於 SVIX，但仍會在 VIX 期貨急升時錄得顯著虧損。2011 年 10 月 3 日成立。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="calc-hint">規模為發行人官方數字，已標明截至日期。VIX 相關 ETP 適合短線表達觀點，不適合作長期「買了不理」的保險。以上整理僅供研究與教育，不構成投資建議。日常行情與異動，可同時參閱 <a href="/news/">News Chart 晨報</a> 與 <a href="/backtest/">策略回測</a>。</p>
+
+        <header class="sh" id="faq">
+          <h2><span class="zh">六、常見問題</span>FAQ</h2>
+        </header>
+        <div class="faq">
+        <details>
+          <summary>VIX 恐慌指數係乜？點樣計？</summary>
+          <div class="ans"><p>VIX 是 Cboe 編製的標普 500 前瞻 30 日預期年化波幅指數，市場習稱恐慌指數。現行方法在 2003 年 9 月 22 日改用標普 500 價外認沽與認購的無模型變異數，再按「30 日區間法」把近月（剩餘期限 ≤ 30 日）與次月（剛超過 30 日）插值到剛好 30 日。計算用的是 SPX 與 SPXW 買賣盤中間價，並以美國國債孳息曲線推導無風險利率。它量度的是期權市場的預期，不是已經實現的漲跌幅。</p></div>
+        </details>
+        <details>
+          <summary>VIX 低於 15、15 至 20、20 至 30、高於 30 代表咩？</summary>
+          <div class="ans"><p>這是市場慣用讀法，不是 Cboe 官方警戒級：低於 15 多被視為偏平靜，15 至 20 為正常偏穩，20 至 30 為警戒，高於 30 則接近恐慌或危機定價。以 Cboe 官方日線 1990 年 1 月 2 日至 2026 年 12 月 1 日收市自行分箱，四個區間分別佔 31.9%、31.2%、29.1% 與 7.9%。2026 年 12 月 1 日收市 19.26，落在 15 至 20 的上沿。</p></div>
+        </details>
+        <details>
+          <summary>點解買唔到 VIX 現貨？</summary>
+          <div class="ans"><p>VIX 是計算指數，不是證券，沒有可交收的現貨單位。要表達看法，只能交易 VIX 期貨、VIX 期權，或持有（或掛鈎）VIX 期貨的 ETF／ETN。這些產品追蹤的是指定期限的期貨回報，官方文件亦寫明並不提供對現貨 VIX 的直接曝險，因此走勢可以與現貨指數明顯偏離，尤其是持有超過一日的時候。</p></div>
+        </details>
+        <details>
+          <summary>VIX ETF（VIXY、UVXY）點解會長揸蝕？正價差 Contango 係乜？</summary>
+          <div class="ans"><p>VIXY、VXX、UVXY 要維持大約一個月的常數期限，須每日把部分近月 VIX 期貨轉到次月。當曲線處於正價差（較遠月份比近月更貴，這是多數平靜日子的狀態），轉倉等於賣平買貴，淨值會被結構性折讓侵蝕，這與 0.85% 或 0.95% 的開支比率是分開的。危機時曲線或會變成逆價差，長倉產品可以短期大升；但在沒有新衝擊的月份，轉倉損耗往往才是長揸最大的成本。</p></div>
+        </details>
+        <details>
+          <summary>Rule of 16 點用？準唔準？</summary>
+          <div class="ans"><p>Rule of 16 是把年化 VIX 換成更直觀單位的市場慣例：單日約等於 VIX 除以 √252（約 15.87，接近 16），單月約等於 VIX 除以 √12。以 2026 年 12 月 1 日收市 19.26 為例，隱含單日約 1.21%、單月約 5.56%。它不是 Cboe 方法學裡的官方公式，也不保證標普 500 真的會移動那麼多，只是把「30 日年化預期」翻譯成一日或一個月的量級。</p></div>
+        </details>
+        <details>
+          <summary>VIX 同標普 500 係咪一定反向？</summary>
+          <div class="ans"><p>兩者通常是負相關，而且並不對稱：股市急跌、投資者搶買下跌保護時，VIX 往往升得更陡；股市平穩或緩慢上升時，VIX 的回落可以較慢、較淺。它不是每日對鎖的保險單，更不能單靠長期持有長倉 VIX 產品來對沖美股——正價差轉倉會在沒有危機的月份持續扣減。標普 500 本身的權重結構，可見已上線的標普 500 成分股與權重拆解。</p></div>
+        </details>
+        <details>
+          <summary>VIX、VIX1D、VVIX 有咩分別？</summary>
+          <div class="ans"><p>VIX 量度未來約 30 日的預期年化波幅；VIX1D 是 Cboe 在 2023 年 4 月 24 日推出的一日波幅指數，量度「今日」的預期，不可直接買賣，短線新聞往往會讓它比 30 日 VIX 更劇烈。VVIX 則量度 VIX 本身的隱含波幅，也就是「恐慌指數有多波動」。2026 年 12 月 1 日，官方 VIX 收市 19.26，VVIX 收市 89.93。</p></div>
+        </details>
+        <details>
+          <summary>港人可以點樣接觸這些工具？VIXY、VXX、UVXY、SVIX、SVXY 點分？</summary>
+          <div class="ans"><p>這些都是在美國交易所上市的期貨、ETF 或 ETN，香港投資者通常要經可買賣美股的券商參與，並自行了解交易時段、稅務與產品結構。VIXY 與 VXX 都是每日 1 倍長倉短倉期產品，分別是 ETF 與巴克萊發行的 ETN（後者有發行人信用風險）；UVXY 是 1.5 倍長倉；SVXY 是 −0.5 倍短倉；SVIX 是 −1 倍短倉（商品池，發 K-1）。它們全部不追蹤現貨 VIX，都有轉倉與單日槓桿重置風險，不適合作長期持有的保險。</p></div>
+        </details>
+        </div>
+
+        <header class="sh" id="sources">
+          <h2><span class="zh">七、資料來源與整理說明</span>Sources</h2>
+        </header>
+        <p>以下來源均在 2026 年 12 月 2 日（香港時間）核對。VIX 與 VVIX 收市、高低點以 Cboe 官方日線 CSV 為準；方法學以 Cboe 兩份現行白皮書為準；ETP 費用與規模以各發行人官方產品頁或章程為準。FRED 的 VIXCLS 序列當時只更新至 2026 年 11 月 30 日（21.96），12 月 1 日收市 19.26 以 Cboe 官方檔為準。</p>
+        <div class="table-wrap no-xscroll">
+          <table class="table sources">
+            <thead>
+              <tr>
+                <th class="cell-wrap">資料</th>
+                <th class="cell-wrap">來源</th>
+                <th class="cell-wrap">截至／文件日期</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="cell-wrap">VIX 方法學、30 日區間法、期貨與期權推出日期</td><td class="cell-wrap">Cboe Volatility Index Methodology；Cboe Volatility Index Mathematics Methodology</td><td class="cell-wrap">現行官方 PDF，本頁於 2026-12-02 下載</td></tr>
+              <tr><td class="cell-wrap">VIX 每日開市／最高／最低／收市（1990 年起）</td><td class="cell-wrap">Cboe 官方 VIX_History.csv</td><td class="cell-wrap">序列截至 2026-12-01</td></tr>
+              <tr><td class="cell-wrap">VVIX 每日收市</td><td class="cell-wrap">Cboe 官方 VVIX_History.csv</td><td class="cell-wrap">序列截至 2026-12-01（當日 89.93）</td></tr>
+              <tr><td class="cell-wrap">VIX 收市交叉核對</td><td class="cell-wrap">FRED 序列 VIXCLS</td><td class="cell-wrap">下載當日最後一行是 2026-11-30 的 21.96，尚未包括 12 月 1 日</td></tr>
+              <tr><td class="cell-wrap">VIX1D 推出</td><td class="cell-wrap">Cboe Global Markets 官方新聞稿</td><td class="cell-wrap">2023-04-24</td></tr>
+              <tr><td class="cell-wrap">VXO 停用</td><td class="cell-wrap">Cboe 諮詢總結 C2021081002</td><td class="cell-wrap">公告 2021-08-10；停用為 2021-08-31 開市前</td></tr>
+              <tr><td class="cell-wrap">VIXY、UVXY、SVXY 費用、淨資產、槓桿調整日期</td><td class="cell-wrap">ProShares 官方產品頁（VIXY／UVXY／SVXY）</td><td class="cell-wrap">淨資產截至 2026-12-01；槓桿調整生效 2018-02-27 收市</td></tr>
+              <tr><td class="cell-wrap">VXX 投資人費用、成立日、法律結構</td><td class="cell-wrap">iPath／Barclays Series B 定價補充文件（Rule 424(b)(2)）</td><td class="cell-wrap">定價補充日期 2026-02-09；首售 2018-01-17</td></tr>
+              <tr><td class="cell-wrap">SVIX 淨資產、管理費、打和點</td><td class="cell-wrap">Volatility Shares 官方產品頁；VS Trust 章程</td><td class="cell-wrap">淨資產截至 2026-11-30；章程日期 2026-09-15</td></tr>
+              <tr><td class="cell-wrap">XIV 終止日期</td><td class="cell-wrap">Credit Suisse 官方通知／8-K 及 Nasdaq 停牌安排</td><td class="cell-wrap">停牌安排於 2018-02-15 收市後；提前終止 2018-02-21</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+      <aside class="toc-side">
+        <div class="toc-card">
+          <p class="toc-k">本文目錄</p>
+          <nav>
+            <a href="#tldr">重點摘要</a>
+            <a href="#what">點樣計出來</a>
+            <a href="#regime">區間與試算</a>
+            <a href="#geo">現貨與轉倉</a>
+            <a href="#fun-facts">冷知識與大事件</a>
+            <a href="#spikes">極端事件與工具</a>
+            <a href="#faq">常見問題</a>
+            <a href="#sources">資料來源</a>
+          </nav>
+        </div>
+      </aside>
+    </div>
+
+                <nav class="postnav-cards" aria-label="更多文章">
+          <a class="postnav-card postnav-card-prev" href="/blog/hsi-constituents-weights/"><span class="postnav-k">← 上一篇</span><span class="postnav-title">恒生指數成分股與權重拆解</span></a>
+          <a class="postnav-card postnav-card-next" href="/blog/taiex-constituents-weights/"><span class="postnav-k">下一篇 →</span><span class="postnav-title">台灣加權指數權值股與權重拆解</span></a>
+        </nav>
+
+<div class="nl-slot">
+      <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
+        <div class="nl-card-in">
+          <p class="nl-eye">News Chart · NEWSLETTER</p>
+          <h2 id="nl-heading">每朝 9 點前，港美股早報直送信箱</h2>
+          <p class="nl-lead">News Chart — 隔夜美股、港股盤前、經濟數據與異動股，5 分鐘掌握開市前重點。</p>
+          <form class="nl-form" action="https://buttondown.com/api/emails/embed-subscribe/news-chart" method="post">
+            <label class="nl-sr" for="nl-email">Email</label>
+            <input id="nl-email" class="nl-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="200" placeholder="Email" spellcheck="false">
+            <input type="hidden" name="embed" value="1">
+            <button type="submit">免費訂閱</button>
+          </form>
+          <p class="nl-fine">免費 · 隨時取消 · 由 <a href="https://buttondown.com/news-chart">Buttondown</a> 寄送</p>
+          <p class="nl-disc">本報僅供參考，不構成投資建議</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer data-site-footer></footer>
+  <script type="module" src="/assets/js/blog.js"></script>
+  <script type="module" src="/blog/vix-volatility-index-guide/vix.js"></script>
+  <script type="module" src="/assets/js/site.js"></script>
+</body>
+</html>
