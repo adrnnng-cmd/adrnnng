@@ -1,6 +1,7 @@
 // node scripts/check-site.mjs
 // Structural checks for the static site: tool registry, page wiring, local links and imports,
-// reserved paths owned by other publishers, and the backtest price manifest. Exit 1 on errors.
+// reserved paths owned by other publishers, the backtest price manifest, and blog preflight.
+// Exit 1 on errors.
 
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative, resolve } from 'node:path';
@@ -11,6 +12,7 @@ import { indexingHeaderErrors } from './headers.mjs';
 import { findIndexNowKey } from './indexnow.mjs';
 import { SITE_ORIGIN } from './seo-meta.mjs';
 import { blogDrift } from './blog.mjs';
+import { blogPreflight } from './blog-preflight.mjs';
 import { sitemapDrift } from './sitemap.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -243,6 +245,11 @@ else {
   if (!redirectRules.some((line) => line.startsWith('/hsi-lab/ /backtest/?strategy='))) err('_redirects must keep the /hsi-lab/ alias');
 }
 for (const problem of blogDrift(ROOT)) err(problem);
+{
+  const preflight = blogPreflight(ROOT);
+  for (const problem of preflight) err(problem);
+  if (!preflight.length) notes.push('blog preflight: descriptions, draft wording, and internal links');
+}
 for (const problem of sitemapDrift(ROOT)) err(problem);
 
 for (const n of notes) console.log(`  · ${n}`);
