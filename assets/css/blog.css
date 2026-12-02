@@ -920,3 +920,105 @@ details.faq { border-bottom: 1px solid var(--line); }
   .ed-main article > p:not(.caption) { font-size: 17px; }
 }
 
+/* HSCEI, SOX, Russell 2000, Nikkei 225, and CSI 300.
+   .table td/th { white-space: nowrap } lives in theme.css. .cell-wrap alone
+   loses to it. The shared rule above (.table td.cell-wrap) is what lets the
+   CSI 300 sources dates wrap inside .table-wrap.no-xscroll. */
+.table-wrap { min-width: 0; max-width: 100%; }
+.table.sources {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+}
+.table.sources th.cell-wrap,
+.table.sources td.cell-wrap {
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.spill-hshare { color: #1b2a4a; background: #eef1f6; border-color: #d5dbe6; }
+.spill-redchip { color: #8b4a3a; background: #f6eeeb; border-color: #e4cfc8; }
+.spill-priv { color: #1a6b63; background: #e9f5f3; border-color: #c5e0dc; }
+.spill-cong { color: #4a4a4a; background: #f1f1f1; border-color: #d8d8d8; }
+#hscei-table .spill-mat { color: #5b3c6e; background: #f4eef6; border-color: #ddcfe4; }
+#hscei-table .spill-stap { color: #3c5743; background: #eef4ef; border-color: #c9d8cc; }
+#hscei-table .spill-ind { color: #7a5418; background: #f7f0e4; border-color: #e4d3b0; }
+.cls-bars { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 16px; }
+.cls-row { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) 4.8em 3.2em; gap: 8px 12px; align-items: center; font-size: 13px; }
+.cls-row .lab { color: var(--text-2); min-width: 0; }
+.cls-row .track { height: 10px; background: var(--surface-3); border-radius: 2px; overflow: hidden; }
+.cls-row .track > i { display: block; height: 100%; border-radius: 2px; }
+.cls-row .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.cls-h i { background: #1b2a4a; }
+.cls-p i { background: #1a6b63; }
+.cls-r i { background: #8b4a3a; }
+.donut-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.donut-legend li { display: flex; align-items: baseline; gap: 8px; }
+.donut-legend .sw { width: 10px; height: 10px; border-radius: 2px; flex: 0 0 10px; }
+.compare-note { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+#hscei-table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 0;
+  font-size: 12.5px;
+}
+#hscei-table th,
+#hscei-table td { padding: 7px 5px; white-space: nowrap; }
+#hscei-table .c-rank { width: 36px; }
+#hscei-table .c-code { width: 52px; }
+#hscei-table .c-name { width: 18%; }
+#hscei-table .c-cls { width: 58px; }
+#hscei-table .c-sec { width: 78px; }
+#hscei-table .c-faf { width: 70px; }
+#hscei-table .c-pre { width: 64px; }
+#hscei-table .c-post { width: 88px; }
+#hscei-table .c-delta { width: 78px; }
+#hscei-table td.c-delta { overflow: visible; text-overflow: clip; }
+#hscei-table td.c-name,
+#hscei-table td.c-sec,
+#hscei-table td.cell-wrap {
+  white-space: normal;
+  overflow: hidden;
+}
+#hscei-table .dpill { white-space: nowrap; }
+
+#sox-table,
+#r2k-table,
+#nk225-table,
+#csi-table {
+  width: 100%;
+  min-width: 0;
+}
+#sox-table th.c-post,
+#sox-table td.c-post { text-align: right; }
+#sox-table td.c-ex { white-space: nowrap; }
+.spill-ic { background: #e8eef6; }
+.spill-mem { background: #efe8f4; }
+.spill-idm { background: #eeeae2; }
+.spill-eqp { background: #e6eee8; }
+.spill-fdy { background: #e8f0f3; }
+.spill-anlg { background: #f3efe6; }
+.spill-opt { background: #f3e8ea; }
+#csi-table td.c-name { min-width: 0; }
+h3.subh,
+.ed-main h3.subh,
+.article-col h3.subh {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 22px 0 10px;
+}
+td .tag-out {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--down);
+  border: 1px solid var(--down);
+  padding: 0 5px;
+  border-radius: 2px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
