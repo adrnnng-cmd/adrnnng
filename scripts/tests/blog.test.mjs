@@ -86,14 +86,14 @@ test('blog index lists the HSI article with Traditional Chinese meta and collect
   assert.match(html, /id="blog-q"/);
   assert.match(html, /重設篩選/);
   assert.match(html, /class="empty-state" data-empty hidden/);
-  assert.match(html, /共 <span class="num" data-result-n>10<\/span> 篇/);
+  assert.match(html, /共 <span class="num" data-result-n>15<\/span> 篇/);
   assert.match(html, /src="\/assets\/js\/blog\.js"/);
-  assert.match(html, /class="topic-pill" data-topic="" aria-pressed="true">全部 <span class="pill-n">10<\/span>/);
-  for (const [topic, n] of [['指數拆解', 10], ['美股', 5], ['ETF', 6], ['道瓊斯指數', 1], ['標普500', 1], ['港股', 3], ['權重與調整', 4], ['恒生指數', 1], ['恒生科技指數', 1], ['納斯達克100', 1], ['A股', 1], ['滬深300', 1], ['恒生國企指數', 1], ['日股', 1], ['日經225', 1], ['羅素2000', 1], ['費城半導體', 1]]) {
+  assert.match(html, /class="topic-pill" data-topic="" aria-pressed="true">全部 <span class="pill-n">15<\/span>/);
+  for (const [topic, n] of [['指數拆解', 15], ['美股', 6], ['ETF', 10], ['道瓊斯指數', 1], ['標普500', 1], ['港股', 3], ['權重與調整', 4], ['恒生指數', 1], ['恒生科技指數', 1], ['納斯達克100', 1], ['A股', 2], ['滬深300', 1], ['恒生國企指數', 1], ['日股', 1], ['日經225', 1], ['羅素2000', 1], ['費城半導體', 1], ['富時中國A50', 1], ['波動率', 1], ['VIX', 1], ['台股', 1], ['台灣加權指數', 1], ['韓股', 1], ['KOSPI', 1], ['全球', 1], ['MSCI世界', 1]]) {
     assert.match(html, new RegExp(`data-topic="${topic}" aria-pressed="false">${topic} <span class="pill-n">${n}</span>`));
   }
   const items = [...html.matchAll(/<li class="post-item"[\s\S]*?<\/li>/g)].map((m) => m[0]);
-  assert.equal(items.length, 10);
+  assert.equal(items.length, 15);
   const card = (slug) => items.find((item) => item.includes(`/blog/${slug}/`));
   assert.match(card('dow-jones-djia-constituents-weights'), /data-topic="道瓊斯指數"/);
   assert.match(card('sp500-constituents-weights'), /data-topic="標普500"/);
@@ -110,6 +110,19 @@ test('blog index lists the HSI article with Traditional Chinese meta and collect
   assert.match(card('russell-2000-iwm-constituents-weights'), /data-topic="羅素2000"/);
   assert.match(card('nikkei-225-constituents-weights'), /data-topic="日經225"/);
   assert.match(card('csi-300-constituents-weights'), /data-topic="滬深300"/);
+  assert.match(card('ftse-china-a50-constituents-weights'), /data-topic="富時中國A50"/);
+  assert.match(card('ftse-china-a50-constituents-weights'), /data-topic="A股"/);
+  assert.doesNotMatch(card('ftse-china-a50-constituents-weights'), /data-topic="滬深300"/);
+  assert.match(card('vix-volatility-index-guide'), /data-topic="VIX"/);
+  assert.match(card('vix-volatility-index-guide'), /data-topic="美股"/);
+  assert.doesNotMatch(card('vix-volatility-index-guide'), /data-topic="ETF"/);
+  assert.match(card('taiex-constituents-weights'), /data-topic="台灣加權指數"/);
+  assert.match(card('taiex-constituents-weights'), /data-topic="台股"/);
+  assert.match(card('kospi-constituents-weights'), /data-topic="KOSPI"/);
+  assert.match(card('kospi-constituents-weights'), /data-topic="韓股"/);
+  assert.match(card('msci-world-constituents-weights'), /data-topic="MSCI世界"/);
+  assert.match(card('msci-world-constituents-weights'), /data-topic="全球"/);
+  assert.doesNotMatch(card('msci-world-constituents-weights'), /data-topic="美股"/);
   assert.doesNotMatch(html, /<li class="post-item"[^>]*\shidden/);
   const posts = loadPosts(join(root, 'blog/posts'));
   for (const post of posts) {
@@ -409,7 +422,7 @@ function assertArticleNav(html, { older, newer }) {
 
 test('prev/next follows the blog index order on a middle post and both edges', () => {
   const posts = loadPosts(join(root, 'blog/posts'));
-  assert.equal(posts.length, 10);
+  assert.equal(posts.length, 15);
   const middleIndex = Math.floor(posts.length / 2);
   const middle = posts[middleIndex];
   assertArticleNav(read(`blog/${middle.slug}/index.html`), {
@@ -428,6 +441,36 @@ test('prev/next follows the blog index order on a middle post and both edges', (
 });
 
 const NIKKEI_DESC = '拆解日經225點樣用價格加權、PAF（推定面值調整係數）同除數計算，並列出截至 2026 年 11 月 30 日全部 225 隻成分股與權重。資料來自日本經濟新聞社官方權重、PAF 與 2026 年 10 月定期檢討，並對照日經225 vs TOPIX，以及 3153、1321、1329、3160、EWJ 等 ETF。';
+
+const NEW_POSTS = [
+  'ftse-china-a50-constituents-weights',
+  'vix-volatility-index-guide',
+  'taiex-constituents-weights',
+  'kospi-constituents-weights',
+  'msci-world-constituents-weights',
+];
+
+test('posts 11–15 keep their own descriptions and do not cross-link each other', () => {
+  const descriptions = NEW_POSTS.map((slug) => JSON.parse(read(`blog/posts/${slug}/post.json`)).description);
+  assert.equal(new Set(descriptions).size, descriptions.length);
+  for (const [index, slug] of NEW_POSTS.entries()) {
+    const html = read(`blog/${slug}/index.html`);
+    const description = descriptions[index];
+    assert.equal((html.match(/<meta name="description" content="([^"]*)">/) || [])[1], description, slug);
+    assert.equal((html.match(/property="og:description" content="([^"]*)"/) || [])[1], description, slug);
+    assert.equal((html.match(/name="twitter:description" content="([^"]*)"/) || [])[1], description, slug);
+    assert.equal(jsonLdBlocks(html)[0]['@graph'].find((node) => node['@type'] === 'Article').description, description, slug);
+    assert.match(html, /<nav class="postnav" aria-label="文章導航">/);
+    assert.match(html, /<nav class="postnav-cards" aria-label="更多文章">/);
+    assert.match(html, /class="table sources"/);
+    assert.doesNotMatch(html, /草案預覽|尚未上線|Local preview|Not published|preview/i, slug);
+    const body = read(`blog/posts/${slug}/body.html`);
+    for (const other of NEW_POSTS) {
+      if (other === slug) continue;
+      assert.doesNotMatch(body, new RegExp(`/blog/${other}/`), `${slug} links ${other}`);
+    }
+  }
+});
 
 test('nikkei description drops the stray Dow Jones source sentence', () => {
   const html = read('blog/nikkei-225-constituents-weights/index.html');
@@ -455,7 +498,7 @@ test('sitemap lists both blog URLs and seo-meta leaves their JSON-LD untouched',
   assert.ok(built.includes('https://news-chart.com/blog/sp500-constituents-weights/'));
   assert.ok(locs.includes('https://news-chart.com/blog/dow-jones-djia-constituents-weights/'));
   assert.ok(built.includes('https://news-chart.com/blog/dow-jones-djia-constituents-weights/'));
-  for (const slug of ['hscei-constituents-weights', 'sox-semiconductor-constituents-weights', 'russell-2000-iwm-constituents-weights', 'nikkei-225-constituents-weights', 'csi-300-constituents-weights']) {
+  for (const slug of ['hscei-constituents-weights', 'sox-semiconductor-constituents-weights', 'russell-2000-iwm-constituents-weights', 'nikkei-225-constituents-weights', 'csi-300-constituents-weights', 'ftse-china-a50-constituents-weights', 'vix-volatility-index-guide', 'taiex-constituents-weights', 'kospi-constituents-weights', 'msci-world-constituents-weights']) {
     assert.ok(locs.includes(`https://news-chart.com/blog/${slug}/`), slug);
     assert.ok(built.includes(`https://news-chart.com/blog/${slug}/`), slug);
   }
@@ -524,6 +567,11 @@ test('assemble-deploy copies blog pages without rewriting their approved meta', 
     assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/russell-2000-iwm-constituents-weights\/<\/loc>/);
     assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/nikkei-225-constituents-weights\/<\/loc>/);
     assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/csi-300-constituents-weights\/<\/loc>/);
+    assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/ftse-china-a50-constituents-weights\/<\/loc>/);
+    assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/vix-volatility-index-guide\/<\/loc>/);
+    assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/taiex-constituents-weights\/<\/loc>/);
+    assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/kospi-constituents-weights\/<\/loc>/);
+    assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/msci-world-constituents-weights\/<\/loc>/);
     assert.doesNotMatch(pages, /blog\/posts/);
     const techOut = await readFile(join(out, 'blog/hstech-constituents-weights/index.html'), 'utf8');
     assert.equal(techOut, read('blog/hstech-constituents-weights/index.html'));
@@ -590,6 +638,26 @@ test('S&P 500 and DJIA posts ship without draft wording or inline images', () =>
     'blog/russell-2000-iwm-constituents-weights/index.html',
     'blog/nikkei-225-constituents-weights/index.html',
     'blog/csi-300-constituents-weights/index.html',
+    'blog/ftse-china-a50-constituents-weights/index.html',
+    'blog/vix-volatility-index-guide/index.html',
+    'blog/taiex-constituents-weights/index.html',
+    'blog/kospi-constituents-weights/index.html',
+    'blog/msci-world-constituents-weights/index.html',
+    'blog/posts/ftse-china-a50-constituents-weights/post.json',
+    'blog/posts/ftse-china-a50-constituents-weights/body.html',
+    'blog/posts/ftse-china-a50-constituents-weights/a50.js',
+    'blog/posts/vix-volatility-index-guide/post.json',
+    'blog/posts/vix-volatility-index-guide/body.html',
+    'blog/posts/vix-volatility-index-guide/vix.js',
+    'blog/posts/taiex-constituents-weights/post.json',
+    'blog/posts/taiex-constituents-weights/body.html',
+    'blog/posts/taiex-constituents-weights/taiex.js',
+    'blog/posts/kospi-constituents-weights/post.json',
+    'blog/posts/kospi-constituents-weights/body.html',
+    'blog/posts/kospi-constituents-weights/kospi.js',
+    'blog/posts/msci-world-constituents-weights/post.json',
+    'blog/posts/msci-world-constituents-weights/body.html',
+    'blog/posts/msci-world-constituents-weights/msci.js',
     'blog/index.html',
   ]) {
     assert.doesNotMatch(read(rel), /草案|預覽|尚未上線|data:image\//, rel);
@@ -951,7 +1019,7 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
         returnByValue: true,
       })).result.value;
       assert.equal(filter.ready, '1', `${path} ${width} index script`);
-      assert.equal(filter.domCards, 10, `${path} ${width} static cards stay in the DOM`);
+      assert.equal(filter.domCards, 15, `${path} ${width} static cards stay in the DOM`);
       assert.ok(filter.box.scroll <= filter.box.client + 1, `${path} ${width} overflow after filter ${filter.box.scroll} > ${filter.box.client}`);
       if (filter.mode === 'url') {
         assert.deepEqual(filter.visible, ['/blog/hstech-constituents-weights/'], `${width} url restore`);
@@ -974,12 +1042,12 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
         assert.equal(filter.stacked.params.q, 'HSTECH');
         assert.equal(filter.stacked.pressed, 'true');
         assert.equal(filter.submitPrevented, true);
-        assert.equal(filter.reset.count, '10');
+        assert.equal(filter.reset.count, '15');
         assert.equal(filter.reset.q, '');
         assert.deepEqual(filter.reset.params, { topic: '', q: '' });
         assert.equal(filter.reset.allPressed, 'true');
         assert.equal(filter.reset.emptyHidden, true);
-        assert.deepEqual(filter.reset.visible, ['/blog/csi-300-constituents-weights/', '/blog/dow-jones-djia-constituents-weights/', '/blog/hscei-constituents-weights/', '/blog/nikkei-225-constituents-weights/', '/blog/russell-2000-iwm-constituents-weights/', '/blog/sox-semiconductor-constituents-weights/', '/blog/sp500-constituents-weights/', '/blog/hsi-constituents-weights/', '/blog/hstech-constituents-weights/', '/blog/qqq-nasdaq-100-constituents-weights/']);
+        assert.deepEqual(filter.reset.visible, ['/blog/csi-300-constituents-weights/', '/blog/dow-jones-djia-constituents-weights/', '/blog/ftse-china-a50-constituents-weights/', '/blog/hscei-constituents-weights/', '/blog/kospi-constituents-weights/', '/blog/msci-world-constituents-weights/', '/blog/nikkei-225-constituents-weights/', '/blog/russell-2000-iwm-constituents-weights/', '/blog/sox-semiconductor-constituents-weights/', '/blog/sp500-constituents-weights/', '/blog/taiex-constituents-weights/', '/blog/vix-volatility-index-guide/', '/blog/hsi-constituents-weights/', '/blog/hstech-constituents-weights/', '/blog/qqq-nasdaq-100-constituents-weights/']);
         assert.equal(filter.reset.path, '/blog/');
         assert.deepEqual(filter.badge.visible, ['/blog/hstech-constituents-weights/']);
         assert.equal(filter.badge.pressed, 'true');

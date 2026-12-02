@@ -1,0 +1,53 @@
+{
+  "slug": "msci-world-constituents-weights",
+  "title": "MSCI 世界指數（MSCI World）成分股與國家權重拆解｜URTH、IWDA、VT 對比 — News Chart",
+  "headline": "MSCI 世界指數（MSCI World）成分股與國家權重拆解：名叫世界，其實美國已佔 72.77%",
+  "description": "拆解 MSCI 世界指數點解只包 23 個已發展市場、美國佔 72.77%，以及中國、台灣、印度、韓國為何不在內。對照 URTH、IWDA、SWRD、VT、VWRA 的追蹤範圍、開支比率，以及美國股息預扣稅與遺產稅申報門檻。國家權重與 Top 50 來自 iShares URTH 官方持倉（2026-11-30），並與 MSCI 官方 2026-10-30 單張核對。",
+  "summary": "官方名稱有 World，但這條指數只包括 23 個已發展市場的大型及中型股。截至 2026 年 10 月 30 日的 MSCI 官方單張，美國一國已佔 72.77%，中國、台灣、印度、韓國的權重都是零。港人若要買相關 ETF，還要先分清美國註冊同愛爾蘭 UCITS 在股息預扣稅、遺產稅上的分別。",
+  "publishedAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "category": "全球專題",
+  "tags": [
+    "MSCI World",
+    "世界指數",
+    "權重"
+  ],
+  "topics": [
+    "指數拆解",
+    "全球",
+    "ETF",
+    "MSCI世界"
+  ],
+  "readingMinutes": 13,
+  "breadcrumb": "MSCI 世界指數成分股與國家權重拆解",
+  "ogImage": "https://news-chart.com/assets/brand/og-image.png",
+  "scripts": [
+    "msci.js"
+  ],
+  "faq": [
+    {
+      "q": "MSCI 世界指數係咪真係覆蓋全世界？",
+      "a": "不是。官方名稱雖有 World，但 MSCI World 只包括 23 個已發展市場的大型及中型股，並覆蓋每個市場約 85% 的自由流通市值。截至 2026 年 10 月 30 日的官方單張，指數有 1,248 隻成分股，美國一國佔 72.77%。中國、台灣、印度、韓國都在 24 個新興市場裏面，要連同新興市場一起買，應看 MSCI ACWI，或追蹤富時全球指數的 VT、VWRA，而不是 MSCI World。"
+    },
+    {
+      "q": "MSCI World 同 MSCI ACWI、VT、VWRA 有咩分別？",
+      "a": "MSCI ACWI 是 23 個已發展市場加上 24 個新興市場，截至 2026 年 10 月 30 日官方單張有 2,413 隻成分股，美國降至 64.63%，台灣已是第 3 大國家（3.23%），但台灣在 MSCI World 的權重是零。VT 追蹤的是 FTSE Global All Cap，涵蓋已發展及新興市場，並包括中小企，官方開支比率 0.06%，是美國註冊、派息型。VWRA／VWCE 追蹤 FTSE All-World（大中型、已發展加新興，不含小盤），是愛爾蘭註冊的累積型 UCITS，官方持續收費 0.14%。URTH、IWDA、SWRD 才是直接追蹤 MSCI World 的 ETF。"
+    },
+    {
+      "q": "IWDA、URTH、SWRD、VT、VWRA 邊隻啱港人？",
+      "a": "先分清追蹤範圍同稅務結構，而不是只睇開支比率。URTH 同 VT 在美國註冊，美股股息一般按 30% 預扣，美國上市股份亦通常視為美國境內遺產，超過 6 萬美元申報門檻便可能要向 IRS 報 Form 706-NA。IWDA／SWDA、SWRD／SPPW、VWRA／VWCE 是愛爾蘭 UCITS，美股股息一般可按愛爾蘭—美國稅收協定降到 15%，基金股份通常不視為美國境內遺產。若只要已發展市場，可比較 URTH（美國、派息、TER 0.24%）、IWDA（愛爾蘭、累積、TER 0.20%）同 SWRD（愛爾蘭、累積、TER 0.12%）。若要包含新興市場，則是 VT 對 VWRA 的選擇。以上只供比較公開結構，不是投資或稅務建議。"
+    },
+    {
+      "q": "點解香港、新加坡係已發展市場，台灣同韓國仍然係新興市場？",
+      "a": "MSCI 的市場分類看的是國際機構投資者實際能否進出市場，標準包括對外資開放程度、資金進出、營運框架、投資工具同制度穩定性，而不是單看經濟規模或公司市值。香港同新加坡已在官方 23 個已發展市場名單之內；台灣同韓國則仍在 24 個新興市場名單。2026 年 6 月 23 日的年度市場分類結果，MSCI 繼續監察韓國市場可投資性的改善措施，並未把韓國升格為已發展市場；台灣亦維持新興市場。因此台積電、三星電子這些巨型公司都不在 MSCI World 裏面，卻會出現在 MSCI ACWI。希臘則已預定在 2027 年 5 月指數檢討由新興市場升格為已發展市場。"
+    },
+    {
+      "q": "美國遺產稅 6 萬美元門檻同愛爾蘭 UCITS 有咩關係？",
+      "a": "美國國稅局（IRS）規定，非美國公民、非居民的遺產，若美國境內資產加上特定應稅贈與，超過 6 萬美元的申報門檻，一般須在逝世後 9 個月內遞交 Form 706-NA。這道門檻不會隨通脹調整，亦遠低於美國公民的終身免稅額。美國上市 ETF（例如 URTH、VT）的股份通常被視為美國境內財產；愛爾蘭註冊的 UCITS ETF（例如 IWDA、SWRD、VWRA）股份一般不被視為美國境內財產，因而通常不會單憑持倉觸發這項申報。這只是公開規則的概略，個別居民身份、持倉結構同遺產安排都可能不同，並不是稅務意見。"
+    },
+    {
+      "q": "點樣用 News Chart 睇美股、日股同港股基準？",
+      "a": "可以先看每日早報 https://news-chart.com/news/ ，掌握隔夜美股同港股盤前重點，口號是「港股美股早報，每朝 9 點前」。若要對照 MSCI World 裏面佔逾七成的美股，可讀已上線的標普500 成分股與權重專文 https://news-chart.com/blog/sp500-constituents-weights/ ；日本是指數內第 2 大國家，可對照日經225 https://news-chart.com/blog/nikkei-225-constituents-weights/ ；港股基準則見恒生指數 https://news-chart.com/blog/hsi-constituents-weights/ 。策略回測頁 https://news-chart.com/backtest/ 方便把不同基準放在同一框架比較。"
+    }
+  ]
+}
