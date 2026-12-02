@@ -462,7 +462,8 @@
 .count { font-size: 12.5px; color: var(--muted); margin: 0 0 8px; }
 
 .hsi-scroll,
-.const-scroll {
+.const-scroll,
+.qqq-scroll {
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
@@ -563,7 +564,7 @@
 }
 .review-table { max-width: 100%; min-width: 0; }
 
-.ed-wrap, .article-col, .breakout, .prose, .hero, .timeline, .secnav, .filters, .calc, .impact, .tldr, .formula, .faq, .sources, .const-scroll,
+.ed-wrap, .ed-main, .article-col, .breakout, .prose, .hero, .timeline, .secnav, .filters, .calc, .impact, .tldr, .formula, .faq, .sources, .const-scroll, .qqq-scroll,
 .blog-index, .blog-search, .topic-pills, .post-list, .post-item, .post-card, .post-card-link {
   min-width: 0;
 }
@@ -757,4 +758,61 @@
 }
 .add-list .num { font-family: var(--font-mono); font-weight: 600; color: var(--text); margin-right: 4px; }
 @media (max-width: 700px) { .add-list { column-count: 1; } }
+
+/* QQQ / Nasdaq-100 note: sector colors, filter controls, and the 101-row table. */
+.sbar-fill.sbar-ind { background: #3f3f46; }
+.sbar-fill.sbar-stap { background: #7a5c2e; }
+.sbar-fill.sbar-mat { background: #6b5a4a; }
+.sbar-fill.sbar-util { background: #2a5a6b; }
+.sbar-fill.sbar-enr { background: #6b3a2a; }
+.spill-ind { color: #27272a; background: #f2f2f3; border-color: #d4d4d8; }
+.spill-stap { color: #7a5c2e; background: #f3efe6; border-color: #e0d3bc; }
+.spill-mat { color: #6b5a4a; background: #efeae6; border-color: #ddd0c8; }
+.spill-util { color: #2a5a6b; background: #e6eef0; border-color: #c5d6dc; }
+.spill-enr { color: #6b3a2a; background: #f3e9e6; border-color: #e4cfc8; }
+.imp-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: right;
+  color: var(--text-2);
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  .imp-row .imp-val { grid-column: 1 / -1; text-align: left; white-space: normal; }
+}
+.filters > .search,
+.filters > .select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 180px;
+}
+.filters > .search {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 2px;
+  border: 1px solid var(--line-2);
+  background: #fff;
+  color: var(--text);
+  font: 400 13.5px/1 var(--font-sans);
+}
+details.faq { border-bottom: 1px solid var(--line); }
+#qqq-table { table-layout: fixed; width: 100%; min-width: 640px; }
+#qqq-table th, #qqq-table td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+#qqq-table .c-code { width: 64px; }
+#qqq-table .c-name { width: auto; }
+#qqq-table .c-sec { width: 92px; }
+#qqq-table .c-post { width: 88px; }
+#qqq-table td.c-name,
+#qqq-table td.cell-wrap,
+#qqq-table th.cell-wrap {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+@media (min-width: 1040px) {
+  #qqq-table { min-width: 0; }
+}
+.c-name .fine { color: var(--muted); font-weight: 400; }
 
