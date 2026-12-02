@@ -565,7 +565,8 @@
 .review-table { max-width: 100%; min-width: 0; }
 
 .ed-wrap, .ed-main, .article-col, .breakout, .prose, .hero, .timeline, .secnav, .filters, .calc, .impact, .tldr, .formula, .faq, .sources, .const-scroll, .qqq-scroll,
-.blog-index, .blog-search, .topic-pills, .post-list, .post-item, .post-card, .post-card-link {
+.blog-index, .blog-search, .topic-pills, .post-list, .post-item, .post-card, .post-card-link,
+.postnav, .postnav-cards, .postnav-card {
   min-width: 0;
 }
 .timeline, .secnav { max-width: 100%; }
@@ -1020,5 +1021,97 @@ td .tag-out {
   border-radius: 2px;
   vertical-align: middle;
   white-space: nowrap;
+}
+
+/* Prev/next. Same direction as the Morning Report bar: 上一篇 is older, 下一篇 is newer. */
+.postnav {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  max-width: var(--measure);
+  min-width: 0;
+}
+.postnav-prev,
+.postnav-next {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--text-2);
+}
+a.postnav-prev:hover,
+a.postnav-next:hover {
+  color: #000;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.postnav-next { margin-left: auto; text-align: right; }
+.postnav .is-disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.postnav-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin: 28px 0 0;
+  max-width: 100%;
+  min-width: 0;
+}
+.postnav-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--line);
+  border-top: 3px solid #000;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+}
+.postnav-card-next { text-align: right; align-items: flex-end; }
+a.postnav-card:hover { border-color: #111; }
+a.postnav-card:hover .postnav-title { text-decoration: underline; text-underline-offset: 3px; }
+.postnav-k {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+}
+.postnav-title {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #111;
+  overflow-wrap: anywhere;
+}
+.postnav-card.is-disabled {
+  border-top-color: var(--line);
+  background: var(--bg-2);
+  cursor: default;
+}
+.postnav-card.is-disabled .postnav-k,
+.postnav-card.is-disabled .postnav-title {
+  color: var(--faint);
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .postnav-cards { grid-template-columns: minmax(0, 1fr); }
+  .postnav-card-next { text-align: left; align-items: flex-start; }
 }
 
