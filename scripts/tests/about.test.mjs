@@ -69,6 +69,7 @@ test('About is in the page sitemap and every other URL is unchanged', () => {
     'https://news-chart.com/blog/',
     'https://news-chart.com/blog/hsi-constituents-weights/',
     'https://news-chart.com/blog/hstech-constituents-weights/',
+    'https://news-chart.com/blog/qqq-nasdaq-100-constituents-weights/',
   ]);
   const built = extractLocs(buildSitemaps(root).files['sitemap-pages.xml']);
   assert.ok(built.includes('https://news-chart.com/about/'));

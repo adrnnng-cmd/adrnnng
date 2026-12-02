@@ -75,39 +75,53 @@ test('blog index lists the HSI article with Traditional Chinese meta and collect
   assert.match(html, /約 9 分鐘閱讀/);
   assert.match(html, /<a class="post-card-link" href="\/blog\/hsi-constituents-weights\/">/);
   assert.match(html, /<a class="post-card-link" href="\/blog\/hstech-constituents-weights\/">/);
+  assert.match(html, /<a class="post-card-link" href="\/blog\/qqq-nasdaq-100-constituents-weights\/">/);
   assert.ok(html.indexOf('/blog/hsi-constituents-weights/') < html.indexOf('/blog/hstech-constituents-weights/'));
+  assert.ok(html.indexOf('/blog/hstech-constituents-weights/') < html.indexOf('/blog/qqq-nasdaq-100-constituents-weights/'));
   assert.match(html, /data-blog-index/);
   assert.match(html, /id="blog-q"/);
   assert.match(html, /重設篩選/);
   assert.match(html, /class="empty-state" data-empty hidden/);
-  assert.match(html, /共 <span class="num" data-result-n>2<\/span> 篇/);
+  assert.match(html, /共 <span class="num" data-result-n>3<\/span> 篇/);
   assert.match(html, /src="\/assets\/js\/blog\.js"/);
-  assert.match(html, /class="topic-pill" data-topic="" aria-pressed="true">全部 <span class="pill-n">2<\/span>/);
-  for (const [topic, n] of [['指數拆解', 2], ['港股', 2], ['權重與調整', 2], ['恒生指數', 1], ['恒生科技指數', 1]]) {
+  assert.match(html, /class="topic-pill" data-topic="" aria-pressed="true">全部 <span class="pill-n">3<\/span>/);
+  for (const [topic, n] of [['指數拆解', 3], ['港股', 2], ['權重與調整', 2], ['恒生指數', 1], ['恒生科技指數', 1], ['美股', 1], ['ETF', 1], ['納斯達克100', 1]]) {
     assert.match(html, new RegExp(`data-topic="${topic}" aria-pressed="false">${topic} <span class="pill-n">${n}</span>`));
   }
   const items = [...html.matchAll(/<li class="post-item"[\s\S]*?<\/li>/g)].map((m) => m[0]);
-  assert.equal(items.length, 2);
+  assert.equal(items.length, 3);
   assert.match(items[0], /data-topic="恒生指數"/);
   assert.doesNotMatch(items[0], /data-topic="恒生科技指數"/);
   assert.match(items[1], /data-topic="恒生科技指數"/);
   assert.doesNotMatch(items[1], /data-topic="恒生指數"/);
+  assert.match(items[2], /data-topic="美股"/);
+  assert.match(items[2], /data-topic="ETF"/);
+  assert.match(items[2], /data-topic="納斯達克100"/);
+  assert.doesNotMatch(items[2], /data-topic="港股"|data-topic="恒生指數"/);
   assert.doesNotMatch(html, /<li class="post-item"[^>]*\shidden/);
   const posts = loadPosts(join(root, 'blog/posts'));
   for (const post of posts) assert.ok(html.includes(`data-search="${postSearchText(post)}"`), post.slug);
   const asEntry = (post) => ({ topics: post.topics, search: postSearchText(post) });
   const hsiPost = posts.find((post) => post.slug === 'hsi-constituents-weights');
   const techPost = posts.find((post) => post.slug === 'hstech-constituents-weights');
+  const qqqPost = posts.find((post) => post.slug === 'qqq-nasdaq-100-constituents-weights');
   assert.equal(postMatches(asEntry(hsiPost), { topic: '指數拆解', q: '95' }), true);
   assert.equal(postMatches(asEntry(techPost), { topic: '指數拆解', q: '95' }), false);
   assert.equal(postMatches(asEntry(techPost), { topic: '指數拆解', q: '擴容' }), true);
   assert.equal(postMatches(asEntry(hsiPost), { topic: '恒生指數', q: '擴容' }), false);
   assert.equal(postMatches(asEntry(techPost), { q: 'HSTECH' }), true);
   assert.equal(postMatches(asEntry(hsiPost), { q: 'HSTECH' }), false);
+  assert.equal(postMatches(asEntry(qqqPost), { q: 'HSTECH' }), false);
   assert.equal(postMatches(asEntry(hsiPost), { topic: '權重與調整' }), true);
   assert.equal(postMatches(asEntry(techPost), { topic: '權重與調整' }), true);
+  assert.equal(postMatches(asEntry(qqqPost), { topic: '美股', q: 'QQQ' }), true);
+  assert.equal(postMatches(asEntry(qqqPost), { topic: 'ETF', q: '3455' }), true);
+  assert.equal(postMatches(asEntry(qqqPost), { topic: '納斯達克100' }), true);
+  assert.equal(postMatches(asEntry(hsiPost), { topic: '美股' }), false);
+  assert.equal(postMatches(asEntry(techPost), { topic: 'ETF' }), false);
   assert.match(html, new RegExp(H1));
   assert.match(html, /恒生科技指數成分股與權重拆解：2026年12月7日擴容至50隻完整名單/);
+  assert.match(html, /QQQ 與納斯達克100指數成分股與權重拆解：100間公司、101隻代號全覽/);
   const types = typesOf(jsonLdBlocks(html)[0]);
   assert.ok(types.includes('CollectionPage') && types.includes('Blog'));
   assert.ok(types.includes('BreadcrumbList'));
@@ -260,9 +274,17 @@ test('shared blog css keeps the delta column visible and the review cells off th
   assert.equal((tech.match(/"added":true/g) || []).length, 20);
   assert.match(css, /#hstech-table/);
   assert.match(css, /#hstech-table,\s*#hsi-table \{ min-width: 0; \}|#hsi-table, #hstech-table \{ min-width: 0; \}/);
+  assert.match(css, /#qqq-table td\.cell-wrap[\s\S]*white-space:\s*normal/);
   assert.doesNotMatch(css, /min-width:\s*960px/);
   assert.match(read('assets/js/blog.js'), /export function initBlog/);
-  assert.doesNotMatch(read('assets/js/blog.js'), /HSI95|HSTECH50|calc-stock/);
+  assert.doesNotMatch(read('assets/js/blog.js'), /HSI95|HSTECH50|QQQ101|calc-stock/);
+  const qqq = read('blog/qqq-nasdaq-100-constituents-weights/qqq.js');
+  assert.equal(qqq, read('blog/posts/qqq-nasdaq-100-constituents-weights/qqq.js'));
+  assert.match(qqq, /const QQQ101 = \[/);
+  assert.equal((qqq.match(/"ticker":/g) || []).length, 101);
+  assert.match(qqq, /class="c-name cell-wrap"/);
+  assert.match(qqq, /class="c-sec cell-wrap"/);
+  assert.doesNotMatch(qqq, /class="wrap"|data:image|__QQQ101__/);
 });
 
 test('the blog builder pages posts and republishes both articles from their sources', () => {
@@ -283,7 +305,27 @@ test('the blog builder pages posts and republishes both articles from their sour
   assert.ok(types.includes('Article') && types.includes('BreadcrumbList') && types.includes('FAQPage'));
   assert.equal((tech.match(/data-code="(\d+)"/g) || []).length, 50);
   assert.equal((tech.match(/data-added="1"/g) || []).length, 20);
+  assert.match(tech, /選股池改為恒生綜合大型及中型股指數成分股/);
+  assert.doesNotMatch(tech, /候選宇宙/);
   assert.equal(stampHtml(tech, { kind: 'blog' }), tech);
+  const qqq = read('blog/qqq-nasdaq-100-constituents-weights/index.html');
+  assert.match(qqq, /<html lang="zh-Hant-HK">/);
+  assert.match(qqq, /<title>QQQ 與納斯達克100指數（Nasdaq-100）成分股與權重全覽｜2026年11月 — News Chart<\/title>/);
+  assert.match(qqq, /<h1>QQQ 與納斯達克100指數成分股與權重拆解：100間公司、101隻代號全覽<\/h1>/);
+  assert.match(qqq, /<link rel="canonical" href="https:\/\/news-chart\.com\/blog\/qqq-nasdaq-100-constituents-weights\/">/);
+  assert.match(qqq, /property="og:url" content="https:\/\/news-chart\.com\/blog\/qqq-nasdaq-100-constituents-weights\/"/);
+  assert.match(qqq, /property="og:type" content="article"/);
+  assert.match(qqq, /src="\/blog\/qqq-nasdaq-100-constituents-weights\/qqq\.js"/);
+  assert.match(qqq, /id="qqq-table"/);
+  assert.match(qqq, /class="cell-wrap"/);
+  assert.match(qqq, /class="table-wrap breakout qqq-scroll"/);
+  assert.doesNotMatch(qqq, /<t[dh][^>]*class="wrap"|data:image|草案|預覽|尚未上線|preview/i);
+  assert.doesNotMatch(qqq, /id="adrnnng-site"|twitter:site/);
+  const qqqTypes = typesOf(jsonLdBlocks(qqq)[0]);
+  assert.ok(qqqTypes.includes('Article') && qqqTypes.includes('BreadcrumbList') && qqqTypes.includes('FAQPage'));
+  assert.equal(jsonLdBlocks(qqq)[0]['@graph'].find((n) => n['@type'] === 'FAQPage').mainEntity.length, 8);
+  assert.equal((qqq.match(/<tr><td class="c-code">/g) || []).length, 101);
+  assert.equal(stampHtml(qqq, { kind: 'blog' }), qqq);
 });
 
 test('sitemap lists both blog URLs and seo-meta leaves their JSON-LD untouched', async () => {
@@ -295,6 +337,8 @@ test('sitemap lists both blog URLs and seo-meta leaves their JSON-LD untouched',
   assert.ok(built.includes('https://news-chart.com/blog/hsi-constituents-weights/'));
   assert.ok(locs.includes('https://news-chart.com/blog/hstech-constituents-weights/'));
   assert.ok(built.includes('https://news-chart.com/blog/hstech-constituents-weights/'));
+  assert.ok(locs.includes('https://news-chart.com/blog/qqq-nasdaq-100-constituents-weights/'));
+  assert.ok(built.includes('https://news-chart.com/blog/qqq-nasdaq-100-constituents-weights/'));
   assert.ok(!built.some((loc) => loc.includes('/blog/posts')));
   assert.equal(isHandAuthoredBlog('blog/index.html'), true);
   assert.equal(isHandAuthoredBlog('blog/hsi-constituents-weights/index.html'), true);
@@ -310,7 +354,7 @@ test('sitemap lists both blog URLs and seo-meta leaves their JSON-LD untouched',
 
   const dir = await mkdtemp(join(tmpdir(), 'adrnnng-blog-'));
   try {
-    for (const rel of ['index.html', INDEX, ARTICLE, 'blog/hstech-constituents-weights/index.html', '404.html']) {
+    for (const rel of ['index.html', INDEX, ARTICLE, 'blog/hstech-constituents-weights/index.html', 'blog/qqq-nasdaq-100-constituents-weights/index.html', '404.html']) {
       const abs = join(dir, rel);
       await mkdir(dirname(abs), { recursive: true });
       await writeFile(abs, rel === 'index.html' ? '<html><head><title>Home</title></head><body></body></html>' : read(rel));
@@ -326,6 +370,8 @@ test('sitemap lists both blog URLs and seo-meta leaves their JSON-LD untouched',
     assert.match(pages, /https:\/\/news-chart\.com\/blog\/</);
     assert.match(pages, /https:\/\/news-chart\.com\/blog\/hsi-constituents-weights\//);
     assert.match(pages, /https:\/\/news-chart\.com\/blog\/hstech-constituents-weights\//);
+    assert.match(pages, /https:\/\/news-chart\.com\/blog\/qqq-nasdaq-100-constituents-weights\//);
+    assert.equal(await readFile(join(dir, 'blog/qqq-nasdaq-100-constituents-weights/index.html'), 'utf8'), read('blog/qqq-nasdaq-100-constituents-weights/index.html'));
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -350,10 +396,14 @@ test('assemble-deploy copies blog pages without rewriting their approved meta', 
     assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/<\/loc>/);
     assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hsi-constituents-weights\/<\/loc>/);
     assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hstech-constituents-weights\/<\/loc>/);
+    assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/qqq-nasdaq-100-constituents-weights\/<\/loc>/);
     assert.doesNotMatch(pages, /blog\/posts/);
     const techOut = await readFile(join(out, 'blog/hstech-constituents-weights/index.html'), 'utf8');
     assert.equal(techOut, read('blog/hstech-constituents-weights/index.html'));
-    assert.doesNotMatch(techOut, /id="adrnnng-site"|twitter:site/);
+    assert.doesNotMatch(techOut, /id="adrnnng-site"|twitter:site|候選宇宙/);
+    const qqqOut = await readFile(join(out, 'blog/qqq-nasdaq-100-constituents-weights/index.html'), 'utf8');
+    assert.equal(qqqOut, read('blog/qqq-nasdaq-100-constituents-weights/index.html'));
+    assert.doesNotMatch(qqqOut, /id="adrnnng-site"|twitter:site|data:image|草案|預覽|尚未上線/);
     assert.match(await readFile(join(out, 'index.html'), 'utf8'), /href="\/blog\/">Blog<\/a>/);
   } finally {
     await rm(news, { recursive: true, force: true });
@@ -363,7 +413,7 @@ test('assemble-deploy copies blog pages without rewriting their approved meta', 
 
 test('blog HTML stays indexable when a sitewide noindex rule is prepended', () => {
   const text = `/*\n  X-Robots-Tag: noindex, nofollow\n${read('_headers')}`;
-  for (const path of ['/blog', '/blog/', '/blog/index.html', '/blog/hsi-constituents-weights/', '/blog/hsi-constituents-weights/index.html', '/blog/hstech-constituents-weights/', '/blog/hstech-constituents-weights/index.html']) {
+  for (const path of ['/blog', '/blog/', '/blog/index.html', '/blog/hsi-constituents-weights/', '/blog/hsi-constituents-weights/index.html', '/blog/hstech-constituents-weights/', '/blog/hstech-constituents-weights/index.html', '/blog/qqq-nasdaq-100-constituents-weights/', '/blog/qqq-nasdaq-100-constituents-weights/index.html']) {
     assert.equal(applyHeaders(text, path).get('x-robots-tag'), null, path);
   }
 });
@@ -434,14 +484,18 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
     }).length;
     const review = document.querySelector('.review-table');
     const longCell = document.querySelector('.review-table td.cell-wrap');
-    const scroller = document.querySelector('.hsi-scroll, .const-scroll');
+    const scroller = document.querySelector('.hsi-scroll, .const-scroll, .qqq-scroll');
     const firstDelta = document.querySelector('#hsi-body .c-delta, #hstech-body .c-delta');
     const scrollerBox = scroller?.getBoundingClientRect();
     const deltaBox = firstDelta?.getBoundingClientRect();
     return {
       nav,
       footer,
-      rows: document.querySelectorAll('#hsi-body tr, #hstech-body tr').length,
+      ready: document.readyState,
+      rows: document.querySelectorAll('#hsi-body tr, #hstech-body tr, #qqq-table tbody tr').length,
+      qqqCount: document.querySelector('#qqq-table') ? (document.querySelector('#count')?.textContent || '') : '',
+      qqqWraps: document.querySelectorAll('#qqq-table td.cell-wrap').length,
+      qqqBadWrap: document.querySelectorAll('#qqq-table .wrap').length,
       h1: document.querySelector('h1')?.textContent || '',
       scroll: document.documentElement.scrollWidth,
       client: document.documentElement.clientWidth,
@@ -456,15 +510,27 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
   })()`;
 
   const topicUrl = '/blog/?topic=' + encodeURIComponent('指數拆解') + '&q=' + encodeURIComponent('擴容');
-  for (const [path, width] of [['/blog/', 1280], ['/blog/', 390], [topicUrl, 1280], [topicUrl, 390], ['/blog/hsi-constituents-weights/', 1280], ['/blog/hsi-constituents-weights/', 390], ['/blog/hstech-constituents-weights/', 1280], ['/blog/hstech-constituents-weights/', 390], ['/', 390]]) {
+  for (const [path, width] of [['/blog/', 1280], ['/blog/', 390], [topicUrl, 1280], [topicUrl, 390], ['/blog/hsi-constituents-weights/', 1280], ['/blog/hsi-constituents-weights/', 390], ['/blog/hstech-constituents-weights/', 1280], ['/blog/hstech-constituents-weights/', 390], ['/blog/qqq-nasdaq-100-constituents-weights/', 1280], ['/blog/qqq-nasdaq-100-constituents-weights/', 390], ['/', 390]]) {
     const created = await fetch(`http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(`http://127.0.0.1:${port}${path}`)}`, { method: 'PUT' });
     const target = await created.json();
     const ws = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => { ws.addEventListener('open', resolve, { once: true }); ws.addEventListener('error', reject, { once: true }); });
     let id = 0;
     const pending = new Map();
+    const pageErrors = [];
+    const pageNotes = [];
+    let loadFired = false;
     ws.addEventListener('message', (ev) => {
       const msg = JSON.parse(ev.data);
+      if (msg.method === 'Page.loadEventFired') loadFired = true;
+      if (msg.method === 'Runtime.exceptionThrown') {
+        pageErrors.push(msg.params?.exceptionDetails?.exception?.description || msg.params?.exceptionDetails?.text || 'exception');
+      }
+      if (msg.method === 'Runtime.consoleAPICalled' && (msg.params?.type === 'error' || msg.params?.type === 'warning')) {
+        const text = (msg.params.args || []).map((arg) => arg.value || arg.description || '').join(' ');
+        if (msg.params.type === 'error' && text) pageErrors.push(text);
+        if (msg.params.type === 'warning' && text) pageNotes.push(text);
+      }
       if (msg.id && pending.has(msg.id)) {
         const { resolve, reject } = pending.get(msg.id);
         pending.delete(msg.id);
@@ -477,17 +543,21 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
       pending.set(msgId, { resolve, reject });
       ws.send(JSON.stringify({ id: msgId, method, params }));
     });
+    await send('Runtime.enable');
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 800 });
     await send('Page.enable');
     await send('Page.reload', { ignoreCache: true });
+    for (let i = 0; i < 50 && !loadFired; i++) await new Promise((r) => setTimeout(r, 100));
     let s = null;
-    for (let i = 0; i < 40; i++) {
-      s = (await send('Runtime.evaluate', { expression: probe, returnByValue: true })).result.value;
-      if (s?.nav?.length === 5 && s.footer.includes('/blog/') && s.scroll <= s.client + 1) break;
+    for (let i = 0; i < 50; i++) {
+      s = (await send('Runtime.evaluate', { expression: probe, returnByValue: true })).result?.value || null;
+      const qqqReady = !path.includes('/qqq-nasdaq') || String(s?.qqqCount || '').includes('101 / 101');
+      if (s?.nav?.length === 5 && s.footer?.includes('/blog/') && s.scroll <= s.client + 1 && qqqReady) break;
       await new Promise((r) => setTimeout(r, 200));
     }
+    if (path.startsWith('/blog')) assert.deepEqual(pageErrors, [], `${path} ${width} console errors`);
     assert.deepEqual(s.nav, ['晨報>/news/', '港股異動>/movers/', '政治人物持股動向>/politician-tracker/', '策略回測>/backtest/', 'Blog>/blog/'], `${path} ${width} nav`);
-    assert.ok(s.footer.includes('/blog/'), `${path} ${width} footer`);
+    assert.ok(s?.footer?.includes('/blog/'), `${path} ${width} footer ready=${s?.ready} scroll=${s?.scroll}/${s?.client} hrefs=${JSON.stringify(s?.footer)} notes=${pageNotes.join(' | ')}`);
     if (s.scroll > s.client + 1) {
       const wide = (await send('Runtime.evaluate', {
         expression: `(() => { let best = null; for (const el of document.body.querySelectorAll('*')) { const w = el.getBoundingClientRect(); if (w.right > (best?.right || 0)) best = { right: Math.round(w.right), tag: el.tagName, cls: String(el.className).slice(0, 80) }; } return best; })()`,
@@ -559,6 +629,56 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
       }
       assert.ok(s.reviewOverflow <= 1, `${width} review table scrolls by ${s.reviewOverflow}`);
       assert.ok(s.longRight <= s.reviewRight + 1, `${width} long review cell escapes the table`);
+    } else if (path.includes('/qqq-nasdaq')) {
+      assert.equal(s.h1, 'QQQ 與納斯達克100指數成分股與權重拆解：100間公司、101隻代號全覽');
+      assert.equal(s.rows, 101, `${width} rows`);
+      assert.equal(s.qqqBadWrap, 0, `${width} table uses .wrap`);
+      assert.equal(s.qqqWraps, 202, `${width} cell-wrap cells`);
+      assert.match(s.qqqCount, /101 \/ 101/);
+      if (width >= 1040) {
+        assert.ok(s.tableScroll <= 1, `${width} constituent table still scrolls by ${s.tableScroll}`);
+        const interact = (await send('Runtime.evaluate', {
+          expression: `(() => {
+            const q = document.querySelector('#q');
+            q.value = 'AAPL';
+            q.dispatchEvent(new Event('input', { bubbles: true }));
+            const searched = [...document.querySelectorAll('#qqq-table tbody tr')].map((row) => row.querySelectorAll('.c-code')[1].textContent);
+            const names = [...document.querySelectorAll('#qqq-table .c-name')].map((n) => n.textContent);
+            document.querySelector('#reset').click();
+            const sec = document.querySelector('#sec');
+            sec.value = '能源';
+            sec.dispatchEvent(new Event('change', { bubbles: true }));
+            const energy = [...document.querySelectorAll('#qqq-table tbody tr')].map((row) => row.querySelectorAll('.c-code')[1].textContent);
+            document.querySelector('[data-sort="ticker"]').click();
+            const sorted = [...document.querySelectorAll('#qqq-table tbody tr')].map((row) => row.querySelectorAll('.c-code')[1].textContent);
+            document.querySelector('#reset').click();
+            const move = document.querySelector('#calc-move');
+            move.value = '5';
+            move.dispatchEvent(new Event('input', { bubbles: true }));
+            return {
+              searched,
+              names,
+              energy,
+              sorted,
+              points: document.querySelector('#calc-points').textContent,
+              rows: document.querySelectorAll('#qqq-table tbody tr').length,
+              wraps: document.querySelectorAll('#qqq-table td.cell-wrap').length,
+              bad: document.querySelectorAll('#qqq-table .wrap').length,
+            };
+          })()`,
+          returnByValue: true,
+        })).result.value;
+        assert.deepEqual(interact.searched, ['AAPL'], 'search filters the holding table');
+        assert.match(interact.names[0], /蘋果/);
+        assert.deepEqual(interact.energy, ['FANG', 'BKR']);
+        assert.deepEqual(interact.sorted, ['BKR', 'FANG'], 'ticker sort reorders the filtered rows');
+        assert.equal(interact.points, '+120.7 點');
+        assert.equal(interact.rows, 101, 'reset restores every holding');
+        assert.equal(interact.wraps, 202);
+        assert.equal(interact.bad, 0);
+      }
+      assert.ok(s.reviewOverflow <= 1, `${width} review table scrolls by ${s.reviewOverflow}`);
+      assert.ok(s.longRight <= s.reviewRight + 1, `${width} long review cell escapes the table`);
     } else if (path === '/blog/' || path.startsWith('/blog/?')) {
       assert.equal(s.h1, 'Blog');
       const filter = (await send('Runtime.evaluate', {
@@ -598,7 +718,7 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
         returnByValue: true,
       })).result.value;
       assert.equal(filter.ready, '1', `${path} ${width} index script`);
-      assert.equal(filter.domCards, 2, `${path} ${width} static cards stay in the DOM`);
+      assert.equal(filter.domCards, 3, `${path} ${width} static cards stay in the DOM`);
       assert.ok(filter.box.scroll <= filter.box.client + 1, `${path} ${width} overflow after filter ${filter.box.scroll} > ${filter.box.client}`);
       if (filter.mode === 'url') {
         assert.deepEqual(filter.visible, ['/blog/hstech-constituents-weights/'], `${width} url restore`);
@@ -621,12 +741,12 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
         assert.equal(filter.stacked.params.q, 'HSTECH');
         assert.equal(filter.stacked.pressed, 'true');
         assert.equal(filter.submitPrevented, true);
-        assert.equal(filter.reset.count, '2');
+        assert.equal(filter.reset.count, '3');
         assert.equal(filter.reset.q, '');
         assert.deepEqual(filter.reset.params, { topic: '', q: '' });
         assert.equal(filter.reset.allPressed, 'true');
         assert.equal(filter.reset.emptyHidden, true);
-        assert.deepEqual(filter.reset.visible, ['/blog/hsi-constituents-weights/', '/blog/hstech-constituents-weights/']);
+        assert.deepEqual(filter.reset.visible, ['/blog/hsi-constituents-weights/', '/blog/hstech-constituents-weights/', '/blog/qqq-nasdaq-100-constituents-weights/']);
         assert.equal(filter.reset.path, '/blog/');
         assert.deepEqual(filter.badge.visible, ['/blog/hstech-constituents-weights/']);
         assert.equal(filter.badge.pressed, 'true');
