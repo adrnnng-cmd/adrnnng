@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>日經225指數（Nikkei 225）成分股與權重拆解｜225隻名單與價格加權規則 — News Chart</title>
+  <meta name="description" content="拆解日經225點樣用價格加權、PAF（推定面值調整係數）同除數計算，並列出截至 2026 年 11 月 30 日全部 225 隻成分股與權重。資料來自日本經濟新聞社官方權重、PAF 與 2026 年 10 月定期檢討，並對照日經225 vs TOPIX，以及 3153、1321、1329、3160、EWJ 等 ETF。資料來自 State Street 官方持倉及 S&amp;P Dow Jones Indices。">
+  <link rel="canonical" href="https://news-chart.com/blog/nikkei-225-constituents-weights/">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:site_name" content="News Chart">
+  <meta property="og:locale" content="zh_HK">
+  <meta property="og:title" content="日經225指數（Nikkei 225）成分股與權重拆解｜225隻名單與價格加權規則 — News Chart">
+  <meta property="og:description" content="拆解日經225點樣用價格加權、PAF（推定面值調整係數）同除數計算，並列出截至 2026 年 11 月 30 日全部 225 隻成分股與權重。資料來自日本經濟新聞社官方權重、PAF 與 2026 年 10 月定期檢討，並對照日經225 vs TOPIX，以及 3153、1321、1329、3160、EWJ 等 ETF。資料來自 State Street 官方持倉及 S&amp;P Dow Jones Indices。">
+  <meta property="og:url" content="https://news-chart.com/blog/nikkei-225-constituents-weights/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://news-chart.com/assets/brand/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="日經225指數（Nikkei 225）成分股與權重拆解｜225隻名單與價格加權規則 — News Chart">
+  <meta name="twitter:description" content="拆解日經225點樣用價格加權、PAF（推定面值調整係數）同除數計算，並列出截至 2026 年 11 月 30 日全部 225 隻成分股與權重。資料來自日本經濟新聞社官方權重、PAF 與 2026 年 10 月定期檢討，並對照日經225 vs TOPIX，以及 3153、1321、1329、3160、EWJ 等 ETF。資料來自 State Street 官方持倉及 S&amp;P Dow Jones Indices。">
+  <meta name="twitter:image" content="https://news-chart.com/assets/brand/og-image.png">
+  <link rel="icon" href="/assets/brand/favicon.svg?v=nc-2026-11-13" type="image/svg+xml">
+  <link rel="icon" href="/assets/brand/favicon.ico?v=nc-2026-11-13" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/blog.css">
+  <link rel="stylesheet" href="/assets/css/newsletter.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://news-chart.com/blog/nikkei-225-constituents-weights/#article",
+      "headline": "日經225指數（Nikkei 225）成分股與權重拆解：點解迅銷同愛德萬可以「重過」豐田",
+      "name": "日經225指數（Nikkei 225）成分股與權重拆解：點解迅銷同愛德萬可以「重過」豐田",
+      "description": "拆解日經225點樣用價格加權、PAF（推定面值調整係數）同除數計算，並列出截至 2026 年 11 月 30 日全部 225 隻成分股與權重。資料來自日本經濟新聞社官方權重、PAF 與 2026 年 10 月定期檢討，並對照日經225 vs TOPIX，以及 3153、1321、1329、3160、EWJ 等 ETF。資料來自 State Street 官方持倉及 S&P Dow Jones Indices。",
+      "inLanguage": "zh-Hant-HK",
+      "datePublished": "2026-12-02",
+      "dateModified": "2026-12-02",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://news-chart.com/blog/nikkei-225-constituents-weights/"
+      },
+      "url": "https://news-chart.com/blog/nikkei-225-constituents-weights/",
+      "isAccessibleForFree": true,
+      "author": {
+        "@type": "Organization",
+        "name": "News Chart",
+        "url": "https://news-chart.com/"
+      },
+      "publisher": {
+        "@id": "https://news-chart.com/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://news-chart.com/blog/nikkei-225-constituents-weights/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://news-chart.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://news-chart.com/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "日經225指數成分股與權重拆解",
+          "item": "https://news-chart.com/blog/nikkei-225-constituents-weights/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://news-chart.com/blog/nikkei-225-constituents-weights/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "日經225點樣計？乜嘢係PAF同除數？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "日經225（官方英文名 Nikkei Stock Average）是價格加權指數。公式是：全部成分股「調整股價」（收市價 × PAF）的總和，再除以除數。PAF（Price Adjustment Factor，日文稱推定面值調整係數）用來承接舊日按面值調整股價的做法，2021 年 10 月 1 日起改用 PAF。若某股觸及權重上限，官方會改用「封頂後 PAF」（CPAF = PAF × 上限系數，向下修整至 0.1）。2026 年 10 月 1 日起，除數是 29.66435840。因此調整股價每變動 1 日圓，指數約變動 0.0337 點。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "日經225同TOPIX有咩分別？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "兩隻都是日本股市的常用基準，但計法完全不同。日經225由日本經濟新聞社編製，固定 225 隻東京證券交易所 Prime 市場普通股，按價格加權（股價 × PAF ÷ 除數），並在定期檢討時設 10% 單股上限。TOPIX 由日本交易所集團編製，是流通市值加權指數，覆蓋面遠闊過 225 隻，權重跟公司規模走，較貼近整體市值結構。所以高價股可以在日經225佔極高權重，但在 TOPIX 未必同樣突出。想對照港股點樣用流通市值加權並設 8% 上限，可讀 https://news-chart.com/blog/hsi-constituents-weights/ 。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "點解迅銷、愛德萬測試權重大過豐田？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因為日經225按調整股價而不是按市值計權重。截至 2026 年 11 月 30 日官方權重，迅銷（9983）佔 11.4346%，愛德萬測試（6857）佔 10.1210%，東京威力科創（8035）佔 7.3428%；日本汽車龍頭豐田汽車（7203）只排第 21，權重 0.9565%。以當日收市 60,070.75 點估算，迅銷升 10% 約拉動 686.88 點，豐田同樣升 10% 只約 57.46 點。東京威力科創因為 1 拆 5 後 PAF 由 3 調至 15，每股價變動 1 日圓對指數的影響，比迅銷（PAF 2.4）更大。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "不是有10%上限嗎？點解迅銷仲有11.43%？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "10% 是定期檢討時觸發的權重上限，不是每日硬封頂。官方方法論：若在 1 月底或 7 月底檢討基準日，某股權重超過上限，才會在 4 月初或 10 月初生效日調低上限系數。檢討與檢討之間，股價升跌可以令權重再升穿 10%。上限由 2022 年 10 月的 12%，逐步收緊至 2023 年 10 月的 11%，再由 2024 年 10 月起定為 10%。愛德萬測試已在 2026 年 4 月 1 日首次套用 0.9 上限系數（CPAF 由 8 調至 7.2），再於 2026 年 10 月 1 日調至 0.8（CPAF 6.4）；但截至 11 月 30 日，它的官方權重仍有 10.1210%，迅銷更高達 11.4346%。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "香港點樣買日經225？3153同3160、EWJ有咩分別？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "港股要追蹤日經225，應睇 CSOP 日經225指數 ETF（3153.HK）。它追蹤日經平均股價的淨總回報版本，2024 年 1 月 31 日在聯交所上市，官方管理費每年 0.99%（已包含受託人及過戶處費用）。不要把 3160.HK（華夏 MSCI Japan 美元對沖 ETF）或美股 EWJ（iShares MSCI Japan ETF）當成日經225：兩隻追蹤的都是 MSCI Japan（3160 更是美元對沖版本），成分同權重規則都與日經225不同。在日本，常用的日經225 ETF 包括 Nomura NEXT FUNDS 的 1321（2026 年 12 月 1 日官方淨資產 16.215 兆日圓，信託報酬每年 0.08239%，稅込）以及 iShares Core 的 1329（2026 年 10 月 31 日基金規模約 2.10 兆日圓，信託報酬每年 0.0495% 或以下，稅込）。以上不是投資建議。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "2026年10月日經225換過邊啲成分股？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "日本經濟新聞社 2026 年 9 月 4 日公布定期檢討，10 月 1 日開市前生效：新加入 JX金屬（5016）、國際電氣（6525）同卡普空（9697），剔除柯尼卡美能達（4902）、ARCHION（543A）同 Kanadevia（7004）。卡普空是因為板塊平衡而加入——同一日生效的選股規則，把「資訊通信」獨立成第七個板塊。另外，愛德萬測試的上限系數由 0.9 調至 0.8，除數由 29.83073565 調低至 29.66435840。每次定期檢討最多換 3 隻（企業重組引起的替換除外）。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "點解有啲股票PAF高達15甚至24？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PAF 用來保持拆股、併股前後，該股在指數裏的價格水平連續。例如東京威力科創在 2026 年 9 月 29 日除權日把 PAF 由 3 調至 15，對應 1 拆 5；東京海上則由 1.5 調至 22.5，對應 1 拆 15；基恩斯在 2026 年 11 月 19 日除權日由 0.1 調至 0.5，對應 1 拆 5，由於調整後價格水平不變，除數無需改。新加入的成分股原則上 PAF 為 1，但若股價已佔成分股調整價格總和 1% 以上，官方可把 PAF 設在 0.1 至 0.9 之間。愛德萬測試在官方 PAF 檔顯示 6.4，其實是封頂後的 CPAF，不是未封頂的 8。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "點樣用 News Chart 睇隔夜日股同相關策略？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以先看每日早報 https://news-chart.com/news/ ，掌握隔夜美股、亞洲市場同港股盤前重點，口號是「港股美股早報，每朝 9 點前」。若要對照策略或歷史走勢，可用 https://news-chart.com/backtest/ 。港股異動頁 https://news-chart.com/movers/ 的「近似影響度」等於漲跌幅乘以總市值，資料為更新快照而非即時串流，並不是官方貢獻點數。若要對比港股大型股點樣用流通市值加權並設 8% 上限，可讀 https://news-chart.com/blog/hsi-constituents-weights/ 。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="mast" data-site-header>
+    <div class="wrap mast-in">
+      <a class="logo" href="/" aria-label="News Chart home"><img class="mark" src="/assets/brand/news-chart-white.svg" alt="News Chart" height="17"></a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span></button>
+      <div class="mast-r">
+        <span class="d"></span>
+        <a href="/news/">晨報</a>
+        <a href="/movers/">港股異動</a>
+        <a href="/politician-tracker/">政治人物持股動向</a>
+        <a href="/backtest/">策略回測</a>
+        <a href="/blog/" aria-current="page">Blog</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+  <div class="wrap">
+    <header class="hero">
+      <p class="kicker">News Chart · Blog · 指數拆解 09</p>
+      <h1>日經225指數（Nikkei 225）成分股與權重拆解：點解迅銷同愛德萬可以「重過」豐田</h1>
+      <p class="dek">日經225不是按市值計，而是把 225 隻成分股的「調整股價」（股價 × PAF）加起來，再除以除數。所以高價股迅銷、愛德萬測試的影響力，可以遠大於日本汽車龍頭豐田。以下用日本經濟新聞社官方權重（截至 2026 年 11 月 30 日）同官方 PAF（截至 12 月 1 日），拆解完整 225 隻名單、10% 上限點樣運作，以及港股 3153 同美股 EWJ、港股 3160 到底追唔追蹤日經225。</p>
+    </header>
+
+    <div class="kpi-strip" role="group" aria-label="本篇重點數字">
+      <div class="kpi"><div class="kpi-val">225<span class="u">隻</span></div><div class="kpi-lab">東京證券交易所 Prime 市場普通股；一年檢討兩次，每次最多換 3 隻</div></div>
+      <div class="kpi"><div class="kpi-val">10<span class="u">%</span></div><div class="kpi-lab">定期檢討時的單股上限（2024 年 10 月起）；檢討之間仍可升穿</div></div>
+      <div class="kpi"><div class="kpi-val">29.6644</div><div class="kpi-lab">現行除數（完整值 29.66435840，2026 年 10 月 1 日起生效）</div></div>
+      <div class="kpi"><div class="kpi-val">28.90<span class="u">%</span></div><div class="kpi-lab">前三名合計權重：迅銷 11.43%、愛德萬測試 10.12%、東京威力科創 7.34%</div></div>
+    </div>
+
+    <div class="ed-wrap">
+      <div class="ed-main">
+        <section class="tldr" id="tldr">
+          <div class="tldr-in">
+            <p class="k">TL;DR</p>
+            <p>日經平均股價（日經225／Nikkei 225）由日本經濟新聞社編製，固定 225 隻東京證券交易所 Prime 市場普通股，按價格加權：指數點數等於各股「收市價 × PAF」的總和，再除以除數。2026 年 10 月 1 日起，除數是 29.66435840。若某股在定期檢討基準日權重超過 10%，官方會調低上限系數；但檢討與檢討之間，權重仍可升穿 10%。</p>
+            <p>截至 2026 年 11 月 30 日官方權重，迅銷佔 11.4346%，愛德萬測試佔 10.1210%，豐田汽車只排第 21、權重 0.9565%。當日指數收市 60,070.75 點；最新一個完整交易日是 12 月 1 日，收市 60,355.85 點（FRED NIKKEI225，與官方每日摘要一致）。撰文當日 12 月 2 日日本市場仍在交易，本文不用即時報價做例子。</p>
+            <p>2026 年 10 月 1 日定期檢討新加入 JX金屬、國際電氣同卡普空；同一日生效的選股規則，把「資訊通信」獨立成第七個板塊。港股要買日經225應睇 3153.HK；3160.HK 同美股 EWJ 追蹤的是 MSCI Japan，不是日經225。</p>
+          </div>
+        </section>
+
+        <nav class="secnav" aria-label="文章章節">
+          <a href="#what">日經225同 PAF 規則</a>
+          <a href="#weights">上限同點數影響</a>
+          <a href="#fun-facts">冷知識與大事件</a>
+          <a href="#review-list">完整 225 隻名單</a>
+          <a href="#faq">常見問題</a>
+          <a href="#sources">資料來源</a>
+        </nav>
+
+        <article>
+        <header class="sh" id="what">
+          <p class="kicker">01 — What it is</p>
+          <h2>一、日經225是甚麼？PAF 同除數點樣一齊計？</h2>
+        </header>
+        <p>日經225是全球最常被引用的日本股市溫度計。它從 1950 年 9 月 7 日開始計算，並回溯至 1949 年 5 月 16 日——東京證券交易所戰後重開當日，起步價是 176.21 點。1970 年起由日本經濟新聞社接手編製，選股池是東京證券交易所 Prime 市場的普通股，不包括 ETF、REIT、優先股同追蹤股。東證開市期間，指數每 5 秒更新一次。</p>
+        <p>計法寫在 2026 年 10 月 1 日起生效的官方方法論：把每隻成分股的收市價乘以 PAF（Price Adjustment Factor，日文稱推定面值調整係數），全部加起來，再除以除數。PAF 是為了承接日本股票舊日「面值」制度——2001 年 10 月取消面值前，股價會先調整至 50 日圓面值再入算；2021 年 10 月 1 日起改用 PAF，令拆股、併股後該股在指數裏的價格水平保持連續。新加入的成分股原則上 PAF 等於 1。</p>
+        <p>若某股要封頂，官方不會改公式本身，而是把該股的 PAF 換成「封頂後 PAF」（CPAF = PAF × 上限系數，向下修整至 0.1）。2026 年 10 月 1 日起，除數是 29.66435840，因此調整股價每變動 1 日圓，指數約變動 0.0337 點。成分變更、大型企業行動或調整上限系數時，除數會同步改寫，目的是令這些非市場因素不要令指數跳空。</p>
+        <p>選股方面，日經225一年檢討兩次：以 1 月底同 7 月底為基準日，結果分別在 4 月初同 10 月初生效。先睇流通性（選股池是 Prime 市場流動性最高的約 450 隻），再按板塊平衡調整名單，每次最多換 3 隻（臨近檢討的企業重組替換除外）。從 2026 年 10 月 1 日起，官方把舊日的六大板塊拆出第七個獨立板塊「資訊通信」，亦加入「同一板塊內按流動性差距對調」的規則。</p>
+
+        <h3>日經225 vs TOPIX</h3>
+        <p>兩隻指數經常被放在一起報，但一家是價格加權的 225 隻平均，一家是流通市值加權、覆蓋面更廣的大盤基準。下表只對照結構。港股點樣用流通市值加權並設 8% 上限，可對照已上線的<a href="/blog/hsi-constituents-weights/">恒生指數成分股與權重</a>。</p>
+        <div class="table-wrap no-xscroll" style="max-width:var(--measure)">
+          <table class="table review-table">
+            <thead>
+              <tr><th>項目</th><th class="cell-wrap">日經225</th><th class="cell-wrap">TOPIX</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>編製</td><td class="cell-wrap">日本經濟新聞社</td><td class="cell-wrap">日本交易所集團（JPX）</td></tr>
+              <tr><td>成分</td><td class="cell-wrap">固定 225 隻 TSE Prime 普通股</td><td class="cell-wrap">覆蓋面遠闊過 225 隻的東證股票</td></tr>
+              <tr><td>加權</td><td class="cell-wrap">價格加權：股價 × PAF ÷ 除數；定期檢討設 10% 單股上限</td><td class="cell-wrap">流通市值加權，權重跟公司規模走</td></tr>
+              <tr><td>檢討</td><td class="cell-wrap">一年兩次（1 月／7 月底基準，4 月／10 月初生效）；每次最多換 3 隻</td><td class="cell-wrap">按 JPX 官方規則定期調整</td></tr>
+              <tr><td>直觀差異</td><td class="cell-wrap">高價股可以遠重於高市值股</td><td class="cell-wrap">較貼近整體市值結構</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="caption">TOPIX 描述取自日本交易所集團官方介紹：流通市值加權、覆蓋日本股市相當大比例。本文不臆測 TOPIX 當日成分股數目。以上不是投資建議。</p>
+
+        <h3>香港／日本／美股 ETF：邊隻真係追日經225？</h3>
+        <p>名字有「Japan」不一定等於日經225。港股 3153 同日本的 1321、1329 才是追蹤日經225；3160 同美股 EWJ 追蹤的是 MSCI Japan（3160 更是美元對沖版）。</p>
+        <div class="table-wrap">
+          <table class="table review-table">
+            <thead>
+              <tr><th>代號</th><th class="cell-wrap">基金</th><th class="cell-wrap">追蹤指數</th><th class="cell-wrap">費用</th><th class="cell-wrap">規模（官方）</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>3153.HK</td><td class="cell-wrap">CSOP 日經225指數 ETF</td><td class="cell-wrap">日經225淨總回報</td><td class="cell-wrap">管理費 0.99%/年（含受託人及過戶處費用）</td><td class="cell-wrap">1.5404 億美元（2026-10-31，港交所基金庫）</td></tr>
+              <tr><td>1321.T</td><td class="cell-wrap">NEXT FUNDS 日經225 ETF（野村）</td><td class="cell-wrap">日經225</td><td class="cell-wrap">信託報酬 0.08239%/年（稅込，2026-10-01）；總經費率 0.14%</td><td class="cell-wrap">16.21507 兆日圓（2026-12-01，官方網頁）</td></tr>
+              <tr><td>1329.T</td><td class="cell-wrap">iShares Core 日經225 ETF</td><td class="cell-wrap">日經225總回報</td><td class="cell-wrap">信託報酬 0.0495%/年或以下（稅込）</td><td class="cell-wrap">2,098,574.76 百萬日圓（2026-10-31，官方資料表）</td></tr>
+              <tr><td>3160.HK</td><td class="cell-wrap">華夏 MSCI Japan 美元對沖 ETF</td><td class="cell-wrap">MSCI Japan 100% Hedged to USD（不是日經225）</td><td class="cell-wrap">管理費／經常性開支 0.50%（經常性開支按截至 2025-12-31 年度）</td><td class="cell-wrap">以發行商最新文件為準</td></tr>
+              <tr><td>EWJ</td><td class="cell-wrap">iShares MSCI Japan ETF</td><td class="cell-wrap">MSCI Japan（淨額，不是日經225）</td><td class="cell-wrap">開支比率／管理費 0.49%</td><td class="cell-wrap">235.3396 億美元（2026-09-30，官方資料表）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="caption">3153 管理費取自截至 2025 年 12 月 31 日年度報告；1321 取自 NEXT FUNDS 官方頁及英文月報；1329、EWJ、3160 取自發行商官方資料表或產品資料概要。以上不是投資建議。</p>
+
+        <header class="sh" id="weights">
+          <p class="kicker">02 — Weighting</p>
+          <h2>二、10% 上限點樣運作？高價股點樣左右升跌？</h2>
+        </header>
+        <p>日經225在 2022 年 10 月的定期檢討引入單股權重上限，先由 12% 起步，2023 年 10 月收緊至 11%，再由 2024 年 10 月起定為 10%。關鍵在「何時封」：上限只在定期檢討生效日調整，不是每日硬封頂。所以截至 2026 年 11 月 30 日，迅銷官方權重仍有 11.4346%，愛德萬測試有 10.1210%，兩隻都高過 10% 這條線。</p>
+        <p>愛德萬測試是近年最清楚的例子。官方 2026 年 7 月 31 日公告：因為 7 月底基準日權重已超過 10%，10 月 1 日起把上限系數由 0.9 調至 0.8，封頂後 PAF 由 7.2 調至 6.4（未封頂的 PAF 是 8）。再早一步，它剛在 2026 年 4 月 1 日才首次被套上 0.9 的系數。調低上限的同時，10 月 1 日除數由 29.83073565 跌至 29.66435840。</p>
+        <p>把官方權重套用到 11 月 30 日收市 60,070.75 點：迅銷升 10% 約拉動 686.88 點，愛德萬測試約 607.98 點，東京威力科創約 441.09 點；豐田汽車同樣升 10%，只約 57.46 點，影響力大約是迅銷的十二分之一。東京威力科創 9 月 29 日因 1 拆 5，PAF 由 3 調至 15，股價看似「平」了，但每股價變動 1 日圓對指數的影響其實更大。</p>
+
+        <div class="impact" id="impact">
+          <p class="impact-k">若該股單日升或跌 10%</p>
+<p class="impact-title">對日經225的點數影響</p>
+<p class="impact-sub">公式：官方權重 × 10% × 60,070.75。權重與指數收市均截至 2026 年 11 月 30 日。</p>
+<div class="sbar"><span class="sbar-lab">迅銷 9983<span class="sbar-n">權重 11.43%</span></span><span class="sbar-track"><span class="sbar-fill" style="width:100.0%;background:#111"></span></span><span class="sbar-val">686.88 點</span></div>
+<div class="sbar"><span class="sbar-lab">愛德萬測試 6857<span class="sbar-n">權重 10.12%</span></span><span class="sbar-track"><span class="sbar-fill" style="width:88.5%;background:#111"></span></span><span class="sbar-val">607.98 點</span></div>
+<div class="sbar"><span class="sbar-lab">東京威力科創 8035<span class="sbar-n">權重 7.34%</span></span><span class="sbar-track"><span class="sbar-fill" style="width:64.2%;background:#111"></span></span><span class="sbar-val">441.09 點</span></div>
+<div class="sbar"><span class="sbar-lab">豐田汽車 7203<span class="sbar-n">權重 0.96%</span></span><span class="sbar-track"><span class="sbar-fill" style="width:8.4%;background:#111"></span></span><span class="sbar-val">57.46 點</span></div>
+        </div>
+
+        <h3>七大板塊比重（截至 2026 年 11 月 30 日）</h3>
+        <p>2026 年 10 月 1 日起，官方選股規則把板塊由舊日的六類改為七類，把「資訊通信」獨立出來。按當日官方權重，技術板塊 47 隻已佔 38.36%，消費 40 隻佔 26.59%；金融只有 3.29%，運輸與公用事業更只有 1.52%。這亦解釋了為甚麼半導體設備同電氣機器的高價股，可以左右整隻指數。</p>
+        <div class="impact" id="sectors">
+          <div class="sbar"><span class="sbar-lab">技術<span class="sbar-n">47 隻</span></span><span class="sbar-track"><span class="sbar-fill" style="width:100.0%;background:#111"></span></span><span class="sbar-val">38.36%</span></div>
+<div class="sbar"><span class="sbar-lab">消費<span class="sbar-n">40 隻</span></span><span class="sbar-track"><span class="sbar-fill" style="width:69.3%;background:#111"></span></span><span class="sbar-val">26.59%</span></div>
+<div class="sbar"><span class="sbar-lab">素材<span class="sbar-n">49 隻</span></span><span class="sbar-track"><span class="sbar-fill" style="width:32.1%;background:#111"></span></span><span class="sbar-val">12.31%</span></div>
+<div class="sbar"><span class="sbar-lab">資訊通信<span class="sbar-n">15 隻</span></span><span class="sbar-track"><span class="sbar-fill" style="width:26.8%;background:#111"></span></span><span class="sbar-val">10.27%</span></div>
+<div class="sbar"><span class="sbar-lab">資本財／其他<span class="sbar-n">34 隻</span></span><span class="sbar-track"><span class="sbar-fill" style="width:19.9%;background:#111"></span></span><span class="sbar-val">7.65%</span></div>
+<div class="sbar"><span class="sbar-lab">金融<span class="sbar-n">20 隻</span></span><span class="sbar-track"><span class="sbar-fill" style="width:8.6%;background:#111"></span></span><span class="sbar-val">3.29%</span></div>
+<div class="sbar"><span class="sbar-lab">運輸與公用事業<span class="sbar-n">20 隻</span></span><span class="sbar-track"><span class="sbar-fill" style="width:4.0%;background:#111"></span></span><span class="sbar-val">1.52%</span></div>
+        </div>
+
+        <aside class="calc" id="calc">
+          <p class="calc-k">點數影響試算</p>
+          <div class="calc-row">
+            <div class="field stock">
+              <label for="calc-stock">成分股</label>
+              <select id="calc-stock"><option value="9983" data-weight="11.4346" selected>9983 迅銷（11.43%）</option><option value="6857" data-weight="10.121">6857 愛德萬測試（10.12%）</option><option value="8035" data-weight="7.3428">8035 東京威力科創（7.34%）</option><option value="9984" data-weight="4.1604">9984 軟銀集團（4.16%）</option><option value="6098" data-weight="2.894">6098 Recruit控股（2.89%）</option><option value="6762" data-weight="2.0729">6762 TDK（2.07%）</option><option value="7203" data-weight="0.9565">7203 豐田汽車（0.96%）</option><option value="6501" data-weight="0.3092">6501 日立（0.31%）</option><option value="6861" data-weight="0.4245">6861 基恩斯（0.42%）</option><option value="9697" data-weight="0.2461">9697 卡普空（0.25%）</option><option value="5016" data-weight="0.1163">5016 JX金屬（0.12%）</option><option value="6525" data-weight="0.2936">6525 國際電氣（0.29%）</option></select>
+            </div>
+            <div class="field">
+              <label for="calc-move">升跌幅度（%）</label>
+              <input id="calc-move" type="number" value="10" step="0.1" min="-50" max="50">
+            </div>
+            <div class="field out">
+              <span class="lbl">估算影響</span>
+              <p id="calc-points">+686.88 點</p>
+            </div>
+          </div>
+          <p class="calc-hint" id="calc-hint">以 2026 年 11 月 30 日官方權重，乘以當日收市 60,070.75 點估算。簡化估算，不等於官方貢獻點數，亦不是投資建議。</p>
+        </aside>
+
+        <header class="sh" id="fun-facts">
+          <p class="kicker">03 — Fun facts</p>
+          <h2>三、日經225冷知識與大事件</h2>
+        </header>
+        <ol class="timeline">
+          <li><span class="yr">1949</span><span class="cap">起步 176.21 點</span></li>
+          <li><span class="yr">1950</span><span class="cap">9 月 7 日正式開計</span></li>
+          <li><span class="yr">1989</span><span class="cap">泡沫頂 38,915.87</span></li>
+          <li><span class="yr">2022</span><span class="cap">引入權重上限</span></li>
+          <li><span class="yr">2024</span><span class="cap">收市重上泡沫高位</span></li>
+          <li><span class="yr">2026</span><span class="cap">10 月換馬＋第七板塊</span></li>
+        </ol>
+
+        <div class="fact-grid">
+          <article class="fact-card"><p class="fact-stat">176.21</p><h3>戰後重開當日的起步價</h3><p>日本經濟新聞社官方歷史寫明：東京證券交易所 1949 年 5 月 16 日戰後重開，指數起步 176.21 點。FRED 轉載的日經225序列，首個數字也是同一日、同一個價。</p></article>
+          <article class="fact-card"><p class="fact-stat">34 年</p><h3>等足 34 年先收市重上泡沫高位</h3><p>1989 年 12 月 29 日收市 38,915.87 點，成為此後 30 多年的天花板。下一次收市高過這個數字，要到 2024 年 2 月 22 日的 39,098.68 點。官方歷史亦寫到，2026 年 6 月 18 日首次站上 70,000 點。</p></article>
+          <article class="fact-card"><p class="fact-stat">第 21</p><h3>豐田是汽車龍頭，權重卻排唔入頭十</h3><p>截至 2026 年 11 月 30 日，豐田汽車官方權重只有 0.9565%，排第 21。日立排第 68，三菱 UFJ 排第 104。價格加權下，市值再大、股價同 PAF 不夠高，影響力可以很小。</p></article>
+          <article class="fact-card"><p class="fact-stat">11.43%</p><h3>有 10% 上限，迅銷照樣可以升穿</h3><p>上限只在定期檢討生效日調整。11 月 30 日官方權重，迅銷 11.4346%、愛德萬測試 10.1210%，兩隻都高過 10%。下一次基準日是 2027 年 1 月底，結果原則上 4 月初才生效。</p></article>
+          <article class="fact-card"><p class="fact-stat">第 7 塊</p><h3>卡普空靠新板塊規則入局</h3><p>2026 年 10 月 1 日，官方把「資訊通信」獨立成第七個板塊，並按板塊平衡加入卡普空（9697），同時加入 JX金屬同國際電氣。卡普空當日權重 0.2461%，排第 82。</p></article>
+          <article class="fact-card"><p class="fact-stat">不是日經</p><h3>買 EWJ 或 3160，其實不是買日經225</h3><p>EWJ 官方資料表寫明追蹤 MSCI Japan；3160 追蹤的是 MSCI Japan 美元對沖指數。港股要對準日經225，應睇 3153.HK；在日本則常用 1321 或 1329。</p></article>
+        </div>
+
+        <header class="sh" id="review-list">
+          <p class="kicker">04 — Constituents</p>
+          <h2>四、截至 2026 年 11 月 30 日：完整 225 隻成分股與權重</h2>
+        </header>
+        <p>下表預設顯示權重最高的 50 隻，可用代號或公司名稱搜尋，亦可按官方七大板塊篩選，或一按展開全部 225 隻。權重來自官方 11 月 30 日權重檔，PAF 來自官方 12 月 1 日檔（愛德萬測試顯示的 6.4 是封頂後 CPAF）。官方印出的權重加起來是 100.0001%，尾差來自四位小數進位。</p>
+        <div class="filters">
+          <div class="field search"><label for="q">搜尋代號或公司</label><input id="q" type="search" placeholder="例如 9983、迅銷、TOYOTA" autocomplete="off"></div>
+          <div class="field"><label for="sec">板塊</label>
+            <select id="sec">
+              <option value="全部板塊" selected>全部板塊</option>
+              <option value="技術">技術</option>
+              <option value="資訊通信">資訊通信</option>
+              <option value="金融">金融</option>
+              <option value="消費">消費</option>
+              <option value="素材">素材</option>
+              <option value="資本財／其他">資本財／其他</option>
+              <option value="運輸與公用事業">運輸與公用事業</option>
+            </select>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-sm" data-sort="weight" aria-pressed="true">按權重</button>
+            <button type="button" class="btn btn-sm" data-sort="code" aria-pressed="false">按代號</button>
+            <button type="button" class="btn btn-sm" data-sort="name" aria-pressed="false">按名稱</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="reset">重設</button>
+          </div>
+        </div>
+        <p class="count" id="count">現正顯示 50 / 225 隻。</p>
+        <div class="expand-row">
+          <button type="button" class="btn btn-sm" id="expand-all" aria-pressed="false">展開全部 225 隻</button>
+          <span class="hint">預設只顯示按目前排序同篩選的前 50 隻，減輕手機載入負擔；搜尋或篩選板塊後可再展開全部結果。</span>
+        </div>
+        <div class="table-wrap breakout">
+          <table class="table" id="nk225-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>代號</th>
+                <th class="cell-wrap">公司</th>
+                <th class="cell-wrap">行業</th>
+                <th>PAF</th>
+                <th>權重</th>
+              </tr>
+            </thead>
+            <tbody id="nk225-tbody"></tbody>
+          </table>
+        </div>
+        <p class="caption">「行業」欄是 2026 年 10 月 1 日起生效的官方七大板塊，不是 36 個細分業種。PAF 為官方 12 月 1 日數字。</p>
+
+        <header class="sh" id="faq">
+          <h2>五、常見問題<span>FAQ</span></h2>
+        </header>
+        <details class="faq"><summary>日經225點樣計？乜嘢係PAF同除數？</summary><div class="ans"><p>日經225（官方英文名 Nikkei Stock Average）是價格加權指數。公式是：全部成分股「調整股價」（收市價 × PAF）的總和，再除以除數。PAF（Price Adjustment Factor，日文稱推定面值調整係數）用來承接舊日按面值調整股價的做法，2021 年 10 月 1 日起改用 PAF。若某股觸及權重上限，官方會改用「封頂後 PAF」（CPAF = PAF × 上限系數，向下修整至 0.1）。2026 年 10 月 1 日起，除數是 29.66435840。因此調整股價每變動 1 日圓，指數約變動 0.0337 點。</p></div></details><details class="faq"><summary>日經225同TOPIX有咩分別？</summary><div class="ans"><p>兩隻都是日本股市的常用基準，但計法完全不同。日經225由日本經濟新聞社編製，固定 225 隻東京證券交易所 Prime 市場普通股，按價格加權（股價 × PAF ÷ 除數），並在定期檢討時設 10% 單股上限。TOPIX 由日本交易所集團編製，是流通市值加權指數，覆蓋面遠闊過 225 隻，權重跟公司規模走，較貼近整體市值結構。所以高價股可以在日經225佔極高權重，但在 TOPIX 未必同樣突出。想對照港股點樣用流通市值加權並設 8% 上限，可讀 <a href="/blog/hsi-constituents-weights/">https://news-chart.com/blog/hsi-constituents-weights/</a> 。</p></div></details><details class="faq"><summary>點解迅銷、愛德萬測試權重大過豐田？</summary><div class="ans"><p>因為日經225按調整股價而不是按市值計權重。截至 2026 年 11 月 30 日官方權重，迅銷（9983）佔 11.4346%，愛德萬測試（6857）佔 10.1210%，東京威力科創（8035）佔 7.3428%；日本汽車龍頭豐田汽車（7203）只排第 21，權重 0.9565%。以當日收市 60,070.75 點估算，迅銷升 10% 約拉動 686.88 點，豐田同樣升 10% 只約 57.46 點。東京威力科創因為 1 拆 5 後 PAF 由 3 調至 15，每股價變動 1 日圓對指數的影響，比迅銷（PAF 2.4）更大。</p></div></details><details class="faq"><summary>不是有10%上限嗎？點解迅銷仲有11.43%？</summary><div class="ans"><p>10% 是定期檢討時觸發的權重上限，不是每日硬封頂。官方方法論：若在 1 月底或 7 月底檢討基準日，某股權重超過上限，才會在 4 月初或 10 月初生效日調低上限系數。檢討與檢討之間，股價升跌可以令權重再升穿 10%。上限由 2022 年 10 月的 12%，逐步收緊至 2023 年 10 月的 11%，再由 2024 年 10 月起定為 10%。愛德萬測試已在 2026 年 4 月 1 日首次套用 0.9 上限系數（CPAF 由 8 調至 7.2），再於 2026 年 10 月 1 日調至 0.8（CPAF 6.4）；但截至 11 月 30 日，它的官方權重仍有 10.1210%，迅銷更高達 11.4346%。</p></div></details><details class="faq"><summary>香港點樣買日經225？3153同3160、EWJ有咩分別？</summary><div class="ans"><p>港股要追蹤日經225，應睇 CSOP 日經225指數 ETF（3153.HK）。它追蹤日經平均股價的淨總回報版本，2024 年 1 月 31 日在聯交所上市，官方管理費每年 0.99%（已包含受託人及過戶處費用）。不要把 3160.HK（華夏 MSCI Japan 美元對沖 ETF）或美股 EWJ（iShares MSCI Japan ETF）當成日經225：兩隻追蹤的都是 MSCI Japan（3160 更是美元對沖版本），成分同權重規則都與日經225不同。在日本，常用的日經225 ETF 包括 Nomura NEXT FUNDS 的 1321（2026 年 12 月 1 日官方淨資產 16.215 兆日圓，信託報酬每年 0.08239%，稅込）以及 iShares Core 的 1329（2026 年 10 月 31 日基金規模約 2.10 兆日圓，信託報酬每年 0.0495% 或以下，稅込）。以上不是投資建議。</p></div></details><details class="faq"><summary>2026年10月日經225換過邊啲成分股？</summary><div class="ans"><p>日本經濟新聞社 2026 年 9 月 4 日公布定期檢討，10 月 1 日開市前生效：新加入 JX金屬（5016）、國際電氣（6525）同卡普空（9697），剔除柯尼卡美能達（4902）、ARCHION（543A）同 Kanadevia（7004）。卡普空是因為板塊平衡而加入——同一日生效的選股規則，把「資訊通信」獨立成第七個板塊。另外，愛德萬測試的上限系數由 0.9 調至 0.8，除數由 29.83073565 調低至 29.66435840。每次定期檢討最多換 3 隻（企業重組引起的替換除外）。</p></div></details><details class="faq"><summary>點解有啲股票PAF高達15甚至24？</summary><div class="ans"><p>PAF 用來保持拆股、併股前後，該股在指數裏的價格水平連續。例如東京威力科創在 2026 年 9 月 29 日除權日把 PAF 由 3 調至 15，對應 1 拆 5；東京海上則由 1.5 調至 22.5，對應 1 拆 15；基恩斯在 2026 年 11 月 19 日除權日由 0.1 調至 0.5，對應 1 拆 5，由於調整後價格水平不變，除數無需改。新加入的成分股原則上 PAF 為 1，但若股價已佔成分股調整價格總和 1% 以上，官方可把 PAF 設在 0.1 至 0.9 之間。愛德萬測試在官方 PAF 檔顯示 6.4，其實是封頂後的 CPAF，不是未封頂的 8。</p></div></details><details class="faq"><summary>點樣用 News Chart 睇隔夜日股同相關策略？</summary><div class="ans"><p>可以先看每日早報 <a href="/news/">https://news-chart.com/news/</a> ，掌握隔夜美股、亞洲市場同港股盤前重點，口號是「港股美股早報，每朝 9 點前」。若要對照策略或歷史走勢，可用 <a href="/backtest/">https://news-chart.com/backtest/</a> 。港股異動頁 <a href="/movers/">https://news-chart.com/movers/</a> 的「近似影響度」等於漲跌幅乘以總市值，資料為更新快照而非即時串流，並不是官方貢獻點數。若要對比港股大型股點樣用流通市值加權並設 8% 上限，可讀 <a href="/blog/hsi-constituents-weights/">https://news-chart.com/blog/hsi-constituents-weights/</a> 。</p></div></details>
+
+        <header class="sh" id="sources">
+          <h2>六、資料來源與更新紀錄<span>Sources</span></h2>
+        </header>
+        <div class="sources">
+          <div class="prop"><dt>官方權重</dt><dd>Nikkei Indexes《Nikkei Stock Average Constituent Weights》CSV（As of 2026/11/30）：<a href="https://indexes.nikkei.co.jp/nkave/archives/file/nikkei_stock_average_weight_en.csv">nikkei_stock_average_weight_en.csv</a>。共 225 隻，印出權重合計 100.0001%。</dd></div>
+          <div class="prop"><dt>官方 PAF</dt><dd>Nikkei Indexes《Price Adjustment Factor》CSV（As of 2026/12/01）：<a href="https://indexes.nikkei.co.jp/nkave/archives/file/nikkei_225_price_adjustment_factor_en.csv">nikkei_225_price_adjustment_factor_en.csv</a>。愛德萬測試列示 6.4，為封頂後 CPAF。</dd></div>
+          <div class="prop"><dt>方法論</dt><dd><a href="https://indexes.nikkei.co.jp/nkave/archives/file/nikkei_stock_average_guidebook_en.pdf">Nikkei Stock Average Index Guidebook（2026 年 10 月 1 日生效，GB-101-E-20261001）</a>：價格加權公式、PAF、上限系數、除數，以及一年兩次定期檢討。<a href="https://indexes.nikkei.co.jp/nkave/archives/news/20260709E_3.pdf">Constituents Selection Rules（同日生效）</a>引入第七個板塊「資訊通信」及同一板塊流動性對調規則。</dd></div>
+          <div class="prop"><dt>2026 年 10 月檢討與除數</dt><dd>成分變更：<a href="https://indexes.nikkei.co.jp/nkave/archives/news/20260904E_1.pdf">2026 年 9 月 4 日 Index News（20260904E_1.pdf）</a>。除數調至 29.66435840：<a href="https://indexes.nikkei.co.jp/nkave/archives/news/20260930E_1.pdf">2026 年 9 月 30 日 Index News</a>。愛德萬測試上限系數 0.9→0.8：<a href="https://indexes.nikkei.co.jp/nkave/archives/news/20260731E_1.pdf">2026 年 7 月 31 日 Index News</a>。上限制度諮詢：<a href="https://indexes.nikkei.co.jp/nkave/archives/news/20220523E_1.pdf">2022 年 5 月 23 日諮詢文件</a>。基恩斯拆股 PAF 0.1→0.5：<a href="https://indexes.nikkei.co.jp/nkave/archives/news/20261106E_1.pdf">2026 年 11 月 6 日 Index News</a>。</dd></div>
+          <div class="prop"><dt>收市點數</dt><dd>2026 年 11 月 30 日收市 60,070.75 點、12 月 1 日收市 60,355.85 點，核對自 FRED 序列 NIKKEI225（St. Louis Fed 轉載），12 月 1 日亦與 Nikkei Indexes Daily Summary 一致。1949 年 5 月 16 日 176.21、1989 年 12 月 29 日 38,915.87、2024 年 2 月 22 日 39,098.68 同樣取自該序列，並與<a href="https://www.nikkei.co.jp/nikkeiinfo/en/about/ourhistory/archives/nikkeiheikin.html">日本經濟新聞社官方歷史專頁</a>交叉核對。試算以 11 月 30 日收市及當日官方權重為準，以保持權重與指數同一截數日。</dd></div>
+          <div class="prop"><dt>ETF 官方文件</dt><dd>3153：CSOP 截至 2025 年 12 月 31 日年度報告（管理費 0.99%），規模取自港交所基金庫 2026 年 10 月 31 日 1.5404 億美元。1321：NEXT FUNDS 官方產品頁（2026 年 12 月 1 日淨資產 162,150.7 億日圓、信託報酬 0.08239%）及英文月報。1329：iShares Core Nikkei 225 ETF 官方資料表（As of 2026-10-31）。3160：華夏基金產品資料概要（MSCI Japan 100% Hedged to USD，管理費／經常性開支 0.50%）。EWJ：iShares MSCI Japan ETF 官方資料表（As of 2026-09-30，開支比率 0.49%，淨資產 235.3396 億美元）。</dd></div>
+          <div class="prop"><dt>整理日期</dt><dd>2026 年 12 月 2 日（香港時間）。所有關鍵數字、代號、權重與日期已對照上述官方來源。本文只供研究與教育，不構成投資建議。</dd></div>
+        </div>
+        </article>
+      </div>
+
+      <aside class="toc-side">
+        <div class="toc-card">
+          <p class="toc-k">本文目錄</p>
+          <nav>
+            <a href="#tldr">重點摘要</a>
+            <a href="#what">日經225同 PAF 規則</a>
+            <a href="#weights">上限同點數影響</a>
+            <a href="#fun-facts">冷知識與大事件</a>
+            <a href="#review-list">完整 225 隻名單</a>
+            <a href="#faq">常見問題</a>
+            <a href="#sources">資料來源</a>
+          </nav>
+        </div>
+      </aside>
+
+    </div>
+
+    <div class="nl-slot">
+      <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
+        <div class="nl-card-in">
+          <p class="nl-eye">News Chart · NEWSLETTER</p>
+          <h2 id="nl-heading">每朝 9 點前，港美股早報直送信箱</h2>
+          <p class="nl-lead">News Chart — 隔夜美股、港股盤前、經濟數據與異動股，5 分鐘掌握開市前重點。</p>
+          <form class="nl-form" action="https://buttondown.com/api/emails/embed-subscribe/news-chart" method="post">
+            <label class="nl-sr" for="nl-email">Email</label>
+            <input id="nl-email" class="nl-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="200" placeholder="Email" spellcheck="false">
+            <input type="hidden" name="embed" value="1">
+            <button type="submit">免費訂閱</button>
+          </form>
+          <p class="nl-fine">免費 · 隨時取消 · 由 <a href="https://buttondown.com/news-chart">Buttondown</a> 寄送</p>
+          <p class="nl-disc">本報僅供參考，不構成投資建議</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+  </main>
+
+  <footer data-site-footer></footer>
+  <script type="module" src="/assets/js/blog.js"></script>
+  <script type="module" src="/blog/nikkei-225-constituents-weights/nikkei.js"></script>
+  <script type="module" src="/assets/js/site.js"></script>
+</body>
+</html>
