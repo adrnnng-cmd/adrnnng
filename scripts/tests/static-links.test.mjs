@@ -31,8 +31,8 @@ test('home page source carries real links to /backtest/, /movers/, /politician-t
     assert.ok(hrefs(part(html, FOOTER)).includes(href), `footer links ${href}`);
   }
   assert.deepEqual(hrefs(doors), CANONICAL, 'one card per section, in the cover order');
-  assert.deepEqual(TOP_NAV.map((item) => item.href), ['/news/', '/movers/', '/politician-tracker/', '/backtest/']);
-  assert.deepEqual(TOP_NAV.map((item) => item.label), ['晨報', '港股異動', '政治人物持股動向', '策略回測']);
+  assert.deepEqual(TOP_NAV.map((item) => item.href), ['/news/', '/movers/', '/politician-tracker/', '/backtest/', '/blog/']);
+  assert.deepEqual(TOP_NAV.map((item) => item.label), ['晨報', '港股異動', '政治人物持股動向', '策略回測', 'Blog']);
   const header = part(html, HEADER);
   assert.deepEqual(hrefs(header).filter((href) => href !== '/'), TOP_NAV.map((item) => item.href), 'top menu order');
   for (const item of TOP_NAV) assert.match(header, new RegExp(`<a href="${item.href}">${item.label}</a>`));
@@ -41,6 +41,10 @@ test('home page source carries real links to /backtest/, /movers/, /politician-t
   assert.doesNotMatch(header, /class="box"|target="_blank"|Morning Report|港股異動與板塊熱力圖/);
   assert.match(headerInner(registry, { path: '/news/20261126/' }), /<a href="\/news\/" aria-current="page">晨報<\/a>/);
   assert.match(headerInner(registry, { path: '/movers/' }), /<a href="\/movers\/" aria-current="page">港股異動<\/a>/);
+  assert.match(headerInner(registry, { path: '/blog/' }), /<a href="\/blog\/" aria-current="page">Blog<\/a>/);
+  assert.match(headerInner(registry, { path: '/blog/hsi-constituents-weights/' }), /<a href="\/blog\/" aria-current="page">Blog<\/a>/);
+  assert.doesNotMatch(headerInner(registry, { path: '/blog/hsi-constituents-weights/' }), /href="\/news\/" aria-current|href="\/movers\/" aria-current|href="\/politician-tracker\/" aria-current|href="\/backtest\/" aria-current/);
+  assert.doesNotMatch(headerInner(registry, { path: '/movers/' }), /href="\/blog\/" aria-current/);
   assert.doesNotMatch(headerInner(registry, { path: '/' }), /aria-current/);
 });
 

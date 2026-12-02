@@ -132,7 +132,8 @@ test('the HSI article keeps the approved head, 95 constituents, and article sche
   assert.doesNotMatch(html, /id="adrnnng-site"|id="adrnnng-breadcrumb"|twitter:site/);
   const header = /<header\b[^>]*data-site-header[^>]*>([\s\S]*?)<\/header>/.exec(html)[1].trim();
   assert.equal(header, headerInner(registry, { path: '/blog/hsi-constituents-weights/' }).replace(/^/gm, '    ').trim());
-  assert.deepEqual(TOP_NAV.map((item) => item.label), ['晨報', '港股異動', '政治人物持股動向', '策略回測']);
+  assert.deepEqual(TOP_NAV.map((item) => item.label), ['晨報', '港股異動', '政治人物持股動向', '策略回測', 'Blog']);
+  assert.match(html, /<a href="\/blog\/" aria-current="page">Blog<\/a>/);
   assert.equal(BLOG_LINK.href, '/blog/');
 });
 
@@ -375,10 +376,10 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
     let s = null;
     for (let i = 0; i < 40; i++) {
       s = (await send('Runtime.evaluate', { expression: probe, returnByValue: true })).result.value;
-      if (s?.nav?.length === 4 && s.footer.includes('/blog/') && s.scroll <= s.client + 1) break;
+      if (s?.nav?.length === 5 && s.footer.includes('/blog/') && s.scroll <= s.client + 1) break;
       await new Promise((r) => setTimeout(r, 200));
     }
-    assert.deepEqual(s.nav, ['晨報>/news/', '港股異動>/movers/', '政治人物持股動向>/politician-tracker/', '策略回測>/backtest/'], `${path} ${width} nav`);
+    assert.deepEqual(s.nav, ['晨報>/news/', '港股異動>/movers/', '政治人物持股動向>/politician-tracker/', '策略回測>/backtest/', 'Blog>/blog/'], `${path} ${width} nav`);
     assert.ok(s.footer.includes('/blog/'), `${path} ${width} footer`);
     if (s.scroll > s.client + 1) {
       const wide = (await send('Runtime.evaluate', {
