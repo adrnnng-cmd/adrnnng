@@ -12,7 +12,8 @@ import { promisify } from 'node:util';
 import vm from 'node:vm';
 import { BLOG_LINK, TOP_NAV, headerInner } from '../../assets/js/chrome-html.js';
 import { applyHeaders } from '../headers.mjs';
-import { blogDrift, pagePosts } from '../blog.mjs';
+import { blogDrift, loadPosts, pagePosts, postSearchText, renderIndex, topicCatalog } from '../blog.mjs';
+import { postMatches } from '../../assets/js/blog.js';
 import { isHandAuthoredBlog, stampHtml, stampSite } from '../seo-meta.mjs';
 import { buildSitemaps, extractLocs } from '../sitemap.mjs';
 
@@ -72,9 +73,39 @@ test('blog index lists the HSI article with Traditional Chinese meta and collect
   assert.match(html, /港股專題/);
   assert.match(html, /2026年12月1日/);
   assert.match(html, /約 9 分鐘閱讀/);
-  assert.match(html, /<a class="post-card" href="\/blog\/hsi-constituents-weights\/">/);
-  assert.match(html, /<a class="post-card" href="\/blog\/hstech-constituents-weights\/">/);
+  assert.match(html, /<a class="post-card-link" href="\/blog\/hsi-constituents-weights\/">/);
+  assert.match(html, /<a class="post-card-link" href="\/blog\/hstech-constituents-weights\/">/);
   assert.ok(html.indexOf('/blog/hsi-constituents-weights/') < html.indexOf('/blog/hstech-constituents-weights/'));
+  assert.match(html, /data-blog-index/);
+  assert.match(html, /id="blog-q"/);
+  assert.match(html, /重設篩選/);
+  assert.match(html, /class="empty-state" data-empty hidden/);
+  assert.match(html, /共 <span class="num" data-result-n>2<\/span> 篇/);
+  assert.match(html, /src="\/assets\/js\/blog\.js"/);
+  assert.match(html, /class="topic-pill" data-topic="" aria-pressed="true">全部 <span class="pill-n">2<\/span>/);
+  for (const [topic, n] of [['指數拆解', 2], ['港股', 2], ['權重與調整', 2], ['恒生指數', 1], ['恒生科技指數', 1]]) {
+    assert.match(html, new RegExp(`data-topic="${topic}" aria-pressed="false">${topic} <span class="pill-n">${n}</span>`));
+  }
+  const items = [...html.matchAll(/<li class="post-item"[\s\S]*?<\/li>/g)].map((m) => m[0]);
+  assert.equal(items.length, 2);
+  assert.match(items[0], /data-topic="恒生指數"/);
+  assert.doesNotMatch(items[0], /data-topic="恒生科技指數"/);
+  assert.match(items[1], /data-topic="恒生科技指數"/);
+  assert.doesNotMatch(items[1], /data-topic="恒生指數"/);
+  assert.doesNotMatch(html, /<li class="post-item"[^>]*\shidden/);
+  const posts = loadPosts(join(root, 'blog/posts'));
+  for (const post of posts) assert.ok(html.includes(`data-search="${postSearchText(post)}"`), post.slug);
+  const asEntry = (post) => ({ topics: post.topics, search: postSearchText(post) });
+  const hsiPost = posts.find((post) => post.slug === 'hsi-constituents-weights');
+  const techPost = posts.find((post) => post.slug === 'hstech-constituents-weights');
+  assert.equal(postMatches(asEntry(hsiPost), { topic: '指數拆解', q: '95' }), true);
+  assert.equal(postMatches(asEntry(techPost), { topic: '指數拆解', q: '95' }), false);
+  assert.equal(postMatches(asEntry(techPost), { topic: '指數拆解', q: '擴容' }), true);
+  assert.equal(postMatches(asEntry(hsiPost), { topic: '恒生指數', q: '擴容' }), false);
+  assert.equal(postMatches(asEntry(techPost), { q: 'HSTECH' }), true);
+  assert.equal(postMatches(asEntry(hsiPost), { q: 'HSTECH' }), false);
+  assert.equal(postMatches(asEntry(hsiPost), { topic: '權重與調整' }), true);
+  assert.equal(postMatches(asEntry(techPost), { topic: '權重與調整' }), true);
   assert.match(html, new RegExp(H1));
   assert.match(html, /恒生科技指數成分股與權重拆解：2026年12月7日擴容至50隻完整名單/);
   const types = typesOf(jsonLdBlocks(html)[0]);
@@ -82,6 +113,81 @@ test('blog index lists the HSI article with Traditional Chinese meta and collect
   assert.ok(types.includes('BreadcrumbList'));
   assert.doesNotMatch(html, /FAQPage|adrnnng-site|twitter:site/);
   assert.doesNotMatch(html, BANNED);
+});
+
+async function writeFixturePost(dir, slug, extra = {}) {
+  const folder = join(dir, slug);
+  await mkdir(folder, { recursive: true });
+  await writeFile(join(folder, 'body.html'), '<p>x</p>');
+  await writeFile(join(folder, 'post.json'), JSON.stringify({
+    slug,
+    title: `${slug} title`,
+    headline: `${slug} headline`,
+    description: `${slug} description`,
+    summary: `${slug} summary`,
+    publishedAt: '2026-12-01',
+    updatedAt: '2026-12-01',
+    category: '港股專題',
+    tags: ['關鍵字'],
+    readingMinutes: 3,
+    breadcrumb: slug,
+    faq: [],
+    scripts: [],
+    ...extra,
+  }));
+}
+
+test('topics are optional string arrays and a new topic extends the index without a template edit', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'blog-topics-'));
+  try {
+    await writeFixturePost(dir, 'kept', { topics: ['  新主題甲  ', '港股'], keywords: ['SpecialKeyword'] });
+    await writeFixturePost(dir, 'plain', {});
+    await writeFixturePost(dir, 'hidden', { draft: true, topics: ['草稿主題'] });
+    const posts = loadPosts(dir);
+    assert.deepEqual(posts.find((post) => post.slug === 'kept').topics, ['新主題甲', '港股']);
+    assert.deepEqual(posts.find((post) => post.slug === 'kept').keywords, ['SpecialKeyword']);
+    assert.deepEqual(posts.find((post) => post.slug === 'plain').topics, []);
+    assert.equal(posts.some((post) => post.slug === 'hidden'), false);
+    assert.deepEqual(topicCatalog(posts), [{ name: '新主題甲', count: 1 }, { name: '港股', count: 1 }]);
+    assert.ok(postSearchText(posts.find((post) => post.slug === 'kept')).includes('specialkeyword'));
+    const html = renderIndex({
+      title: 'T', name: 'N', description: 'D', dek: 'dek', kicker: 'k', h1: 'Blog',
+      ogImage: 'https://news-chart.com/assets/brand/og-image.png', postsPerPage: 24,
+    }, posts, registry);
+    assert.match(html, /data-topic="新主題甲" aria-pressed="false">新主題甲 <span class="pill-n">1<\/span>/);
+    assert.match(html, /href="\/blog\/kept\/"/);
+    assert.match(html, /href="\/blog\/plain\/"/);
+    assert.doesNotMatch(html, /草稿主題/);
+    assert.doesNotMatch(html, /<li class="post-item"[^>]*\shidden/);
+    assert.equal((html.match(/class="post-item"/g) || []).length, 2);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('malformed topics and keywords fail the blog loader', async () => {
+  for (const [label, topics] of [
+    ['string', '港股'],
+    ['empty', ['']],
+    ['blank', ['   ']],
+    ['number', [1]],
+    ['duplicate', ['港股', '港股']],
+  ]) {
+    const dir = await mkdtemp(join(tmpdir(), 'blog-bad-topics-'));
+    try {
+      await writeFixturePost(dir, 'bad', { topics });
+      assert.throws(() => loadPosts(dir), /topics/, label);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+  const dir = await mkdtemp(join(tmpdir(), 'blog-bad-keywords-'));
+  try {
+    await writeFixturePost(dir, 'bad', { keywords: 'hstech' });
+    assert.throws(() => loadPosts(dir), /keywords/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 test('the HSI article keeps the approved head, 95 constituents, and article schema', () => {
@@ -291,7 +397,7 @@ function serve() {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
-test('blog pages fit the viewport and the delta column is fully visible', { timeout: 120000 }, async (t) => {
+test('blog pages fit the viewport and the delta column is fully visible', { timeout: 180000 }, async (t) => {
   const chrome = await chromePath();
   if (!chrome) throw new Error('Chrome is required. Set CHROME_PATH.');
   const server = await serve();
@@ -348,7 +454,8 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
     };
   })()`;
 
-  for (const [path, width] of [['/blog/', 1280], ['/blog/', 390], ['/blog/hsi-constituents-weights/', 1280], ['/blog/hsi-constituents-weights/', 390], ['/blog/hstech-constituents-weights/', 1280], ['/blog/hstech-constituents-weights/', 390], ['/', 390]]) {
+  const topicUrl = '/blog/?topic=' + encodeURIComponent('指數拆解') + '&q=' + encodeURIComponent('擴容');
+  for (const [path, width] of [['/blog/', 1280], ['/blog/', 390], [topicUrl, 1280], [topicUrl, 390], ['/blog/hsi-constituents-weights/', 1280], ['/blog/hsi-constituents-weights/', 390], ['/blog/hstech-constituents-weights/', 1280], ['/blog/hstech-constituents-weights/', 390], ['/', 390]]) {
     const created = await fetch(`http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(`http://127.0.0.1:${port}${path}`)}`, { method: 'PUT' });
     const target = await created.json();
     const ws = new WebSocket(target.webSocketDebuggerUrl);
@@ -451,8 +558,81 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
       }
       assert.ok(s.reviewOverflow <= 1, `${width} review table scrolls by ${s.reviewOverflow}`);
       assert.ok(s.longRight <= s.reviewRight + 1, `${width} long review cell escapes the table`);
-    } else if (path === '/blog/') {
+    } else if (path === '/blog/' || path.startsWith('/blog/?')) {
       assert.equal(s.h1, 'Blog');
+      const filter = (await send('Runtime.evaluate', {
+        expression: `(() => {
+          const visible = () => [...document.querySelectorAll('.post-item')].filter((el) => !el.hidden).map((el) => el.querySelector('a').getAttribute('href'));
+          const params = () => {
+            const p = new URLSearchParams(location.search);
+            return { topic: p.get('topic') || '', q: p.get('q') || '' };
+          };
+          const pressed = (topic) => document.querySelector('.topic-pill[data-topic="' + topic + '"]')?.getAttribute('aria-pressed');
+          const count = () => document.querySelector('[data-result-n]').textContent;
+          const emptyHidden = () => document.querySelector('[data-empty]').hidden;
+          const box = () => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth });
+          const ready = document.querySelector('[data-blog-index]')?.dataset.ready || '';
+          const domCards = document.querySelectorAll('.post-item').length;
+          if (location.search) {
+            return {
+              mode: 'url', ready, domCards, visible: visible(), count: count(), params: params(),
+              pressed: pressed('指數拆解'), allPressed: pressed(''), input: document.querySelector('#blog-q').value,
+              emptyHidden: emptyHidden(), box: box(),
+            };
+          }
+          const q = document.querySelector('#blog-q');
+          q.value = 'HSTECH';
+          q.dispatchEvent(new Event('input', { bubbles: true }));
+          const keyword = { visible: visible(), count: count(), params: params(), emptyHidden: emptyHidden() };
+          document.querySelector('.topic-pill[data-topic="恒生指數"]').click();
+          const stacked = { visible: visible(), count: count(), params: params(), emptyHidden: emptyHidden(), pressed: pressed('恒生指數') };
+          const submit = new Event('submit', { bubbles: true, cancelable: true });
+          document.querySelector('.blog-search').dispatchEvent(submit);
+          document.querySelector('[data-reset]').click();
+          const reset = { visible: visible(), count: count(), params: params(), q: q.value, allPressed: pressed(''), emptyHidden: emptyHidden(), path: location.pathname };
+          document.querySelector('.topic-badge[data-topic="恒生科技指數"]').click();
+          const badge = { visible: visible(), count: count(), params: params(), pressed: pressed('恒生科技指數'), path: location.pathname };
+          return { mode: 'click', ready, domCards, keyword, stacked, submitPrevented: submit.defaultPrevented, reset, badge, box: box() };
+        })()`,
+        returnByValue: true,
+      })).result.value;
+      assert.equal(filter.ready, '1', `${path} ${width} index script`);
+      assert.equal(filter.domCards, 2, `${path} ${width} static cards stay in the DOM`);
+      assert.ok(filter.box.scroll <= filter.box.client + 1, `${path} ${width} overflow after filter ${filter.box.scroll} > ${filter.box.client}`);
+      if (filter.mode === 'url') {
+        assert.deepEqual(filter.visible, ['/blog/hstech-constituents-weights/'], `${width} url restore`);
+        assert.equal(filter.count, '1');
+        assert.equal(filter.params.topic, '指數拆解');
+        assert.equal(filter.params.q, '擴容');
+        assert.equal(filter.pressed, 'true');
+        assert.equal(filter.allPressed, 'false');
+        assert.equal(filter.input, '擴容');
+        assert.equal(filter.emptyHidden, true);
+      } else {
+        assert.deepEqual(filter.keyword.visible, ['/blog/hstech-constituents-weights/'], `${width} keyword`);
+        assert.equal(filter.keyword.count, '1');
+        assert.equal(filter.keyword.params.q, 'HSTECH');
+        assert.equal(filter.keyword.params.topic, '');
+        assert.deepEqual(filter.stacked.visible, [], `${width} stacked empty`);
+        assert.equal(filter.stacked.count, '0');
+        assert.equal(filter.stacked.emptyHidden, false);
+        assert.equal(filter.stacked.params.topic, '恒生指數');
+        assert.equal(filter.stacked.params.q, 'HSTECH');
+        assert.equal(filter.stacked.pressed, 'true');
+        assert.equal(filter.submitPrevented, true);
+        assert.equal(filter.reset.count, '2');
+        assert.equal(filter.reset.q, '');
+        assert.deepEqual(filter.reset.params, { topic: '', q: '' });
+        assert.equal(filter.reset.allPressed, 'true');
+        assert.equal(filter.reset.emptyHidden, true);
+        assert.deepEqual(filter.reset.visible, ['/blog/hsi-constituents-weights/', '/blog/hstech-constituents-weights/']);
+        assert.equal(filter.reset.path, '/blog/');
+        assert.deepEqual(filter.badge.visible, ['/blog/hstech-constituents-weights/']);
+        assert.equal(filter.badge.pressed, 'true');
+        assert.equal(filter.badge.params.topic, '恒生科技指數');
+        assert.equal(filter.badge.params.q, '');
+        assert.equal(filter.badge.path, '/blog/');
+      }
     }
     ws.close();
     await fetch(`http://127.0.0.1:${debugPort}/json/close/${target.id}`);

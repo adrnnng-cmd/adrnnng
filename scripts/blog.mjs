@@ -1,5 +1,5 @@
 // Content-driven static blog. One post is a folder under blog/posts/<slug>/:
-//   post.json   metadata (title, description, dates, category, tags, faq, scripts)
+//   post.json   metadata (title, description, dates, category, tags, topics, faq, scripts)
 //   body.html   the article <main> contents (copy, charts, table, FAQ markup)
 //   *.js        post-only data and behaviour listed in post.scripts
 // blog/blog.json is the collection page. `node scripts/build-blog.mjs` writes
@@ -33,6 +33,54 @@ function esc(value) {
   return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// Absent or null becomes []. A present value must be a string array; entries are
+// trimmed, must be non-empty, and must be unique within the post.
+function optionalStringList(meta, key, folder) {
+  if (meta[key] == null) return [];
+  if (!Array.isArray(meta[key])) throw new Error(`${folder}: ${key} must be an array of strings`);
+  const seen = new Set();
+  const out = [];
+  for (const item of meta[key]) {
+    if (typeof item !== 'string') throw new Error(`${folder}: ${key} must be an array of strings`);
+    const text = item.trim();
+    if (!text) throw new Error(`${folder}: ${key} entries must be non-empty strings`);
+    if (seen.has(text)) throw new Error(`${folder}: duplicate ${key} entry "${text}"`);
+    seen.add(text);
+    out.push(text);
+  }
+  return out;
+}
+
+export function postSearchText(post) {
+  const parts = [
+    post.headline,
+    post.title,
+    post.summary,
+    post.dek,
+    post.subtitle,
+    post.description,
+    ...(Array.isArray(post.topics) ? post.topics : []),
+    ...(Array.isArray(post.tags) ? post.tags : []),
+    ...(Array.isArray(post.keywords) ? post.keywords : []),
+  ];
+  return parts
+    .map((part) => (part == null ? '' : String(part).trim()))
+    .filter(Boolean)
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+
+// First-seen order across the posts this page renders, so a new post.json
+// topics entry shows up as a pill without a template change.
+export function topicCatalog(posts) {
+  const counts = new Map();
+  for (const post of posts) {
+    for (const topic of post.topics || []) counts.set(topic, (counts.get(topic) || 0) + 1);
+  }
+  return [...counts].map(([name, count]) => ({ name, count }));
+}
+
 function assertPost(meta, folder) {
   for (const key of REQUIRED) {
     if (meta[key] == null || meta[key] === '') throw new Error(`${folder}: post.json missing ${key}`);
@@ -51,6 +99,8 @@ function assertPost(meta, folder) {
   for (const file of meta.scripts) {
     if (typeof file !== 'string' || file.includes('/') || file.includes('..')) throw new Error(`${folder}: script names stay inside the post folder`);
   }
+  meta.topics = optionalStringList(meta, 'topics', folder);
+  meta.keywords = optionalStringList(meta, 'keywords', folder);
 }
 
 export function loadPosts(postsDir) {
@@ -208,15 +258,30 @@ function indexJsonLd(blog, posts) {
   };
 }
 
+function topicPills(posts) {
+  const all = `        <button type="button" class="topic-pill" data-topic="" aria-pressed="true">全部 <span class="pill-n">${posts.length}</span></button>`;
+  const rest = topicCatalog(posts).map(({ name, count }) => (
+    `        <button type="button" class="topic-pill" data-topic="${esc(name)}" aria-pressed="false">${esc(name)} <span class="pill-n">${count}</span></button>`
+  ));
+  return [all, ...rest].join('\n');
+}
+
 function card(post) {
-  return `      <li>
-        <a class="post-card" href="/blog/${esc(post.slug)}/">
-          <p class="post-meta"><span>${esc(post.category)}</span><span>${esc(zhDate(post.publishedAt))}</span><span>約 ${post.readingMinutes} 分鐘閱讀</span></p>
-          <h2>${esc(post.headline)}</h2>
-          <p>${esc(post.summary)}</p>
-          <span class="post-go">閱讀文章 →</span>
-        </a>
-      </li>`;
+  const topics = post.topics || [];
+  const badges = topics.map((topic) => (
+    `              <button type="button" class="topic-badge" data-topic="${esc(topic)}" aria-pressed="false">${esc(topic)}</button>`
+  )).join('\n');
+  const topicBlock = badges ? `\n            <div class="post-topics">\n${badges}\n            </div>` : '';
+  return `        <li class="post-item" data-topics="${esc(JSON.stringify(topics))}" data-search="${esc(postSearchText(post))}">
+          <article class="post-card">
+            <a class="post-card-link" href="/blog/${esc(post.slug)}/">
+              <p class="post-meta"><span>${esc(post.category)}</span><span>${esc(zhDate(post.publishedAt))}</span><span>約 ${post.readingMinutes} 分鐘閱讀</span></p>
+              <h2>${esc(post.headline)}</h2>
+              <p>${esc(post.summary)}</p>
+            </a>${topicBlock}
+            <a class="post-go" href="/blog/${esc(post.slug)}/">閱讀文章 →</a>
+          </article>
+        </li>`;
 }
 
 export function renderIndex(blog, posts, registry) {
@@ -243,12 +308,29 @@ ${mast(registry, '/blog/')}
       <h1>${esc(blog.h1)}</h1>
       <p class="dek">${esc(blog.dek)}</p>
     </header>
-    <ul class="post-list">
+    <div class="blog-index" data-blog-index>
+      <div class="topic-pills" role="group" aria-label="主題篩選">
+${topicPills(posts)}
+      </div>
+      <form class="blog-search" role="search" action="/blog/" method="get">
+        <label class="field">
+          <span>搜尋</span>
+          <input class="input" id="blog-q" name="q" type="search" placeholder="搜尋標題、摘要、主題或關鍵字" autocomplete="off" enterkeyhint="search">
+        </label>
+      </form>
+      <p class="result-count" data-result-count aria-live="polite">共 <span class="num" data-result-n>${posts.length}</span> 篇</p>
+      <div class="empty-state" data-empty hidden>
+        <p>沒有符合的文章。</p>
+        <button type="button" class="blog-reset" data-reset>重設篩選</button>
+      </div>
+      <ul class="post-list" data-post-list>
 ${posts.map(card).join('\n')}
-    </ul>
+      </ul>
+    </div>
   </main>
 
   <footer data-site-footer></footer>
+  <script type="module" src="/assets/js/blog.js"></script>
   <script type="module" src="/assets/js/site.js"></script>
 </body>
 </html>

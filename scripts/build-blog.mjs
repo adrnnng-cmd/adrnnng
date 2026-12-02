@@ -1,6 +1,8 @@
 // Write the public /blog/ pages from blog/posts/<slug>/.
 //   node scripts/build-blog.mjs --site <dir> [--posts <blog/posts>] [--check]
 // Assemble points --posts at the repo source when the upload folder omits blog/posts.
+// post.json topics (and optional keywords) are string arrays. The loader rejects
+// anything else; published topics become index pills and card badges on write.
 
 import { resolve } from 'node:path';
 import { blogDrift, writeBlog } from './blog.mjs';
@@ -24,6 +26,11 @@ if (check) {
   }
   console.log(`blog check passed (${site})`);
 } else {
-  const files = writeBlog(site, opts);
-  console.log(`wrote ${files.size} blog files (${site})`);
+  try {
+    const files = writeBlog(site, opts);
+    console.log(`wrote ${files.size} blog files (${site})`);
+  } catch (error) {
+    console.error(`  ✗ ${error.message}`);
+    process.exit(1);
+  }
 }
