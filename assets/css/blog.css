@@ -759,8 +759,102 @@
 .add-list .num { font-family: var(--font-mono); font-weight: 600; color: var(--text); margin-right: 4px; }
 @media (max-width: 700px) { .add-list { column-count: 1; } }
 
-/* QQQ / Nasdaq-100 note: sector colors, filter controls, and the 101-row table. */
+/* QQQ, S&P 500, and DJIA notes. Shared type, table, and section styles stay above. */
 .sbar-fill.sbar-ind { background: #3f3f46; }
+/* S&P 500 and DJIA articles. Shared type, table, and section styles stay above. */
+.article-col > p:not(.caption),
+.ed-main article > p:not(.caption) {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.75;
+  color: #1a1a1a;
+  margin: 0 0 16px;
+  max-width: var(--measure);
+}
+.article-col > p + p:not(.caption),
+.ed-main article > p + p:not(.caption) { margin-top: 0; }
+.article-col > h3,
+.ed-main article > h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.4;
+  margin: 28px 0 10px;
+}
+.article-col > p a,
+.ed-main article > p a,
+.faq .ans a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.note-box {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid #111;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.65;
+  max-width: var(--measure);
+}
+.note-box strong { display: block; margin-bottom: 4px; }
+.expand-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 12px;
+}
+.expand-row .hint {
+  flex: 1 1 220px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.calc-hint {
+  max-width: var(--measure);
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.filters > input,
+.filters > select {
+  flex: 1 1 180px;
+  min-width: 0;
+  max-width: 100%;
+}
+.table-wrap.no-xscroll { overflow-x: hidden; }
+table.review-table th,
+table.review-table td {
+  white-space: normal;
+  vertical-align: top;
+}
+.faq .ans, .sources, .note-box, .caption, .calc-hint { overflow-wrap: anywhere; }
+#spx-table,
+#djia-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+}
+#spx-table th,
+#spx-table td,
+#djia-table th,
+#djia-table td { white-space: nowrap; }
+#spx-table .c-name,
+#spx-table .cell-wrap,
+#djia-table .c-name,
+#djia-table .cell-wrap,
+#djia-table th.c-pts { white-space: normal; }
+#djia-table th.c-pts {
+  text-align: right;
+  line-height: 1.35;
+  min-width: 7.2em;
+  max-width: 9.5em;
+}
+#djia-table td.c-pts,
+#djia-table td.c-post { text-align: right; }
 .sbar-fill.sbar-stap { background: #7a5c2e; }
 .sbar-fill.sbar-mat { background: #6b5a4a; }
 .sbar-fill.sbar-util { background: #2a5a6b; }
@@ -814,5 +908,15 @@ details.faq { border-bottom: 1px solid var(--line); }
 @media (min-width: 1040px) {
   #qqq-table { min-width: 0; }
 }
-.c-name .fine { color: var(--muted); font-weight: 400; }
+.c-name .fine {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 400;
+}
+@media (max-width: 640px) {
+  .article-col > p:not(.caption),
+  .ed-main article > p:not(.caption) { font-size: 17px; }
+}
 

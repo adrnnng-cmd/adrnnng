@@ -22,7 +22,11 @@
   </url>
   <url>
     <loc>https://news-chart.com/blog/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://news-chart.com/blog/dow-jones-djia-constituents-weights/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://news-chart.com/blog/hsi-constituents-weights/</loc>
@@ -35,5 +39,9 @@
   <url>
     <loc>https://news-chart.com/blog/qqq-nasdaq-100-constituents-weights/</loc>
     <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://news-chart.com/blog/sp500-constituents-weights/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
 </urlset>

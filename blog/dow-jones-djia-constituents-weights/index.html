@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>道瓊斯指數（道指／DJIA）30隻成分股與權重拆解｜News Chart</title>
+  <meta name="description" content="拆解道瓊斯工業平均指數（道指／DJIA）點樣用價格加權同道指除數計算，列明截至 2026 年 11 月 30 日全部 30 隻成分股、權重與每升跌 US$1 影響點數，並對比 DIA、標普500 與納指100。資料來自 State Street 官方持倉及 S&amp;P Dow Jones Indices。">
+  <link rel="canonical" href="https://news-chart.com/blog/dow-jones-djia-constituents-weights/">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:site_name" content="News Chart">
+  <meta property="og:locale" content="zh_HK">
+  <meta property="og:title" content="道瓊斯指數（道指／DJIA）30隻成分股與權重拆解｜News Chart">
+  <meta property="og:description" content="拆解道瓊斯工業平均指數（道指／DJIA）點樣用價格加權同道指除數計算，列明截至 2026 年 11 月 30 日全部 30 隻成分股、權重與每升跌 US$1 影響點數，並對比 DIA、標普500 與納指100。資料來自 State Street 官方持倉及 S&amp;P Dow Jones Indices。">
+  <meta property="og:url" content="https://news-chart.com/blog/dow-jones-djia-constituents-weights/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://news-chart.com/assets/brand/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="道瓊斯指數（道指／DJIA）30隻成分股與權重拆解｜News Chart">
+  <meta name="twitter:description" content="拆解道瓊斯工業平均指數（道指／DJIA）點樣用價格加權同道指除數計算，列明截至 2026 年 11 月 30 日全部 30 隻成分股、權重與每升跌 US$1 影響點數，並對比 DIA、標普500 與納指100。資料來自 State Street 官方持倉及 S&amp;P Dow Jones Indices。">
+  <meta name="twitter:image" content="https://news-chart.com/assets/brand/og-image.png">
+  <link rel="icon" href="/assets/brand/favicon.svg?v=nc-2026-11-13" type="image/svg+xml">
+  <link rel="icon" href="/assets/brand/favicon.ico?v=nc-2026-11-13" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/blog.css">
+  <link rel="stylesheet" href="/assets/css/newsletter.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://news-chart.com/blog/dow-jones-djia-constituents-weights/#article",
+      "headline": "道瓊斯指數（道指）30隻成分股與權重拆解：價格加權點樣左右升跌",
+      "name": "道瓊斯指數（道指）30隻成分股與權重拆解：價格加權點樣左右升跌",
+      "description": "拆解道瓊斯工業平均指數（道指／DJIA）點樣用價格加權同道指除數計算，列明截至 2026 年 11 月 30 日全部 30 隻成分股、權重與每升跌 US$1 影響點數，並對比 DIA、標普500 與納指100。資料來自 State Street 官方持倉及 S&P Dow Jones Indices。",
+      "inLanguage": "zh-Hant-HK",
+      "datePublished": "2026-12-02",
+      "dateModified": "2026-12-02",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://news-chart.com/blog/dow-jones-djia-constituents-weights/"
+      },
+      "url": "https://news-chart.com/blog/dow-jones-djia-constituents-weights/",
+      "isAccessibleForFree": true,
+      "author": {
+        "@type": "Organization",
+        "name": "News Chart",
+        "url": "https://news-chart.com/"
+      },
+      "publisher": {
+        "@id": "https://news-chart.com/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://news-chart.com/blog/dow-jones-djia-constituents-weights/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://news-chart.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://news-chart.com/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "道瓊斯指數（道指／DJIA）30隻成分股與權重拆解",
+          "item": "https://news-chart.com/blog/dow-jones-djia-constituents-weights/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://news-chart.com/blog/dow-jones-djia-constituents-weights/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "道指同標普500有咩分別？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "道瓊斯工業平均指數（道指／DJIA）只包括 30 隻美國藍籌股，用價格加權：把 30 隻官方收市價加起來，再除以道指除數。標普500則覆蓋約 500 間公司（約 503 隻股份代號），用流通市值加權，高市值公司權重較大，亦沒有恒指那樣的 8% 上限。想對照港股大型股點樣封頂，可讀 https://news-chart.com/blog/hsi-constituents-weights/ 。追蹤工具方面，道指多用 DIA（管理費 0.16%，每月派息），標普500多用 SPY（0.0945%）或 VOO（0.03%），兩者都是季度派息。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "道指點樣計？乜嘢係道指除數？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "公式是：30 隻成分股官方收市價的總和，除以道指除數（Dow Divisor）。除數本來等於成分股數目（1896 年是 12），後來因拆股、更換成分而一再調低，以保持指數連續。2026 年 6 月 29 日起，除數為 0.16824816528350。因此任何一隻成分股升跌 US$1，道指都變動約 5.9436 點，與該股市值無關。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "點解高盛權重大過 Nvidia？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因為道指按股價而不是按市值計權重。截至 2026 年 11 月 30 日，高盛收市 US$830.53，道指權重約 9.71%；Nvidia 雖然市值往往大得多，但拆股後股價是 US$152.55，權重只有約 1.78%。若高盛單日升 10%，道指約升 493.63 點；Nvidia 同樣升 10%，只得約 90.67 點。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "DIA ETF 是甚麼？管理費幾多？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "DIA 是 State Street 的 SPDR Dow Jones Industrial Average ETF Trust，目標是在扣除開支前，追蹤道指的價格與收益率表現。官方管理費 0.16%，1998 年 1 月 14 日上市，在紐約證券交易所 Arca 掛牌，每月派息。截至 2026 年 11 月 30 日，淨資產約 444.44 億美元，資產淨值 US$507.69。基金對每隻成分股持有相同股數（當日為 5,247,310 股），這正是價格加權的實務做法。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "2024 到 2026 年道指換過邊啲成分股？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "官方紀錄有四次替換，2025 年沒有增刪成分。2024 年 2 月 26 日，亞馬遜取代 Walgreens；2024 年 11 月 8 日，Nvidia 取代英特爾、宣偉取代 Dow Inc.；2026 年 6 月 29 日，Alphabet（GOOGL）取代 Verizon。2025 年 10 月 30 日霍尼韋爾分拆 Solstice、2026 年 6 月 29 日再分拆 Honeywell Aerospace，母公司都留在道指，分拆出來的公司沒有加入。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "點解 Meta 還未入道指？Alphabet 又是何時加入？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Alphabet A 股（GOOGL）已在 2026 年 6 月 29 日開市前加入道指，取代 Verizon，這是 S&P Dow Jones Indices 2026 年 6 月 23 日的官方公告。截至 2026 年 11 月 30 日官方 30 隻持倉，Meta 仍不在名單內。道指沒有定期重組，換股由委員會按需要決定，並非市值最大就一定入選。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "點解巴郡 A 股幾乎不可能入道指？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "道指按股價加權。Berkshire Hathaway Class A 在 2026 年 11 月 30 日收市約 US$860,800。若用它換走最低價的耐克，權重會佔約 99%，等於一隻股票騎劫整隻指數。這也是委員會會留意最高價與最低價是否相差超過 10 倍的原因。市場上若討論「巴郡入道指」，通常是指股價較低的 B 股，不是 A 股。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "點樣用 News Chart 睇美股隔夜同相關策略？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以先看每日早報 https://news-chart.com/news/ ，掌握隔夜美股同港股盤前重點，口號是「港股美股早報，每朝 9 點前」。若要對照策略或歷史走勢，可用 https://news-chart.com/backtest/ 。港股異動頁 https://news-chart.com/movers/ 的「近似影響度」等於漲跌幅乘以總市值，資料為更新快照而非即時串流，並不是官方貢獻點數，亦不計入流通調整與封頂因子。若要對比港股大型股同科技股名單，可讀 https://news-chart.com/blog/hsi-constituents-weights/ 與 https://news-chart.com/blog/hstech-constituents-weights/ 。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="mast" data-site-header>
+    <div class="wrap mast-in">
+      <a class="logo" href="/" aria-label="News Chart home"><img class="mark" src="/assets/brand/news-chart-white.svg" alt="News Chart" height="17"></a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span></button>
+      <div class="mast-r">
+        <span class="d"></span>
+        <a href="/news/">晨報</a>
+        <a href="/movers/">港股異動</a>
+        <a href="/politician-tracker/">政治人物持股動向</a>
+        <a href="/backtest/">策略回測</a>
+        <a href="/blog/" aria-current="page">Blog</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="crumbs" aria-label="麵包屑">
+      <a href="/">首頁</a><span class="sep">/</span><a href="/blog/">Blog</a><span class="sep">/</span><span>道瓊斯指數（道指／DJIA）30隻成分股與權重拆解</span>
+    </nav>
+
+<header class="hero">
+      <p class="kicker">News Chart · Blog · 指數拆解 05</p>
+      <h1>道瓊斯指數（道指）30隻成分股與權重拆解：價格加權點樣左右升跌</h1>
+      <p class="dek">道指不是按市值計，而是把 30 隻股價加起來，再除以一個愈分愈細的「道指除數」。所以高盛一隻股票的影響力，可以大過市值高得多的 Nvidia。以下用 State Street DIA 官方持倉，以及 S&amp;P Dow Jones Indices 方法論，拆解截至 2026 年 11 月 30 日的完整 30 隻名單。</p>
+    </header>
+
+    <div class="kpi-strip" role="group" aria-label="本篇重點數字">
+      <div class="kpi"><div class="kpi-val">30<span class="u">隻</span></div><div class="kpi-lab">成分股，由委員會揀選，無定期重組，亦不包括運輸與公用事業</div></div>
+      <div class="kpi"><div class="kpi-val">0.1682</div><div class="kpi-lab">現行道指除數（完整值 0.16824816528350，2026 年 6 月 29 日起生效）</div></div>
+      <div class="kpi"><div class="kpi-val">5.94<span class="u">點</span></div><div class="kpi-lab">任何一隻成分股每升跌 US$1，道指就變動約 5.9436 點</div></div>
+      <div class="kpi"><div class="kpi-val">0.16<span class="u">%</span></div><div class="kpi-lab">DIA 官方管理費；淨資產 444.44 億美元（截至 2026 年 11 月 30 日）</div></div>
+    </div>
+
+    <div class="ed-wrap">
+      <div class="ed-main article-col">
+        <section class="tldr" id="tldr">
+          <div class="tldr-in">
+            <p class="k">TL;DR</p>
+            <p>道瓊斯工業平均指數（道指／DJIA，彭博代碼 INDU）追蹤 30 隻美國藍籌股。它是價格加權：指數點數等於 30 隻官方收市價的總和，再除以道指除數。2026 年 6 月 29 日起，除數是 0.16824816528350，因此任何一隻成分股升跌 US$1，道指都變動約 5.9436 點，跟該股市值無關。</p>
+            <p>截至 2026 年 11 月 30 日，權重最高是高盛 9.71%（股價 US$830.53），最低是耐克 0.42%（US$36.27）。同一日道指收市 50,823.73 點。對應 ETF 是 State Street 的 DIA，管理費 0.16%，每月派息，當日淨資產 444.44 億美元。</p>
+            <p>最近一次換股是 2026 年 6 月 29 日：Alphabet（GOOGL）取代 Verizon。2025 年沒有增刪成分。Meta 截至 2026 年 12 月 2 日仍未入選。以下名單與權重以 11 月 30 日截數，之後若有拆股或換股，除數與權重都會改。</p>
+          </div>
+        </section>
+
+        <nav class="secnav" aria-label="文章章節">
+      <ul>
+        <li><a href="#what">道指同 DIA 是甚麼</a></li>
+        <li><a href="#weights">除數點樣左右升跌</a></li>
+        <li><a href="#fun-facts">冷知識與大事件</a></li>
+        <li><a href="#review-list">完整 30 隻名單</a></li>
+        <li><a href="#faq">常見問題</a></li>
+        <li><a href="#sources">資料來源</a></li>
+      </ul>
+    </nav>
+
+        <article>
+        <header class="sh" id="what">
+          <p class="kicker">01 — What it is</p>
+          <h2><span class="zh">一、道指同 DIA 是甚麼？點解是價格加權？</span></h2>
+        </header>
+        <p>道指 1896 年 5 月 26 日由 Charles Dow 刊出，是美國現存最長、亦最常被引用的股市溫度計之一。它只得 30 隻股票，由 S&amp;P Dow Jones Indices 的委員會按需要更換，沒有每年或每季的定期重組。選股池是標普500，但剔除運輸業與公用事業——那兩類分別由道瓊斯運輸指數同公用事業指數追蹤。</p>
+        <p>官方方法論寫得很直白：選股「並非由量化規則主導」，通常要有良好聲譽、持續增長，並受廣泛投資者關注；公司應在美國註冊及總部設於美國，收入亦應以美國為主。委員會會睇股價，並監察最高價是否超過最低價的 10 倍——這是監察指引，不是自動踢出機制。截至 2026 年 11 月 30 日，高盛 US$830.53 對耐克 US$36.27，比值已達 22.9 倍，高過這條指引線，但耐克仍在名單內。</p>
+        <p>想買一籃子道指，市場上最常用的是 DIA（State Street SPDR Dow Jones Industrial Average ETF Trust）。它 1998 年 1 月 14 日上市，官方管理費 0.16%，每月派息。截至 2026 年 11 月 30 日，資產淨值 US$507.69，淨資產 444.44 億美元。官方持倉有一個很「價格加權」的細節：30 隻成分股各持 <span class="num">5,247,310</span> 股，股數完全相同，權重自然跟股價走。</p>
+
+        <h3>道指 vs 標普500 vs 納指100</h3>
+        <p>三隻指數經常被放在一起報，但計法完全不同。下表只對照結構。標普500 的完整成分與權重見<a href="/blog/sp500-constituents-weights/">標普500指數成分股與權重</a>；港股封頂規則可對照<a href="/blog/hsi-constituents-weights/">恒生指數成分股與權重</a>。</p>
+        <div class="table-wrap no-xscroll" style="max-width:var(--measure)">
+          <table class="table review-table">
+            <thead>
+              <tr><th>項目</th><th class="cell-wrap">道指 DJIA</th><th class="cell-wrap">標普500</th><th class="cell-wrap">納指100</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>成分</td><td class="cell-wrap">30 隻股票</td><td class="cell-wrap">約 500 間公司、約 503 隻代碼</td><td class="cell-wrap">100 間公司、約 101 隻代碼</td></tr>
+              <tr><td>加權</td><td class="cell-wrap">價格加權：股價總和 ÷ 道指除數</td><td class="cell-wrap">流通市值加權，無 8% 上限</td><td class="cell-wrap">修飾市值加權（單股 24%；4.5% 以上合計 48% 上限）</td></tr>
+              <tr><td>選股</td><td class="cell-wrap">委員會、無嚴格量化公式；排除運輸與公用事業；無定期重組</td><td class="cell-wrap">委員會審批，另有盈利等門檻；季度調整</td><td class="cell-wrap">以非金融為主；每年 12 月年度重組</td></tr>
+              <tr><td>旗艦 ETF</td><td class="cell-wrap">DIA，管理費 0.16%，每月派息</td><td class="cell-wrap">SPY 0.0945% 或 VOO 0.03%，均季度派息</td><td class="cell-wrap">QQQ 0.18%，季度派息</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="caption">費用取自各發行商官方頁面或最新章程：DIA／SPY 截至 2026 年 12 月 1 日；VOO 見 Vanguard 2026 年章程；QQQ 為 2025 年 12 月 22 日起的 0.18%。以上不是投資建議。</p>
+
+        <header class="sh" id="weights">
+          <p class="kicker">02 — Weighting</p>
+          <h2><span class="zh">二、道指除數點樣計？高股價股點樣左右升跌？</span></h2>
+        </header>
+        <p>把 2026 年 11 月 30 日 30 隻官方收市價加起來，總和是 US$8,551.00。除以除數 0.16824816528350，便回到當日道指收市 50,823.73 點（聯邦儲備 FRED 轉載的 S&amp;P Dow Jones Indices 官方收市）。</p>
+        <p>關鍵在「每 US$1 都一樣」：高盛升 US$1，同耐克升 US$1，道指都是大約 5.9436 點。但若講的是百分比，分別就很大——高盛升 10% 是 US$83.05，約 493.63 點；耐克升 10% 只有 US$3.63，約 21.56 點。Nvidia 即使市值往往遠高於高盛，10% 也只拉動約 90.67 點，因為拆股後股價只得 US$152.55，權重 1.78%。</p>
+
+        <div class="impact" id="impact">
+          <p class="impact-k">若該股單日升或跌 10%</p>
+          <p class="impact-title">對道指的點數影響</p>
+          <p class="impact-sub">公式：股價 × 10% ÷ 0.16824816528350。股價截至 2026 年 11 月 30 日。</p>
+          <div class="sbar"><span class="sbar-lab">高盛 GS<span class="sbar-n">US$830.53 × 10%</span></span><span class="sbar-track"><span class="sbar-fill" style="width:100%;background:#111"></span></span><span class="sbar-val">493.63 點</span></div>
+          <div class="sbar"><span class="sbar-lab">Nvidia NVDA<span class="sbar-n">US$152.55 × 10%</span></span><span class="sbar-track"><span class="sbar-fill" style="width:18.4%;background:#111"></span></span><span class="sbar-val">90.67 點</span></div>
+          <div class="sbar"><span class="sbar-lab">耐克 NKE<span class="sbar-n">US$36.27 × 10%</span></span><span class="sbar-track"><span class="sbar-fill" style="width:4.4%;background:#111"></span></span><span class="sbar-val">21.56 點</span></div>
+        </div>
+
+        <aside class="calc" id="calc">
+          <p class="calc-k">點數影響試算</p>
+          <div class="calc-row">
+            <div class="field stock">
+              <label for="calc-stock">成分股</label>
+              <select id="calc-stock" class="select"><option value="GS" data-price="830.53" data-weight="9.7127" selected>GS 高盛（US$830.53｜9.71%）</option><option value="CAT" data-price="572.28" data-weight="6.6926">CAT 卡特彼勒（US$572.28｜6.69%）</option><option value="MSFT" data-price="487.20" data-weight="5.6976">MSFT 微軟（US$487.20｜5.70%）</option><option value="AMGN" data-price="466.52" data-weight="5.4557">AMGN 安進（US$466.52｜5.46%）</option><option value="V" data-price="428.75" data-weight="5.0140">V Visa（US$428.75｜5.01%）</option><option value="TRV" data-price="403.64" data-weight="4.7204">TRV 旅行者（US$403.64｜4.72%）</option><option value="SHW" data-price="359.56" data-weight="4.2049">SHW 宣偉（US$359.56｜4.20%）</option><option value="HD" data-price="355.29" data-weight="4.1550">HD 家得寶（US$355.29｜4.15%）</option><option value="UNH" data-price="355.13" data-weight="4.1531">UNH 聯合健康（US$355.13｜4.15%）</option><option value="AAPL" data-price="354.00" data-weight="4.1399">AAPL 蘋果（US$354.00｜4.14%）</option><option value="JPM" data-price="322.31" data-weight="3.7693">JPM 摩根大通（US$322.31｜3.77%）</option><option value="AXP" data-price="315.85" data-weight="3.6937">AXP 美國運通（US$315.85｜3.69%）</option><option value="GOOGL" data-price="295.16" data-weight="3.4518">GOOGL Alphabet A（US$295.16｜3.45%）</option><option value="MCD" data-price="278.42" data-weight="3.2560">MCD 麥當勞（US$278.42｜3.26%）</option><option value="JNJ" data-price="270.96" data-weight="3.1688">JNJ 強生（US$270.96｜3.17%）</option><option value="AMZN" data-price="258.74" data-weight="3.0258">AMZN 亞馬遜（US$258.74｜3.03%）</option><option value="IBM" data-price="245.24" data-weight="2.8680">IBM IBM（US$245.24｜2.87%）</option><option value="HON" data-price="228.18" data-weight="2.6685">HON 霍尼韋爾（US$228.18｜2.67%）</option><option value="CVX" data-price="211.99" data-weight="2.4791">CVX 雪佛龍（US$211.99｜2.48%）</option><option value="CRM" data-price="193.56" data-weight="2.2636">CRM Salesforce（US$193.56｜2.26%）</option><option value="MMM" data-price="190.04" data-weight="2.2224">MMM 3M（US$190.04｜2.22%）</option><option value="PG" data-price="172.96" data-weight="2.0227">PG 寶潔（US$172.96｜2.02%）</option><option value="BA" data-price="171.02" data-weight="2.0000">BA 波音（US$171.02｜2.00%）</option><option value="NVDA" data-price="152.55" data-weight="1.7840">NVDA Nvidia（US$152.55｜1.78%）</option><option value="MRK" data-price="142.16" data-weight="1.6625">MRK 默沙東（US$142.16｜1.66%）</option><option value="WMT" data-price="130.03" data-weight="1.5206">WMT 沃爾瑪（US$130.03｜1.52%）</option><option value="DIS" data-price="128.59" data-weight="1.5038">DIS 迪士尼（US$128.59｜1.50%）</option><option value="CSCO" data-price="98.13" data-weight="1.1476">CSCO 思科（US$98.13｜1.15%）</option><option value="KO" data-price="95.94" data-weight="1.1220">KO 可口可樂（US$95.94｜1.12%）</option><option value="NKE" data-price="36.27" data-weight="0.4242">NKE 耐克（US$36.27｜0.42%）</option></select>
+            </div>
+            <div class="field">
+              <label for="calc-move">升跌幅度（%）</label>
+              <input id="calc-move" class="input" type="number" value="10" step="0.1" min="-50" max="50">
+            </div>
+          </div>
+          <div class="calc-out">
+            <p class="big" id="calc-points">+493.63 點</p>
+            <p class="hint" id="calc-hint">以 2026 年 11 月 30 日股價及除數 0.16824816528350 計算：股價 × 升跌幅度 ÷ 除數。任何一隻股票升跌 US$1，都是約 5.9436 點。</p>
+          </div>
+        </aside>
+
+        <div class="dash">
+          <div class="dash-card">
+            <p class="dash-k">行業比重（截至 2026 年 11 月 30 日）</p>
+            <div class="sbar"><span class="sbar-lab">金融<span class="sbar-n">Financials</span></span><span class="sbar-track"><span class="sbar-fill sbar-fin" style="width:100.00%;background:#1b2a4a"></span></span><span class="sbar-val">26.91%</span></div><div class="sbar"><span class="sbar-lab">科技<span class="sbar-n">Information Technology</span></span><span class="sbar-track"><span class="sbar-fill sbar-it" style="width:66.52%;background:#1a6b63"></span></span><span class="sbar-val">17.90%</span></div><div class="sbar"><span class="sbar-lab">醫療保健<span class="sbar-n">Health Care</span></span><span class="sbar-track"><span class="sbar-fill sbar-hlth" style="width:53.66%;background:#4a6a52"></span></span><span class="sbar-val">14.44%</span></div><div class="sbar"><span class="sbar-lab">工業<span class="sbar-n">Industrials</span></span><span class="sbar-track"><span class="sbar-fill sbar-ind" style="width:50.46%;background:#3f3f46"></span></span><span class="sbar-val">13.58%</span></div><div class="sbar"><span class="sbar-lab">非必需性消費<span class="sbar-n">Consumer Discretionary</span></span><span class="sbar-track"><span class="sbar-fill sbar-con" style="width:40.36%;background:#2c4a6e"></span></span><span class="sbar-val">10.86%</span></div><div class="sbar"><span class="sbar-lab">通訊服務<span class="sbar-n">Communication Services</span></span><span class="sbar-track"><span class="sbar-fill sbar-tel" style="width:18.43%;background:#5b3c6e"></span></span><span class="sbar-val">4.96%</span></div><div class="sbar"><span class="sbar-lab">必需性消費<span class="sbar-n">Consumer Staples</span></span><span class="sbar-track"><span class="sbar-fill sbar-stap" style="width:17.35%;background:#7a5c2e"></span></span><span class="sbar-val">4.67%</span></div><div class="sbar"><span class="sbar-lab">原材料<span class="sbar-n">Materials</span></span><span class="sbar-track"><span class="sbar-fill sbar-mat" style="width:15.61%;background:#6b5a4a"></span></span><span class="sbar-val">4.20%</span></div><div class="sbar"><span class="sbar-lab">能源<span class="sbar-n">Energy</span></span><span class="sbar-track"><span class="sbar-fill sbar-egy" style="width:9.22%;background:#9a6b24"></span></span><span class="sbar-val">2.48%</span></div>
+            <p class="caption" style="margin-top:14px">官方 State Street 基金及指數行業分布，合計 100%。運輸與公用事業按方法論排除在外。</p>
+          </div>
+          <div class="dash-card">
+            <p class="dash-k">30 隻，價格話事</p>
+            <div class="donut-wrap">
+              <div class="donut"><svg viewBox="0 0 200 200" width="200" height="200" aria-hidden="true"><circle cx="100.0" cy="100.0" r="74" fill="none" stroke="#1b2a4a" stroke-width="28" stroke-dasharray="125.120 339.836" stroke-dashoffset="116.239" transform="rotate(0.0000 100.0 100.0)" /><circle cx="100.0" cy="100.0" r="74" fill="none" stroke="#1a6b63" stroke-width="28" stroke-dasharray="83.227 381.729" stroke-dashoffset="116.239" transform="rotate(96.8760 100.0 100.0)" /><circle cx="100.0" cy="100.0" r="74" fill="none" stroke="#4a6a52" stroke-width="28" stroke-dasharray="67.140 397.816" stroke-dashoffset="116.239" transform="rotate(161.3160 100.0 100.0)" /><circle cx="100.0" cy="100.0" r="74" fill="none" stroke="#3f3f46" stroke-width="28" stroke-dasharray="63.141 401.815" stroke-dashoffset="116.239" transform="rotate(213.3000 100.0 100.0)" /><circle cx="100.0" cy="100.0" r="74" fill="none" stroke="#2c4a6e" stroke-width="28" stroke-dasharray="50.494 414.462" stroke-dashoffset="116.239" transform="rotate(262.1880 100.0 100.0)" /><circle cx="100.0" cy="100.0" r="74" fill="none" stroke="#5b3c6e" stroke-width="28" stroke-dasharray="23.062 441.894" stroke-dashoffset="116.239" transform="rotate(301.2840 100.0 100.0)" /><circle cx="100.0" cy="100.0" r="74" fill="none" stroke="#7a5c2e" stroke-width="28" stroke-dasharray="21.713 443.242" stroke-dashoffset="116.239" transform="rotate(319.1400 100.0 100.0)" /><circle cx="100.0" cy="100.0" r="74" fill="none" stroke="#6b5a4a" stroke-width="28" stroke-dasharray="19.528 445.428" stroke-dashoffset="116.239" transform="rotate(335.9520 100.0 100.0)" /><circle cx="100.0" cy="100.0" r="74" fill="none" stroke="#9a6b24" stroke-width="28" stroke-dasharray="11.531 453.425" stroke-dashoffset="116.239" transform="rotate(351.0720 100.0 100.0)" /></svg><div class="donut-label"><span class="big">30</span><span class="sub">隻成分股</span></div></div>
+              <ul class="legend">
+                <li><i class="swatch" style="background:#1b2a4a"></i><span class="lg-name">金融</span><span class="lg-meta"><b>26.91%</b> · 高盛、Visa、旅行者、摩根大通、美國運通</span></li>
+                <li><i class="swatch" style="background:#1a6b63"></i><span class="lg-name">科技</span><span class="lg-meta"><b>17.90%</b> · 微軟、蘋果、IBM、Salesforce、Nvidia、思科</span></li>
+                <li><i class="swatch" style="background:#4a6a52"></i><span class="lg-name">醫療保健</span><span class="lg-meta"><b>14.44%</b></span></li>
+                <li><i class="swatch" style="background:#3f3f46"></i><span class="lg-name">工業及其他</span><span class="lg-meta">其餘 6 個行業合共 <b>40.75%</b></span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <header class="sh" id="fun-facts">
+          <p class="kicker">03 — Fun facts</p>
+          <h2><span class="zh">三、道指冷知識與大事件</span></h2>
+        </header>
+        <ol class="timeline">
+          <li><span class="yr">1896</span><span class="cap">誕生 12 隻工業股</span></li>
+          <li><span class="yr">1916</span><span class="cap">成分擴至 20 隻</span></li>
+          <li><span class="yr">1928</span><span class="cap">定為 30 隻沿用</span></li>
+          <li><span class="yr">1998</span><span class="cap">DIA ETF 上市</span></li>
+          <li><span class="yr">2018</span><span class="cap">GE 原班最後離場</span></li>
+          <li><span class="yr">2026</span><span class="cap">Alphabet 入列</span></li>
+        </ol>
+
+        <div class="fact-grid">
+          <article class="fact-card"><p class="fact-stat">99%</p><h3>巴郡 A 股一入場就騎劫道指</h3><p>Class A 2026 年 11 月 30 日收市 US$860,800。若換走最低價的耐克，權重約 99%。所以入唔到的是 A 股，不是市值本身。</p></article>
+          <article class="fact-card"><p class="fact-stat">拆完股</p><h3>蘋果、亞馬遜、Nvidia 都要先拆股</h3><p>官方 2015 年聲明：蘋果加入的時機，正正繫於 7 拆 1。亞馬遜、Nvidia 同樣是拆完股、股價回落到接近中位數，才被加進去。</p></article>
+          <article class="fact-card"><p class="fact-stat">0 隻</p><h3>1896 年原班已全部離開</h3><p>GE 是最後一隻原班底，1896 年已在、1907 年起連續在列，2018 年 6 月 26 日被 Walgreens 換走，做滿 110 年。</p></article>
+          <article class="fact-card"><p class="fact-stat">&lt; 1</p><h3>除數由 12 愈分愈細</h3><p>1896 年 Charles Dow 把 12 隻股價加起來除以 12，首日印出 40.94。而家除數只剩 0.168…，任何一隻升跌 US$1，道指就動約 5.94 點。</p></article>
+          <article class="fact-card"><p class="fact-stat">12→30</p><h3>最初是棉花油、糖、皮革、煙草</h3><p>官方回顧：起步是 12 家舊經濟公司。1916 年擴至 20 隻，1928 年才定為沿用至今的 30 隻。</p></article>
+          <article class="fact-card"><p class="fact-stat">2026</p><h3>Alphabet 先入到，Meta 仍未入</h3><p>GOOGL 2026 年 6 月 29 日開市前才取代 Verizon。截至 11 月 30 日官方 30 隻持倉，Meta 仍不在名單。</p></article>
+        </div>
+
+        <header class="sh" id="review-list">
+          <p class="kicker">04 — Holdings</p>
+          <h2><span class="zh">四、截至 2026 年 11 月 30 日：完整 30 隻成分股與權重</span></h2>
+        </header>
+        <p>權重是道指價格加權權重（該股收市價 ÷ 30 隻股價總和 US$8,551.00）。「每升跌 US$1 影響道指點數」對 30 隻股票都是 <span class="num">5.9436</span> 點——這一欄刻意全部相同，正正是價格加權的重點。DIA 官方持倉權重會因約 0.11% 現金而略低一點，排序相同。</p>
+
+        <div class="filters">
+          <div class="field search"><label for="q">搜尋代號或公司</label><input id="q" class="input" type="search" placeholder="例如 GS、高盛、Nvidia" autocomplete="off"></div>
+          <div class="field"><label for="sec">行業</label>
+            <select id="sec" class="select">
+              <option>全部行業</option>
+              <option>金融</option><option>科技</option><option>醫療保健</option><option>工業</option>
+              <option>非必需性消費</option><option>通訊服務</option><option>必需性消費</option><option>原材料</option><option>能源</option>
+            </select>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-sm" data-sort="weight" aria-pressed="true">按權重</button>
+            <button type="button" class="btn btn-sm" data-sort="price" aria-pressed="false">按股價</button>
+            <button type="button" class="btn btn-sm" data-sort="ticker" aria-pressed="false">按代號</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="reset">重設</button>
+          </div>
+        </div>
+        <p class="count" id="count">現正顯示 30 / 30 隻。</p>
+        <div class="table-wrap breakout">
+          <table class="table" id="djia-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>代號</th>
+                <th class="cell-wrap">公司</th>
+                <th class="cell-wrap">行業</th>
+                <th>股價 US$</th>
+                <th>權重</th>
+                <th class="c-pts cell-wrap">每升跌 US$1<br>影響道指點數</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="c-code num">1</td><td class="c-code num">GS</td><td class="c-name cell-wrap"><span class="zh">高盛</span> <span class="fine">Goldman Sachs Group Inc.</span></td><td class="c-sec cell-wrap"><span class="spill spill-fin">金融</span></td><td class="c-post r num">830.53</td><td class="c-post"><span class="wcell"><span class="num">9.71%</span><span class="wmini" aria-hidden="true"><i style="width:100.0%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">2</td><td class="c-code num">CAT</td><td class="c-name cell-wrap"><span class="zh">卡特彼勒</span> <span class="fine">Caterpillar Inc.</span></td><td class="c-sec cell-wrap"><span class="spill spill-ind">工業</span></td><td class="c-post r num">572.28</td><td class="c-post"><span class="wcell"><span class="num">6.69%</span><span class="wmini" aria-hidden="true"><i style="width:68.9%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">3</td><td class="c-code num">MSFT</td><td class="c-name cell-wrap"><span class="zh">微軟</span> <span class="fine">Microsoft Corp.</span></td><td class="c-sec cell-wrap"><span class="spill spill-it">科技</span></td><td class="c-post r num">487.20</td><td class="c-post"><span class="wcell"><span class="num">5.70%</span><span class="wmini" aria-hidden="true"><i style="width:58.7%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">4</td><td class="c-code num">AMGN</td><td class="c-name cell-wrap"><span class="zh">安進</span> <span class="fine">Amgen Inc.</span></td><td class="c-sec cell-wrap"><span class="spill spill-hlth">醫療保健</span></td><td class="c-post r num">466.52</td><td class="c-post"><span class="wcell"><span class="num">5.46%</span><span class="wmini" aria-hidden="true"><i style="width:56.2%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">5</td><td class="c-code num">V</td><td class="c-name cell-wrap"><span class="zh">Visa</span> <span class="fine">Visa Inc. Class A</span></td><td class="c-sec cell-wrap"><span class="spill spill-fin">金融</span></td><td class="c-post r num">428.75</td><td class="c-post"><span class="wcell"><span class="num">5.01%</span><span class="wmini" aria-hidden="true"><i style="width:51.6%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">6</td><td class="c-code num">TRV</td><td class="c-name cell-wrap"><span class="zh">旅行者</span> <span class="fine">The Travelers Companies Inc.</span></td><td class="c-sec cell-wrap"><span class="spill spill-fin">金融</span></td><td class="c-post r num">403.64</td><td class="c-post"><span class="wcell"><span class="num">4.72%</span><span class="wmini" aria-hidden="true"><i style="width:48.6%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">7</td><td class="c-code num">SHW</td><td class="c-name cell-wrap"><span class="zh">宣偉</span> <span class="fine">The Sherwin-Williams Co.</span></td><td class="c-sec cell-wrap"><span class="spill spill-mat">原材料</span></td><td class="c-post r num">359.56</td><td class="c-post"><span class="wcell"><span class="num">4.20%</span><span class="wmini" aria-hidden="true"><i style="width:43.3%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">8</td><td class="c-code num">HD</td><td class="c-name cell-wrap"><span class="zh">家得寶</span> <span class="fine">The Home Depot Inc.</span></td><td class="c-sec cell-wrap"><span class="spill spill-con">非必需性消費</span></td><td class="c-post r num">355.29</td><td class="c-post"><span class="wcell"><span class="num">4.16%</span><span class="wmini" aria-hidden="true"><i style="width:42.8%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">9</td><td class="c-code num">UNH</td><td class="c-name cell-wrap"><span class="zh">聯合健康</span> <span class="fine">UnitedHealth Group Inc.</span></td><td class="c-sec cell-wrap"><span class="spill spill-hlth">醫療保健</span></td><td class="c-post r num">355.13</td><td class="c-post"><span class="wcell"><span class="num">4.15%</span><span class="wmini" aria-hidden="true"><i style="width:42.8%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">10</td><td class="c-code num">AAPL</td><td class="c-name cell-wrap"><span class="zh">蘋果</span> <span class="fine">Apple Inc.</span></td><td class="c-sec cell-wrap"><span class="spill spill-it">科技</span></td><td class="c-post r num">354.00</td><td class="c-post"><span class="wcell"><span class="num">4.14%</span><span class="wmini" aria-hidden="true"><i style="width:42.6%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">11</td><td class="c-code num">JPM</td><td class="c-name cell-wrap"><span class="zh">摩根大通</span> <span class="fine">JPMorgan Chase &amp; Co.</span></td><td class="c-sec cell-wrap"><span class="spill spill-fin">金融</span></td><td class="c-post r num">322.31</td><td class="c-post"><span class="wcell"><span class="num">3.77%</span><span class="wmini" aria-hidden="true"><i style="width:38.8%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">12</td><td class="c-code num">AXP</td><td class="c-name cell-wrap"><span class="zh">美國運通</span> <span class="fine">American Express Co.</span></td><td class="c-sec cell-wrap"><span class="spill spill-fin">金融</span></td><td class="c-post r num">315.85</td><td class="c-post"><span class="wcell"><span class="num">3.69%</span><span class="wmini" aria-hidden="true"><i style="width:38.0%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">13</td><td class="c-code num">GOOGL</td><td class="c-name cell-wrap"><span class="zh">Alphabet A</span> <span class="fine">Alphabet Inc. Class A</span></td><td class="c-sec cell-wrap"><span class="spill spill-tel">通訊服務</span></td><td class="c-post r num">295.16</td><td class="c-post"><span class="wcell"><span class="num">3.45%</span><span class="wmini" aria-hidden="true"><i style="width:35.5%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">14</td><td class="c-code num">MCD</td><td class="c-name cell-wrap"><span class="zh">麥當勞</span> <span class="fine">McDonald&#39;s Corp.</span></td><td class="c-sec cell-wrap"><span class="spill spill-con">非必需性消費</span></td><td class="c-post r num">278.42</td><td class="c-post"><span class="wcell"><span class="num">3.26%</span><span class="wmini" aria-hidden="true"><i style="width:33.5%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">15</td><td class="c-code num">JNJ</td><td class="c-name cell-wrap"><span class="zh">強生</span> <span class="fine">Johnson &amp; Johnson</span></td><td class="c-sec cell-wrap"><span class="spill spill-hlth">醫療保健</span></td><td class="c-post r num">270.96</td><td class="c-post"><span class="wcell"><span class="num">3.17%</span><span class="wmini" aria-hidden="true"><i style="width:32.6%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">16</td><td class="c-code num">AMZN</td><td class="c-name cell-wrap"><span class="zh">亞馬遜</span> <span class="fine">Amazon.com Inc.</span></td><td class="c-sec cell-wrap"><span class="spill spill-con">非必需性消費</span></td><td class="c-post r num">258.74</td><td class="c-post"><span class="wcell"><span class="num">3.03%</span><span class="wmini" aria-hidden="true"><i style="width:31.2%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">17</td><td class="c-code num">IBM</td><td class="c-name cell-wrap"><span class="zh">IBM</span> <span class="fine">International Business Machines Corp.</span></td><td class="c-sec cell-wrap"><span class="spill spill-it">科技</span></td><td class="c-post r num">245.24</td><td class="c-post"><span class="wcell"><span class="num">2.87%</span><span class="wmini" aria-hidden="true"><i style="width:29.5%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">18</td><td class="c-code num">HON</td><td class="c-name cell-wrap"><span class="zh">霍尼韋爾</span> <span class="fine">Honeywell International Inc.</span></td><td class="c-sec cell-wrap"><span class="spill spill-ind">工業</span></td><td class="c-post r num">228.18</td><td class="c-post"><span class="wcell"><span class="num">2.67%</span><span class="wmini" aria-hidden="true"><i style="width:27.5%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">19</td><td class="c-code num">CVX</td><td class="c-name cell-wrap"><span class="zh">雪佛龍</span> <span class="fine">Chevron Corp.</span></td><td class="c-sec cell-wrap"><span class="spill spill-egy">能源</span></td><td class="c-post r num">211.99</td><td class="c-post"><span class="wcell"><span class="num">2.48%</span><span class="wmini" aria-hidden="true"><i style="width:25.5%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">20</td><td class="c-code num">CRM</td><td class="c-name cell-wrap"><span class="zh">Salesforce</span> <span class="fine">Salesforce Inc.</span></td><td class="c-sec cell-wrap"><span class="spill spill-it">科技</span></td><td class="c-post r num">193.56</td><td class="c-post"><span class="wcell"><span class="num">2.26%</span><span class="wmini" aria-hidden="true"><i style="width:23.3%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">21</td><td class="c-code num">MMM</td><td class="c-name cell-wrap"><span class="zh">3M</span> <span class="fine">3M Co.</span></td><td class="c-sec cell-wrap"><span class="spill spill-ind">工業</span></td><td class="c-post r num">190.04</td><td class="c-post"><span class="wcell"><span class="num">2.22%</span><span class="wmini" aria-hidden="true"><i style="width:22.9%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">22</td><td class="c-code num">PG</td><td class="c-name cell-wrap"><span class="zh">寶潔</span> <span class="fine">The Procter &amp; Gamble Co.</span></td><td class="c-sec cell-wrap"><span class="spill spill-stap">必需性消費</span></td><td class="c-post r num">172.96</td><td class="c-post"><span class="wcell"><span class="num">2.02%</span><span class="wmini" aria-hidden="true"><i style="width:20.8%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">23</td><td class="c-code num">BA</td><td class="c-name cell-wrap"><span class="zh">波音</span> <span class="fine">The Boeing Co.</span></td><td class="c-sec cell-wrap"><span class="spill spill-ind">工業</span></td><td class="c-post r num">171.02</td><td class="c-post"><span class="wcell"><span class="num">2.00%</span><span class="wmini" aria-hidden="true"><i style="width:20.6%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">24</td><td class="c-code num">NVDA</td><td class="c-name cell-wrap"><span class="zh">Nvidia</span> <span class="fine">NVIDIA Corp.</span></td><td class="c-sec cell-wrap"><span class="spill spill-it">科技</span></td><td class="c-post r num">152.55</td><td class="c-post"><span class="wcell"><span class="num">1.78%</span><span class="wmini" aria-hidden="true"><i style="width:18.4%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">25</td><td class="c-code num">MRK</td><td class="c-name cell-wrap"><span class="zh">默沙東</span> <span class="fine">Merck &amp; Co. Inc.</span></td><td class="c-sec cell-wrap"><span class="spill spill-hlth">醫療保健</span></td><td class="c-post r num">142.16</td><td class="c-post"><span class="wcell"><span class="num">1.66%</span><span class="wmini" aria-hidden="true"><i style="width:17.1%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">26</td><td class="c-code num">WMT</td><td class="c-name cell-wrap"><span class="zh">沃爾瑪</span> <span class="fine">Walmart Inc.</span></td><td class="c-sec cell-wrap"><span class="spill spill-stap">必需性消費</span></td><td class="c-post r num">130.03</td><td class="c-post"><span class="wcell"><span class="num">1.52%</span><span class="wmini" aria-hidden="true"><i style="width:15.7%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">27</td><td class="c-code num">DIS</td><td class="c-name cell-wrap"><span class="zh">迪士尼</span> <span class="fine">The Walt Disney Co.</span></td><td class="c-sec cell-wrap"><span class="spill spill-tel">通訊服務</span></td><td class="c-post r num">128.59</td><td class="c-post"><span class="wcell"><span class="num">1.50%</span><span class="wmini" aria-hidden="true"><i style="width:15.5%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">28</td><td class="c-code num">CSCO</td><td class="c-name cell-wrap"><span class="zh">思科</span> <span class="fine">Cisco Systems Inc.</span></td><td class="c-sec cell-wrap"><span class="spill spill-it">科技</span></td><td class="c-post r num">98.13</td><td class="c-post"><span class="wcell"><span class="num">1.15%</span><span class="wmini" aria-hidden="true"><i style="width:11.8%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">29</td><td class="c-code num">KO</td><td class="c-name cell-wrap"><span class="zh">可口可樂</span> <span class="fine">The Coca-Cola Co.</span></td><td class="c-sec cell-wrap"><span class="spill spill-stap">必需性消費</span></td><td class="c-post r num">95.94</td><td class="c-post"><span class="wcell"><span class="num">1.12%</span><span class="wmini" aria-hidden="true"><i style="width:11.6%"></i></span></span></td><td class="c-pts num">5.9436</td></tr><tr><td class="c-code num">30</td><td class="c-code num">NKE</td><td class="c-name cell-wrap"><span class="zh">耐克</span> <span class="fine">Nike Inc. Class B</span></td><td class="c-sec cell-wrap"><span class="spill spill-con">非必需性消費</span></td><td class="c-post r num">36.27</td><td class="c-post"><span class="wcell"><span class="num">0.42%</span><span class="wmini" aria-hidden="true"><i style="width:4.4%"></i></span></span></td><td class="c-pts num">5.9436</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="caption">股價為 2026 年 11 月 30 日官方收市價（四捨五入至兩位小數）。權重四捨五入至兩位小數，合計或與 100% 有細微出入。霍尼韋爾在官方 DIA 持倉仍列作 Honeywell International Inc.（HON）；S&amp;P 2026 年 6 月公告稱分拆航空航天後母公司將留在道指，並更名 Honeywell Technologies Inc.。</p>
+
+        <header class="sh" id="faq">
+          <p class="kicker">05 — FAQ</p>
+          <h2><span class="zh">五、常見問題</span></h2>
+        </header>
+        <div class="faq">
+<details><summary>道指同標普500有咩分別？</summary><div class="ans"><p>道瓊斯工業平均指數（道指／DJIA）只包括 30 隻美國藍籌股，用價格加權：把 30 隻官方收市價加起來，再除以道指除數。標普500則覆蓋約 500 間公司（約 503 隻股份代號），用流通市值加權，高市值公司權重較大，亦沒有恒指那樣的 8% 上限。想對照港股大型股點樣封頂，可讀 <a href="/blog/hsi-constituents-weights/">恒生指數成分股與權重</a> 。追蹤工具方面，道指多用 DIA（管理費 0.16%，每月派息），標普500多用 SPY（0.0945%）或 VOO（0.03%），兩者都是季度派息。</p></div></details><details><summary>道指點樣計？乜嘢係道指除數？</summary><div class="ans"><p>公式是：30 隻成分股官方收市價的總和，除以道指除數（Dow Divisor）。除數本來等於成分股數目（1896 年是 12），後來因拆股、更換成分而一再調低，以保持指數連續。2026 年 6 月 29 日起，除數為 0.16824816528350。因此任何一隻成分股升跌 US$1，道指都變動約 5.9436 點，與該股市值無關。</p></div></details><details><summary>點解高盛權重大過 Nvidia？</summary><div class="ans"><p>因為道指按股價而不是按市值計權重。截至 2026 年 11 月 30 日，高盛收市 US$830.53，道指權重約 9.71%；Nvidia 雖然市值往往大得多，但拆股後股價是 US$152.55，權重只有約 1.78%。若高盛單日升 10%，道指約升 493.63 點；Nvidia 同樣升 10%，只得約 90.67 點。</p></div></details><details><summary>DIA ETF 是甚麼？管理費幾多？</summary><div class="ans"><p>DIA 是 State Street 的 SPDR Dow Jones Industrial Average ETF Trust，目標是在扣除開支前，追蹤道指的價格與收益率表現。官方管理費 0.16%，1998 年 1 月 14 日上市，在紐約證券交易所 Arca 掛牌，每月派息。截至 2026 年 11 月 30 日，淨資產約 444.44 億美元，資產淨值 US$507.69。基金對每隻成分股持有相同股數（當日為 5,247,310 股），這正是價格加權的實務做法。</p></div></details><details><summary>2024 到 2026 年道指換過邊啲成分股？</summary><div class="ans"><p>官方紀錄有四次替換，2025 年沒有增刪成分。2024 年 2 月 26 日，亞馬遜取代 Walgreens；2024 年 11 月 8 日，Nvidia 取代英特爾、宣偉取代 Dow Inc.；2026 年 6 月 29 日，Alphabet（GOOGL）取代 Verizon。2025 年 10 月 30 日霍尼韋爾分拆 Solstice、2026 年 6 月 29 日再分拆 Honeywell Aerospace，母公司都留在道指，分拆出來的公司沒有加入。</p></div></details><details><summary>點解 Meta 還未入道指？Alphabet 又是何時加入？</summary><div class="ans"><p>Alphabet A 股（GOOGL）已在 2026 年 6 月 29 日開市前加入道指，取代 Verizon，這是 S&P Dow Jones Indices 2026 年 6 月 23 日的官方公告。截至 2026 年 11 月 30 日官方 30 隻持倉，Meta 仍不在名單內。道指沒有定期重組，換股由委員會按需要決定，並非市值最大就一定入選。</p></div></details><details><summary>點解巴郡 A 股幾乎不可能入道指？</summary><div class="ans"><p>道指按股價加權。Berkshire Hathaway Class A 在 2026 年 11 月 30 日收市約 US$860,800。若用它換走最低價的耐克，權重會佔約 99%，等於一隻股票騎劫整隻指數。這也是委員會會留意最高價與最低價是否相差超過 10 倍的原因。市場上若討論「巴郡入道指」，通常是指股價較低的 B 股，不是 A 股。</p></div></details><details><summary>點樣用 News Chart 睇美股隔夜同相關策略？</summary><div class="ans"><p>可以先看每日早報 <a href="/news/">港股美股盤前早報</a> ，掌握隔夜美股同港股盤前重點，口號是「港股美股早報，每朝 9 點前」。若要對照策略或歷史走勢，可用 <a href="/backtest/">策略回測</a> 。港股異動頁 <a href="/movers/">港股異動</a> 的「近似影響度」等於漲跌幅乘以總市值，資料為更新快照而非即時串流，並不是官方貢獻點數，亦不計入流通調整與封頂因子。若要對比港股大型股同科技股名單，可讀 <a href="/blog/hsi-constituents-weights/">恒生指數成分股與權重</a> 與 <a href="/blog/hstech-constituents-weights/">恒生科技指數成分股與權重</a> 。</p></div></details>
+</div>
+<header class="sh" id="sources">
+          <p class="kicker">06 — Sources</p>
+          <h2><span class="zh">六、資料來源與更新紀錄</span></h2>
+        </header>
+        <div class="sources">
+          <div class="prop"><dt>DIA 官方持倉與基金數據</dt><dd>State Street 基金頁（費用、資產、行業，基金資料截至 2026 年 12 月 1 日；持倉、NAV、AUM 截至 2026 年 11 月 30 日）：<a href="https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-dow-jones-industrial-average-etf-trust-dia">ssga.com DIA</a>。每日持倉 XLSX：<a href="https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-dia.xlsx">holdings-daily-us-en-dia.xlsx</a>。</dd></div>
+          <div class="prop"><dt>道指收市與除數</dt><dd>收市 50,823.73（2026-11-30）及 50,935.33（2026-12-01）來自 FRED 序列 DJIA，原始來源為 S&amp;P Dow Jones Indices LLC：<a href="https://fred.stlouisfed.org/data/DJIA.txt">fred.stlouisfed.org/data/DJIA.txt</a>。除數 0.16824816528350 於 2026 年 6 月 29 日生效，並以當日 30 隻收市價總和獨立核對，誤差約 0.004 點。</dd></div>
+          <div class="prop"><dt>方法論</dt><dd>S&amp;P Dow Jones Averages Methodology（2026 年 5 月）：<a href="https://www.spglobal.com/spdji/en/documents/methodologies/methodology-dj-averages.pdf">methodology-dj-averages.pdf</a>；官方 130 周年回顧：<a href="https://www.spglobal.com/spdji/en/education/article/130-years-of-stewardship-the-evolution-of-the-dow/">The Evolution of The Dow</a>。</dd></div>
+          <div class="prop"><dt>換股公告</dt><dd><a href="https://press.spglobal.com/2026-06-23-Alphabet-Set-to-Join-and-Honeywell-International-to-Remain-in-Dow-Jones-Industrial-Average">Alphabet／Verizon，2026-06-23</a>；<a href="https://press.spglobal.com/2024-11-01-NVIDIA-and-Sherwin-Williams-Set-to-Join-Dow-Jones-Industrial-Average-Vistra-to-Join-Dow-Jones-Utility-Average">Nvidia／宣偉，2024-11-01</a>；<a href="https://press.spglobal.com/2024-02-20-Amazon-com-Set-to-Join-Dow-Jones-Industrial-Average-Uber-to-Join-Dow-Jones-Transportation-Average">亞馬遜／Walgreens，2024-02-20</a>；<a href="https://press.spglobal.com/2018-06-19-Walgreens-Boots-Alliance-Set-to-Join-Dow-Jones-Industrial-Average">GE 離場，2018-06-19</a>；<a href="https://press.spglobal.com/2015-03-06-Apple-Set-to-Join-the-Dow-Jones-Industrial-Average">蘋果加入，2015-03-06</a>。</dd></div>
+          <div class="prop"><dt>比較 ETF 費用</dt><dd>SPY 0.0945%：<a href="https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy">SSGA SPY</a>（截至 2026-12-01）。VOO 0.03%：Vanguard 章程。QQQ 0.18%：Invesco 官方。</dd></div>
+          <div class="prop"><dt>整理日期</dt><dd>2026 年 12 月 2 日（香港時間）。所有關鍵數字、代號、權重與日期已對照上述官方來源。本文只供研究與教育，不構成投資建議。</dd></div>
+        </div>
+        </article>
+      </div>
+
+      <aside class="toc-side">
+        <div class="toc-card">
+          <p class="toc-k">本文目錄</p>
+          <nav>
+            <a href="#tldr">摘要</a>
+            <a href="#what">道指同 DIA 是甚麼</a>
+            <a href="#weights">除數點樣左右升跌</a>
+            <a href="#fun-facts">冷知識與大事件</a>
+            <a href="#review-list">完整 30 隻名單</a>
+            <a href="#faq">常見問題</a>
+            <a href="#sources">資料來源</a>
+          </nav>
+        </div>
+      </aside>
+    </div>
+<div class="nl-slot">
+      <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
+        <div class="nl-card-in">
+          <p class="nl-eye">News Chart · NEWSLETTER</p>
+          <h2 id="nl-heading">每朝 9 點前，港美股早報直送信箱</h2>
+          <p class="nl-lead">News Chart — 隔夜美股、港股盤前、經濟數據與異動股，5 分鐘掌握開市前重點。</p>
+          <form class="nl-form" action="https://buttondown.com/api/emails/embed-subscribe/news-chart" method="post">
+            <label class="nl-sr" for="nl-email">Email</label>
+            <input id="nl-email" class="nl-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="200" placeholder="Email" spellcheck="false">
+            <input type="hidden" name="embed" value="1">
+            <button type="submit">免費訂閱</button>
+          </form>
+          <p class="nl-fine">免費 · 隨時取消 · 由 <a href="https://buttondown.com/news-chart">Buttondown</a> 寄送</p>
+          <p class="nl-disc">本報僅供參考，不構成投資建議</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer data-site-footer></footer>
+  <script type="module" src="/assets/js/blog.js"></script>
+  <script type="module" src="/blog/dow-jones-djia-constituents-weights/djia.js"></script>
+  <script type="module" src="/assets/js/site.js"></script>
+</body>
+</html>
