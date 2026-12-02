@@ -1,0 +1,9 @@
+Self-hosted fonts for the static competition demo. No remote font request at runtime.
+
+Noto Sans TC (chinese-traditional, weights 400 and 700)
+  Copyright Google Inc. Licensed under the SIL Open Font License 1.1.
+  See OFL-Noto.txt.
+
+IBM Plex Sans and IBM Plex Mono (latin, weights 400, 600 and 700)
+  Copyright IBM Corp. Licensed under the SIL Open Font License 1.1.
+  See OFL-IBM.txt.
