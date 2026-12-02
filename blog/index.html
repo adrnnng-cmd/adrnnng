@@ -113,27 +113,65 @@
       <h1>Blog</h1>
       <p class="dek">港股指數、權重與市場結構的研究筆記。數字對照官方公告，並寫明資料口徑。</p>
     </header>
-    <ul class="post-list">
-      <li>
-        <a class="post-card" href="/blog/hsi-constituents-weights/">
-          <p class="post-meta"><span>港股專題</span><span>2026年12月1日</span><span>約 9 分鐘閱讀</span></p>
-          <h2>恒生指數成分股與權重拆解：2026年12月7日生效完整名單</h2>
-          <p>指數係乜嘢、權重點樣左右恒指升跌，以及 2026 年 12 月 7 日生效的完整 95 隻成分股與模擬權重。</p>
-          <span class="post-go">閱讀文章 →</span>
-        </a>
-      </li>
-      <li>
-        <a class="post-card" href="/blog/hstech-constituents-weights/">
-          <p class="post-meta"><span>港股專題</span><span>2026年12月1日</span><span>約 9 分鐘閱讀</span></p>
-          <h2>恒生科技指數成分股與權重拆解：2026年12月7日擴容至50隻完整名單</h2>
-          <p>港股科技旗艦指數 2026 年 12 月 7 日首次由 30 隻擴容至 50 隻。本文講清指數點樣計、8% 權重上限點樣左右升跌，並列出完整 50 隻模擬權重名單。</p>
-          <span class="post-go">閱讀文章 →</span>
-        </a>
-      </li>
-    </ul>
+    <div class="blog-index" data-blog-index>
+      <div class="topic-pills" role="group" aria-label="主題篩選">
+        <button type="button" class="topic-pill" data-topic="" aria-pressed="true">全部 <span class="pill-n">2</span></button>
+        <button type="button" class="topic-pill" data-topic="指數拆解" aria-pressed="false">指數拆解 <span class="pill-n">2</span></button>
+        <button type="button" class="topic-pill" data-topic="港股" aria-pressed="false">港股 <span class="pill-n">2</span></button>
+        <button type="button" class="topic-pill" data-topic="權重與調整" aria-pressed="false">權重與調整 <span class="pill-n">2</span></button>
+        <button type="button" class="topic-pill" data-topic="恒生指數" aria-pressed="false">恒生指數 <span class="pill-n">1</span></button>
+        <button type="button" class="topic-pill" data-topic="恒生科技指數" aria-pressed="false">恒生科技指數 <span class="pill-n">1</span></button>
+      </div>
+      <form class="blog-search" role="search" action="/blog/" method="get">
+        <label class="field">
+          <span>搜尋</span>
+          <input class="input" id="blog-q" name="q" type="search" placeholder="搜尋標題、摘要、主題或關鍵字" autocomplete="off" enterkeyhint="search">
+        </label>
+      </form>
+      <p class="result-count" data-result-count aria-live="polite">共 <span class="num" data-result-n>2</span> 篇</p>
+      <div class="empty-state" data-empty hidden>
+        <p>沒有符合的文章。</p>
+        <button type="button" class="blog-reset" data-reset>重設篩選</button>
+      </div>
+      <ul class="post-list" data-post-list>
+        <li class="post-item" data-topics="[&quot;指數拆解&quot;,&quot;港股&quot;,&quot;權重與調整&quot;,&quot;恒生指數&quot;]" data-search="恒生指數成分股與權重拆解：2026年12月7日生效完整名單 恒生指數成分股與權重拆解｜2026年12月7日生效95隻名單 — news chart 指數係乜嘢、權重點樣左右恒指升跌，以及 2026 年 12 月 7 日生效的完整 95 隻成分股與模擬權重。 拆解恒生指數點樣計、權重點樣左右升跌，並列出 2026 年 12 月 7 日生效的完整 95 隻成分股與模擬權重。資料來自恒生指數公司 2026 年 11 月 20 日季度檢討公告。 指數拆解 港股 權重與調整 恒生指數 恒生指數 權重 成分股">
+          <article class="post-card">
+            <a class="post-card-link" href="/blog/hsi-constituents-weights/">
+              <p class="post-meta"><span>港股專題</span><span>2026年12月1日</span><span>約 9 分鐘閱讀</span></p>
+              <h2>恒生指數成分股與權重拆解：2026年12月7日生效完整名單</h2>
+              <p>指數係乜嘢、權重點樣左右恒指升跌，以及 2026 年 12 月 7 日生效的完整 95 隻成分股與模擬權重。</p>
+            </a>
+            <div class="post-topics">
+              <button type="button" class="topic-badge" data-topic="指數拆解" aria-pressed="false">指數拆解</button>
+              <button type="button" class="topic-badge" data-topic="港股" aria-pressed="false">港股</button>
+              <button type="button" class="topic-badge" data-topic="權重與調整" aria-pressed="false">權重與調整</button>
+              <button type="button" class="topic-badge" data-topic="恒生指數" aria-pressed="false">恒生指數</button>
+            </div>
+            <a class="post-go" href="/blog/hsi-constituents-weights/">閱讀文章 →</a>
+          </article>
+        </li>
+        <li class="post-item" data-topics="[&quot;指數拆解&quot;,&quot;港股&quot;,&quot;權重與調整&quot;,&quot;恒生科技指數&quot;]" data-search="恒生科技指數成分股與權重拆解：2026年12月7日擴容至50隻完整名單 恒生科技指數成分股與權重拆解｜2026年12月7日擴容至50隻 — news chart 港股科技旗艦指數 2026 年 12 月 7 日首次由 30 隻擴容至 50 隻。本文講清指數點樣計、8% 權重上限點樣左右升跌，並列出完整 50 隻模擬權重名單。 拆解恒生科技指數（hstech）點樣計、8% 權重上限點樣左右科指升跌，並列出 2026 年 12 月 7 日生效、由 30 隻首次擴容至 50 隻的完整成分股與模擬權重。資料來自恒生指數公司 2026 年 11 月 20 日季度檢討公告。 指數拆解 港股 權重與調整 恒生科技指數 恒生科技指數 hstech 權重">
+          <article class="post-card">
+            <a class="post-card-link" href="/blog/hstech-constituents-weights/">
+              <p class="post-meta"><span>港股專題</span><span>2026年12月1日</span><span>約 9 分鐘閱讀</span></p>
+              <h2>恒生科技指數成分股與權重拆解：2026年12月7日擴容至50隻完整名單</h2>
+              <p>港股科技旗艦指數 2026 年 12 月 7 日首次由 30 隻擴容至 50 隻。本文講清指數點樣計、8% 權重上限點樣左右升跌，並列出完整 50 隻模擬權重名單。</p>
+            </a>
+            <div class="post-topics">
+              <button type="button" class="topic-badge" data-topic="指數拆解" aria-pressed="false">指數拆解</button>
+              <button type="button" class="topic-badge" data-topic="港股" aria-pressed="false">港股</button>
+              <button type="button" class="topic-badge" data-topic="權重與調整" aria-pressed="false">權重與調整</button>
+              <button type="button" class="topic-badge" data-topic="恒生科技指數" aria-pressed="false">恒生科技指數</button>
+            </div>
+            <a class="post-go" href="/blog/hstech-constituents-weights/">閱讀文章 →</a>
+          </article>
+        </li>
+      </ul>
+    </div>
   </main>
 
   <footer data-site-footer></footer>
+  <script type="module" src="/assets/js/blog.js"></script>
   <script type="module" src="/assets/js/site.js"></script>
 </body>
 </html>
