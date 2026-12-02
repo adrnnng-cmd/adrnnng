@@ -360,6 +360,86 @@ test('the blog builder pages posts and republishes both articles from their sour
   assert.equal(stampHtml(qqq, { kind: 'blog' }), qqq);
 });
 
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function assertArticleNav(html, { older, newer }) {
+  const hero = /<header\b[^>]*class="[^"]*\bhero\b[^"]*"[^>]*>[\s\S]*?<\/header>/.exec(html);
+  assert.ok(hero, 'article keeps a .hero');
+  const top = /<nav class="postnav" aria-label="文章導航">([\s\S]*?)<\/nav>/.exec(html);
+  assert.ok(top, 'top prev/next bar');
+  if (hero[0].includes('class="byline"')) {
+    assert.ok(hero[0].includes(top[0]), 'top nav sits inside .hero');
+    assert.ok(hero[0].indexOf('class="byline"') < hero[0].indexOf('class="postnav"'), 'top nav is below .byline');
+  } else {
+    assert.ok(html.indexOf(top[0]) > hero.index + hero[0].length, 'top nav sits below .hero');
+  }
+  const cards = /<nav class="postnav-cards" aria-label="更多文章">([\s\S]*?)<\/nav>/.exec(html);
+  assert.ok(cards, 'bottom prev/next cards');
+  const slotAt = html.indexOf('<div class="nl-slot"');
+  assert.ok(slotAt > cards.index, 'bottom cards sit above .nl-slot');
+  if (older) {
+    const href = `/blog/${older.slug}/`;
+    assert.match(top[1], new RegExp(`<a class="postnav-prev" href="${href}">← 上一篇</a>`));
+    assert.match(cards[1], new RegExp(`<a class="postnav-card postnav-card-prev" href="${href}"><span class="postnav-k">← 上一篇</span><span class="postnav-title">${escapeRegExp(older.breadcrumb)}</span></a>`));
+    assert.match(html, new RegExp(`<link rel="prev" href="https://news-chart\\.com/blog/${older.slug}/">`));
+    assert.equal((html.match(/<link rel="prev"/g) || []).length, 1);
+  } else {
+    assert.match(top[1], /<span class="postnav-prev is-disabled" aria-disabled="true">← 上一篇<\/span>/);
+    assert.match(cards[1], /<span class="postnav-card postnav-card-prev is-disabled" aria-disabled="true"><span class="postnav-k">← 上一篇<\/span><span class="postnav-title">已是最舊一篇<\/span><\/span>/);
+    assert.doesNotMatch(top[1], /<a class="postnav-prev"/);
+    assert.doesNotMatch(cards[1], /<a class="postnav-card postnav-card-prev"/);
+    assert.doesNotMatch(html, /<link rel="prev"/);
+  }
+  if (newer) {
+    const href = `/blog/${newer.slug}/`;
+    assert.match(top[1], new RegExp(`<a class="postnav-next" href="${href}">下一篇 →</a>`));
+    assert.match(cards[1], new RegExp(`<a class="postnav-card postnav-card-next" href="${href}"><span class="postnav-k">下一篇 →</span><span class="postnav-title">${escapeRegExp(newer.breadcrumb)}</span></a>`));
+    assert.match(html, new RegExp(`<link rel="next" href="https://news-chart\\.com/blog/${newer.slug}/">`));
+    assert.equal((html.match(/<link rel="next"/g) || []).length, 1);
+  } else {
+    assert.match(top[1], /<span class="postnav-next is-disabled" aria-disabled="true">下一篇 →<\/span>/);
+    assert.match(cards[1], /<span class="postnav-card postnav-card-next is-disabled" aria-disabled="true"><span class="postnav-k">下一篇 →<\/span><span class="postnav-title">已是最新一篇<\/span><\/span>/);
+    assert.doesNotMatch(top[1], /<a class="postnav-next"/);
+    assert.doesNotMatch(cards[1], /<a class="postnav-card postnav-card-next"/);
+    assert.doesNotMatch(html, /<link rel="next"/);
+  }
+}
+
+test('prev/next follows the blog index order on a middle post and both edges', () => {
+  const posts = loadPosts(join(root, 'blog/posts'));
+  assert.equal(posts.length, 10);
+  const middleIndex = Math.floor(posts.length / 2);
+  const middle = posts[middleIndex];
+  assertArticleNav(read(`blog/${middle.slug}/index.html`), {
+    older: posts[middleIndex + 1],
+    newer: posts[middleIndex - 1],
+  });
+  assertArticleNav(read(`blog/${posts.at(-1).slug}/index.html`), {
+    older: null,
+    newer: posts.at(-2),
+  });
+  assertArticleNav(read(`blog/${posts[0].slug}/index.html`), {
+    older: posts[1],
+    newer: null,
+  });
+  assert.equal((read(INDEX).match(/class="postnav"/g) || []).length, 0);
+});
+
+const NIKKEI_DESC = '拆解日經225點樣用價格加權、PAF（推定面值調整係數）同除數計算，並列出截至 2026 年 11 月 30 日全部 225 隻成分股與權重。資料來自日本經濟新聞社官方權重、PAF 與 2026 年 10 月定期檢討，並對照日經225 vs TOPIX，以及 3153、1321、1329、3160、EWJ 等 ETF。';
+
+test('nikkei description drops the stray Dow Jones source sentence', () => {
+  const html = read('blog/nikkei-225-constituents-weights/index.html');
+  assert.equal((html.match(/<meta name="description" content="([^"]*)">/) || [])[1], NIKKEI_DESC);
+  assert.equal((html.match(/property="og:description" content="([^"]*)"/) || [])[1], NIKKEI_DESC);
+  assert.equal((html.match(/name="twitter:description" content="([^"]*)"/) || [])[1], NIKKEI_DESC);
+  const article = jsonLdBlocks(html)[0]['@graph'].find((node) => node['@type'] === 'Article');
+  assert.equal(article.description, NIKKEI_DESC);
+  assert.doesNotMatch(html, /State Street 官方持倉及 S&amp;P Dow Jones Indices/);
+  assert.equal(JSON.parse(read('blog/posts/nikkei-225-constituents-weights/post.json')).description, NIKKEI_DESC);
+});
+
 test('sitemap lists both blog URLs and seo-meta leaves their JSON-LD untouched', async () => {
   const locs = extractLocs(read('sitemap-pages.xml'));
   assert.ok(locs.includes('https://news-chart.com/blog/'));

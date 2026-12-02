@@ -145,13 +145,17 @@ function mast(registry, path) {
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap';
 
-function head({ title, description, canonical, ogType, image, jsonLd }) {
+function head({ title, description, canonical, ogType, image, jsonLd, prev, next }) {
+  const neighbors = [
+    prev ? `  <link rel="prev" href="${esc(prev)}">` : '',
+    next ? `  <link rel="next" href="${esc(next)}">` : '',
+  ].filter(Boolean).join('\n');
   return `<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
-  <link rel="canonical" href="${esc(canonical)}">
+  <link rel="canonical" href="${esc(canonical)}">${neighbors ? `\n${neighbors}` : ''}
   <meta name="theme-color" content="#000000">
   <meta property="og:site_name" content="News Chart">
   <meta property="og:locale" content="zh_HK">
@@ -337,10 +341,89 @@ ${posts.map(card).join('\n')}
 `;
 }
 
-export function renderArticle(post, registry) {
+// loadPosts is newest-first (publishedAt desc, slug asc). 上一篇 is the older
+// neighbor, the next item in that list. 下一篇 is the newer neighbor.
+function navHref(post) {
+  return `/blog/${esc(post.slug)}/`;
+}
+
+function navAbs(post) {
+  return `${SITE_ORIGIN}/blog/${post.slug}/`;
+}
+
+function topSide(kind, target) {
+  const label = kind === 'prev' ? '← 上一篇' : '下一篇 →';
+  const cls = kind === 'prev' ? 'postnav-prev' : 'postnav-next';
+  if (!target) return `<span class="${cls} is-disabled" aria-disabled="true">${label}</span>`;
+  return `<a class="${cls}" href="${navHref(target)}">${label}</a>`;
+}
+
+function bottomSide(kind, target) {
+  const label = kind === 'prev' ? '← 上一篇' : '下一篇 →';
+  const edge = kind === 'prev' ? '已是最舊一篇' : '已是最新一篇';
+  const cls = kind === 'prev' ? 'postnav-card postnav-card-prev' : 'postnav-card postnav-card-next';
+  const title = target ? esc(target.breadcrumb || target.headline) : edge;
+  const inner = `<span class="postnav-k">${label}</span><span class="postnav-title">${title}</span>`;
+  if (!target) return `<span class="${cls} is-disabled" aria-disabled="true">${inner}</span>`;
+  return `<a class="${cls}" href="${navHref(target)}">${inner}</a>`;
+}
+
+function topNav(older, newer) {
+  return `<nav class="postnav" aria-label="文章導航">
+  ${topSide('prev', older)}
+  ${topSide('next', newer)}
+</nav>`;
+}
+
+function bottomNav(older, newer) {
+  return `<nav class="postnav-cards" aria-label="更多文章">
+  ${bottomSide('prev', older)}
+  ${bottomSide('next', newer)}
+</nav>`;
+}
+
+function withIndent(block, indent) {
+  return block.split('\n').map((line) => (line ? indent + line : line)).join('\n');
+}
+
+function lineIndent(html, index) {
+  const lineStart = html.lastIndexOf('\n', index - 1) + 1;
+  return (/^[ \t]*/.exec(html.slice(lineStart, index)) || [''])[0];
+}
+
+// Top bar sits on the line after .hero .byline (or after .hero when a note has no byline).
+// Bottom cards sit above .nl-slot. The source body is left unchanged.
+export function insertArticleNav(body, { older = null, newer = null } = {}) {
+  let html = String(body);
+  const hero = /<header\b[^>]*class="[^"]*\bhero\b[^"]*"[^>]*>/.exec(html);
+  if (!hero) throw new Error('blog article is missing .hero');
+  const heroOpenEnd = hero.index + hero[0].length;
+  const heroClose = html.indexOf('</header>', heroOpenEnd);
+  if (heroClose < 0) throw new Error('blog article .hero is unclosed');
+  const byline = /<p class="byline">[\s\S]*?<\/p>/.exec(html.slice(heroOpenEnd, heroClose));
+  const top = topNav(older, newer);
+  if (byline) {
+    const at = heroOpenEnd + byline.index + byline[0].length;
+    html = html.slice(0, at) + '\n' + withIndent(top, lineIndent(html, heroOpenEnd + byline.index)) + html.slice(at);
+  } else {
+    const at = heroClose + '</header>'.length;
+    html = html.slice(0, at) + '\n\n' + withIndent(top, lineIndent(html, hero.index)) + html.slice(at);
+  }
+  const bottom = withIndent(bottomNav(older, newer), '');
+  const slot = /<div class="nl-slot"/.exec(html);
+  if (slot) {
+    const indent = lineIndent(html, slot.index);
+    html = html.slice(0, slot.index) + withIndent(bottomNav(older, newer), indent) + '\n\n' + html.slice(slot.index);
+  } else {
+    html = html.replace(/\s*$/, '') + '\n' + bottom + '\n';
+  }
+  return html;
+}
+
+export function renderArticle(post, registry, { older = null, newer = null } = {}) {
   const canonical = `${SITE_ORIGIN}/blog/${post.slug}/`;
   const scripts = ['/assets/js/blog.js', ...(post.scripts || []).map((file) => `/blog/${post.slug}/${file}`), '/assets/js/site.js'];
-  const body = post.body.replace(/\s+$/, '');
+  const body = insertArticleNav(post.body.replace(/\s+$/, ''), { older, newer });
   return `<!doctype html>
 <html lang="zh-Hant-HK">
 ${head({
@@ -350,6 +433,8 @@ ${head({
     ogType: 'article',
     image: post.ogImage || `${SITE_ORIGIN}/assets/brand/og-image.png`,
     jsonLd: articleJsonLd(post),
+    prev: older ? navAbs(older) : '',
+    next: newer ? navAbs(newer) : '',
   })}
 <body>
 ${mast(registry, `/blog/${post.slug}/`)}
@@ -377,12 +462,14 @@ export function buildBlog(siteDir, { postsDir } = {}) {
     const rel = index === 0 ? 'blog/index.html' : `blog/page/${index + 1}/index.html`;
     files.set(rel, html);
   });
-  for (const post of posts) {
-    files.set(`blog/${post.slug}/index.html`, renderArticle(post, registry));
+  posts.forEach((post, index) => {
+    const older = posts[index + 1] || null;
+    const newer = index > 0 ? posts[index - 1] : null;
+    files.set(`blog/${post.slug}/index.html`, renderArticle(post, registry, { older, newer }));
     for (const file of post.scripts) {
       files.set(`blog/${post.slug}/${file}`, readFileSync(join(post.dir, file), 'utf8'));
     }
-  }
+  });
   return files;
 }
 
