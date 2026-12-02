@@ -17,14 +17,17 @@ export function isActive(href, path) {
 /**
  * Shared top menu. Labels, order, and hrefs are fixed so /news/ can match this
  * markup without reading tools.json titles. Footer links still use registry titles.
- * `home` and `toggle` are accepted and ignored: every page shows all four links,
+ * `home` and `toggle` are accepted and ignored: every page shows all five links,
  * and the Menu button is in the markup (site.js only binds the click).
  */
+export const BLOG_LINK = { href: '/blog/', label: 'Blog' };
+
 export const TOP_NAV = [
   { href: '/news/', label: '晨報' },
   { href: '/movers/', label: '港股異動' },
   { href: '/politician-tracker/', label: '政治人物持股動向' },
   { href: '/backtest/', label: '策略回測' },
+  BLOG_LINK,
 ];
 
 /** Inner HTML of <header data-site-header>. */
@@ -52,9 +55,6 @@ export const PUBLIC_LINKS = [
 export function publicLinkAnchors() {
   return PUBLIC_LINKS.map((link) => `<a href="${esc(link.href)}" target="_blank" rel="noopener noreferrer">${esc(link.label)}</a>`).join(' · ');
 }
-
-/** Editorial notes. In the footer, not the four-item top menu. */
-export const BLOG_LINK = { href: '/blog/', label: 'Blog' };
 
 export function footerInner(reg) {
   const live = reg.tools.filter((t) => t.href);

@@ -154,10 +154,14 @@ a.badge.vip{text-decoration:none}a.badge.vip:hover{background:#333}
 .wlg .k{font-size:10.5px;letter-spacing:.14em;font-weight:700;color:var(--mut);margin:10px 0 4px}
 .note{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.6}
 .disc{margin-top:30px;padding:14px 16px;background:var(--off);border-left:2px solid #000;font-size:12.5px;color:var(--ink2);line-height:1.7}
-.foot{margin:28px 0 40px;padding-top:12px;border-top:1px solid var(--rule);font-size:11.5px;color:var(--mut)}
-.foot .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.foot .srcs{margin-top:6px;line-height:1.7}
-.foot .ok{color:var(--up)}.foot .bad{color:var(--dn)}
+.data-feed{margin:28px 0 0;font-size:12px;color:var(--mut)}
+.data-feed a{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.site-footer{margin-top:40px;border-top:3px solid #000;padding:14px 0 50px;font-size:12px;color:var(--mut);line-height:1.7;background:var(--bg)}
+.site-footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px;align-items:baseline}
+.site-footer a{color:var(--ink2);text-decoration:none}
+.site-footer a:hover{text-decoration:underline}
+.site-footer .site-links a,.site-footer .site-links a:hover{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.site-footer .fine,.site-footer .site-links{width:100%}
 .psel{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);font-weight:600;letter-spacing:.04em}
 .psel select{font-weight:600;max-width:240px}
 .more{display:block;margin:14px auto 0;font:600 13px var(--sans);background:#fff;color:var(--ink);border:1px solid var(--ink);border-radius:2px;padding:10px 18px;cursor:pointer}
@@ -328,7 +332,22 @@ TOP_NAV = (
     ("/movers/", "港股異動"),
     ("/politician-tracker/", "政治人物持股動向"),
     ("/backtest/", "策略回測"),
+    ("/blog/", "Blog"),
 )
+
+# Same anchors as footerInner() in assets/js/chrome-html.js. The tracker does not load
+# theme.css, so the matching rules live in CSS above. data.json stays outside this
+# footer: site.js replaces the footer when its anchors differ from footerInner().
+SHARED_FOOTER = """<footer class="site-footer" data-site-footer>
+<div class="wrap">
+  <div class="row">
+    <span>ADRRR · Hong Kong · News Chart</span>
+    <span><a href="/backtest/">Backtest</a> · <a href="/movers/">Movers</a> · <a href="/politician-tracker/">Politician Tracker</a> · <a href="/news/">Morning Report</a> · <a href="/blog/">Blog</a></span>
+  </div>
+  <div class="site-links"><a href="https://buttondown.com/news-chart" target="_blank" rel="noopener noreferrer">Newsletter</a> · <a href="https://www.youtube.com/@news-chart" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="https://newschart.substack.com/" target="_blank" rel="noopener noreferrer">Substack</a></div>
+  <div class="fine">Research and education only. Not investment advice. Backtests are hypothetical and do not predict future results. <a href="/about/">About</a></div>
+</div>
+</footer>"""
 
 
 def _top_nav(path: str) -> str:
@@ -504,8 +523,9 @@ def render_page(cfg: dict, payload: dict, now: datetime) -> str:
 
 <p class="disc">Disclosures are not investment advice. The STOCK Act allows members up to ~45 days to report a trade, so every row is delayed; <b>lag</b> = filing date − trade date, and rows over 45 days are marked late. Sizes are the statutory reporting bands, so any leaderboard returns cited here are estimates derived from those bands.</p>
 {NEWSLETTER_CARD}
-<footer class="foot"><div class="row"><span>非投資建議。 Not investment advice.</span><span><a href="/backtest/">Backtest</a> · <a href="/movers/">Movers</a> · <a href="/politician-tracker/">Politician Tracker</a> · <a href="{_e(site['archive_url'])}">Morning Report</a> · <a href="/about/">About</a> · <a href="/{_e(site['path'])}/data.json">data.json</a></span></div></footer>
+<p class="data-feed"><a href="/{_e(site['path'])}/data.json">data.json</a></p>
 </main>
+{SHARED_FOOTER}
 <script type="module" src="/assets/js/site.js"></script>
 <script>{JS}</script>
 </body></html>
