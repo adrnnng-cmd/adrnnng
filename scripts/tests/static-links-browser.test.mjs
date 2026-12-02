@@ -233,7 +233,7 @@ test('scripting off: the home page shows and follows real links to all four sect
     await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: pt.x, y: pt.y, button: 'left', clickCount: 1 });
     await page.waitFor(`location.pathname === '/movers/' && document.readyState === 'complete'`, `${name}: Movers opens`);
     const next = await page.evaluate(SNAPSHOT.replace("doors: hrefs('#tools a.door'),", "doors: [],"));
-    assert.deepEqual(next.footer, [], `${name}: /movers/ keeps the live empty footer with scripting off`);
+    assert.deepEqual(next.footer, FOOTER, `${name}: /movers/ footer links are in the HTML with scripting off`);
     await page.close();
   }
   const res = await fetch(`${base}/`);

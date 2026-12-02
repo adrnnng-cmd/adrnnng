@@ -137,6 +137,9 @@ test('rendering the shell inserts the live Hang Seng snapshot and leaves SEO fie
   assert.ok(html);
   const head = (source) => source.slice(source.indexOf('<head'), source.indexOf('</head>'));
   assert.equal(head(html), head(shell), 'default view does not rewrite <head>');
+  const footerOf = (source) => source.slice(source.indexOf('<footer'), source.indexOf('</footer>') + '</footer>'.length);
+  assert.equal(footerOf(html), footerOf(shell), 'live snapshot does not rewrite the footer');
+  assert.match(footerOf(html), /href="\/blog\/"/);
   assertLocked(html, 'rendered');
   assert.doesNotMatch(html, /<meta\b[^>]*name="robots"/i);
   assertHangSeng(html, live);
