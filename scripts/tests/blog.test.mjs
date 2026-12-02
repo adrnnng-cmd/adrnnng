@@ -427,6 +427,19 @@ test('prev/next follows the blog index order on a middle post and both edges', (
   assert.equal((read(INDEX).match(/class="postnav"/g) || []).length, 0);
 });
 
+const NIKKEI_DESC = '拆解日經225點樣用價格加權、PAF（推定面值調整係數）同除數計算，並列出截至 2026 年 11 月 30 日全部 225 隻成分股與權重。資料來自日本經濟新聞社官方權重、PAF 與 2026 年 10 月定期檢討，並對照日經225 vs TOPIX，以及 3153、1321、1329、3160、EWJ 等 ETF。';
+
+test('nikkei description drops the stray Dow Jones source sentence', () => {
+  const html = read('blog/nikkei-225-constituents-weights/index.html');
+  assert.equal((html.match(/<meta name="description" content="([^"]*)">/) || [])[1], NIKKEI_DESC);
+  assert.equal((html.match(/property="og:description" content="([^"]*)"/) || [])[1], NIKKEI_DESC);
+  assert.equal((html.match(/name="twitter:description" content="([^"]*)"/) || [])[1], NIKKEI_DESC);
+  const article = jsonLdBlocks(html)[0]['@graph'].find((node) => node['@type'] === 'Article');
+  assert.equal(article.description, NIKKEI_DESC);
+  assert.doesNotMatch(html, /State Street 官方持倉及 S&amp;P Dow Jones Indices/);
+  assert.equal(JSON.parse(read('blog/posts/nikkei-225-constituents-weights/post.json')).description, NIKKEI_DESC);
+});
+
 test('sitemap lists both blog URLs and seo-meta leaves their JSON-LD untouched', async () => {
   const locs = extractLocs(read('sitemap-pages.xml'));
   assert.ok(locs.includes('https://news-chart.com/blog/'));
