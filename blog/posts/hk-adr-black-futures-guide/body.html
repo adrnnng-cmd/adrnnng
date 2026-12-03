@@ -1,0 +1,575 @@
+<div class="hk-playbook">
+<nav aria-label="麵包屑" class="crumbs">
+<a href="/">首頁</a>
+<span aria-hidden="true">/</span>
+<a href="/blog/">Blog</a>
+<span aria-hidden="true">/</span>
+<span aria-current="page">港股 ADR 與恒指黑期</span>
+</nav>
+<header class="hero">
+<p class="kicker">Blog · 港股 ADR／恒指夜期／黑期／港股開市</p>
+<h1>港股 ADR 折溢價與恒指黑期全解：隔夜美股點影響港股開市</h1>
+<p class="lede">港股 16:00 收市之後，定價並沒有停下。2026 年 7 月 20 日起，港交所恒指、小型恒指、國指及恒生科技指數期貨的 T+1 夜期，改為每日 17:00 至翌日 03:00（香港時間）交易；美股冬令常規時段則是 22:30 至 05:00。把受規管的夜期、場外「黑期」差價合約，以及阿里巴巴、京東、滙豐等重磅股的 ADR 分開來看，先知道自己看到的是哪一種價格，再判斷翌日 09:00 競價可能出現的裂口。</p>
+<p class="byline">News Chart · 2026 年 12 月 2 日整理 · 交易時段與換股比例均核對至 2026 年 12 月 2 日（香港時間）</p>
+</header>
+<div class="kpi-strip">
+<div class="kpi">
+<div class="kpi-val">17:00–03:00</div>
+<div class="kpi-lab">恒指夜期 T+1（2026-07-20 起，HKT）</div>
+</div>
+<div class="kpi">
+<div class="kpi-val">22:30–05:00</div>
+<div class="kpi-lab">美股冬令常規時段（HKT）</div>
+</div>
+<div class="kpi">
+<div class="kpi-val">09:00–09:20</div>
+<div class="kpi-lab">港股開市競價時段（POS）</div>
+</div>
+<div class="kpi">
+<div class="kpi-val">ADR×匯率÷N</div>
+<div class="kpi-lab">折算隱含港股價公式</div>
+</div>
+</div>
+<nav aria-label="本文章節" class="secnav">
+<ul>
+<li><a href="#tldr">摘要<span class="e">TL;DR</span></a></li>
+<li><a href="#what">三種工具<span class="e">Tools</span></a></li>
+<li><a href="#hours">24 小時時段<span class="e">Hours</span></a></li>
+<li><a href="#calc-sec">折溢價試算<span class="e">Calc</span></a></li>
+<li><a href="#fun-facts">冷知識<span class="e">Facts</span></a></li>
+<li><a href="#faq">常見問題<span class="e">FAQ</span></a></li>
+<li><a href="#sources">資料來源<span class="e">Sources</span></a></li>
+</ul>
+</nav>
+<div class="ed-wrap">
+<div>
+<section class="tldr" id="tldr">
+<div class="tldr-in">
+<p class="k">重點摘要 TL;DR</p>
+<p>隔夜影響港股開市的，主要有三條線，不要混為一談。<strong>恒指夜期</strong>是港交所上市、香港期貨結算公司（HKCC）結算的 T+1 時段，2026 年 7 月 20 日起開市由 17:15 提早至 <strong>17:00</strong>，收市仍為翌日 <strong>03:00</strong>（香港時間，不隨英美夏令時間移動）；同期指定股票指數期貨的 T+1 價格限制由 ±5% 放寬至 ±6%。<strong>場外黑期</strong>（例如部分經紀商的 HS50 差價合約）不是交易所合約，也不是 HKCC 結算，點差在港交所收市後通常會擴大。<strong>重磅股 ADR</strong> 則是單一公司在美國的定價，要用「1 張 ADR = N 股港股」折算成隱含港元價，再對上日收市計算溢價或折讓。</p>
+<p>十二月是美國冬令（EST，UTC−5；與香港相差 13 小時）：美股常規時段對應 <strong>22:30–05:00</strong> 香港時間，常見券商盤前約 <strong>17:00–22:30</strong>、盤後約 <strong>05:00–09:00</strong>。夜期 03:00 收市之後，美股常規其實還有約兩小時，這段空窗加上盤後業績，往往要靠 ADR 或場外黑期去接。翌日港股開市前時段是 <strong>09:00–09:20</strong> 輸入及不可取消，<strong>09:20–09:22</strong> 隨機對盤，這也是<a href="/news/">News Chart 每朝 9 點前早報</a>會對照隔夜美股、ADR 與夜期的原因。</p>
+<p>折算公式是：<strong>隱含港股價（港元）= ADR 美元價 × 美元兌港元匯率 ÷ 換股比例 N</strong>。正數表示 ADR 較港股上日收市貴（溢價），負數則是折讓。下面的計算器可用阿里巴巴、京東、網易、滙豐、騰訊等常用比例即時試算；本頁不提供即時行情，請填入你看到的最新報價。</p>
+</div>
+</section>
+<header class="sh" id="what">
+<h2>一、三種隔夜工具：ADR、夜期、黑期<span>Three overnight tools</span></h2>
+</header>
+<div class="prose">
+<p>港股收市後，投資者最常聽到的三句說話是：「ADR 升了」「夜期低水」和「黑期已經倒升」。這三樣東西都能反映隔夜氣氛，但法律地位、交易時間和風險完全不同。</p>
+<p><strong>ADR（American Depositary Receipt／ADS）</strong>是把境外公司股份包裝成可在美國交易的存款證。對大多數中概及港股重磅股來說，關鍵是換股比例：<strong>1 張 ADR = N 股港股普通股</strong>。例如阿里巴巴（BABA／9988）是 1 對 8，京東（JD／9618）是 1 對 2，網易（NTES／9999）是 1 對 5。把美元報價乘匯率、再除以 N，才能跟港股上日收市比較，看出是溢價還是折讓。匯豐（HSBC／0005）同樣是 1 對 5 的紐約 ADR；騰訊的 TCEHY 則是<strong>無主辦（unsponsored）OTC ADR</strong>，1 對 1 對應 0700，但流動性明顯薄過港股正股。百勝中國（YUMC／9987）更要特別分開：它是同一隻普通股在紐約與香港兩地上市，<strong>並不是 ADR</strong>。</p>
+<p>這些重磅股在<a href="/blog/hsi-constituents-weights/">恒生指數成分股與權重</a>和<a href="/blog/hstech-constituents-weights/">恒生科技指數成分股與權重</a>裡佔比不低，單一股份的隔夜 ADR 走勢，足以左右翌日大盤開市氣氛。不過 ADR 始終是單一公司的價格，不是恒指本身。</p>
+<p><strong>恒指夜期（T+1 After-Hours Trading）</strong>才是港交所的官方隔夜基準。它與日盤一樣，是香港期貨交易所的上市期貨，由 HKCC 結算。根據港交所通告 MO/DT/100/26、MO/DT/156/26 及 LSD/029/2026，以及 2026 年恒指期貨簡介，自 <strong>2026 年 7 月 20 日（星期一）的 T+1 時段</strong>起，恒指、小型恒指、國指、恒生科技指數等股票指數產品的夜期開市由 17:15 改為 <strong>17:00</strong>，收市維持翌日 <strong>03:00</strong>，日盤與夜盤之間的休息由 45 分鐘縮至 30 分鐘。官方時段全部以香港時間標示，不會因為美國或英國轉入夏令時間而前後移動。合約月份最後交易日是該月倒數第二個交易日，當日下午 16:00 收市，<strong>沒有夜期</strong>；平安夜、除夕及農曆新年前夕則只有上午 09:15–12:30，沒有下午及 T+1。</p>
+<p><strong>場外黑期</strong>是另一回事。市場所說的「黑期」或「HS50」，通常是指經紀商提供的場外差價合約（CFD），用來在港交所夜期收市後、或週末，繼續報一個接近恒指的價格。它不是港交所上市合約，不受 HKCC 結算，對手方是經紀商；交易時間、點差、隔夜利息和是否提供週末盤，全部由個別平台決定。港交所開市時，這類產品往往較貼近期貨；03:00 之後及週末，點差通常明顯擴闊。它只宜視為場外參考，不能當成與夜期同等的官方價格。</p>
+</div>
+<header class="sh" id="hours">
+<h2>二、24 小時港美接力時間表<span>The 24-hour relay</span></h2>
+</header>
+<div class="prose">
+<p>把時鐘按香港時間排好，隔夜接力會清楚很多。以下以 <strong>2026 年 12 月美國冬令</strong>（EST，與香港相差 13 小時）為準；若到了夏令（EDT），美股各時段會整體提早一小時（常規改為 21:30–04:00 香港時間）。港交所現貨及期貨時段本身不隨夏令時間改變。</p>
+</div>
+<div class="table-wrap no-xscroll">
+<table class="table review-table" id="hours-table">
+<thead>
+<tr>
+<th class="cell-wrap">香港時間</th>
+<th class="cell-wrap">市場／工具</th>
+<th class="cell-wrap">這段時間在發生什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-wrap">09:00–09:15</td>
+<td class="cell-wrap">港股開市前時段：輸入買賣盤</td>
+<td class="cell-wrap">可輸入、修改或取消競價盤（價格須在上日收市價 ±15% 內）。隔夜夜期與 ADR 的消息，多數由此開始反映到開市價。</td>
+</tr>
+<tr>
+<td class="cell-wrap">09:15–09:20</td>
+<td class="cell-wrap">港股開市前時段：不可取消</td>
+<td class="cell-wrap">仍可輸入新盤，但不可修改或取消。限價範圍收窄至 09:15 時的最高買入／最低賣出之間。</td>
+</tr>
+<tr>
+<td class="cell-wrap">09:20–09:22</td>
+<td class="cell-wrap">隨機對盤，其後阻塞至 09:30</td>
+<td class="cell-wrap">兩分鐘內隨機對盤，得出單一開市價；其後至 09:30 不可再改盤。窩輪、牛熊證等結構性產品不參加開市前時段。</td>
+</tr>
+<tr>
+<td class="cell-wrap">08:45–09:15 及 12:30–13:00</td>
+<td class="cell-wrap">恒指期貨開市前議價</td>
+<td class="cell-wrap">日盤期貨在現貨開市前先議價，08:45 已可看到期貨如何銜接隔夜價。</td>
+</tr>
+<tr>
+<td class="cell-wrap">09:15–12:00、13:00–16:30</td>
+<td class="cell-wrap">恒指日盤期貨</td>
+<td class="cell-wrap">上午 09:15–12:00、下午 13:00–16:30。現貨連續交易是 09:30–12:00、13:00–16:00，期貨午後多 30 分鐘。午市 12:00–13:00 只有延長交易證券繼續買賣。</td>
+</tr>
+<tr>
+<td class="cell-wrap">16:00–16:08／16:10</td>
+<td class="cell-wrap">港股收市競價（CAS）</td>
+<td class="cell-wrap">現貨 16:00 進入收市競價，於 16:08 至 16:10 之間隨機收市。此後進入 30 分鐘休息，17:00 夜期開市。</td>
+</tr>
+<tr>
+<td class="cell-wrap">17:00–03:00</td>
+<td class="cell-wrap">港交所恒指夜期（T+1）</td>
+<td class="cell-wrap">2026 年 7 月 20 日起開市提早至 17:00，收市翌日 03:00。受規管、HKCC 結算；指定股票指數期貨 T+1 價格限制為 ±6%。時段以香港時間固定。</td>
+</tr>
+<tr>
+<td class="cell-wrap">17:00–22:30</td>
+<td class="cell-wrap">美股盤前（冬令）</td>
+<td class="cell-wrap">對應 04:00–09:30 美東時間，是紐交所 Arca 及多數券商的盤前時段，ADR 開始消化清晨消息。紐交所主板（Tape A）盤前較窄，不要與 Arca／券商盤前混為一談。</td>
+</tr>
+<tr>
+<td class="cell-wrap">22:30–05:00</td>
+<td class="cell-wrap">美股常規交易（冬令）</td>
+<td class="cell-wrap">對應 09:30–16:00 美東時間，是重磅港股 ADR 最活躍、最有代表性的時段。與夜期重疊至 03:00；夜期收市後，美股常規仍會再走約兩小時。</td>
+</tr>
+<tr>
+<td class="cell-wrap">05:00–09:00</td>
+<td class="cell-wrap">美股盤後（冬令）</td>
+<td class="cell-wrap">對應 16:00–20:00 美東時間。業績、指引和重大公告經常在這裡公布，會直接影響上午港股競價。</td>
+</tr>
+<tr>
+<td class="cell-wrap">03:00–09:15</td>
+<td class="cell-wrap">場外黑期空隙</td>
+<td class="cell-wrap">夜期已收、日盤期貨開市前議價（08:45）尚未開始。場外 CFD（如部分平台的 HS50）或會繼續報價，但點差通常較闊，且不是交易所價格。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="calc-hint">現貨開市前時段、連續交易及收市競價安排取自港交所官方 FAQ 與證券市場交易時段頁；期貨時段取自 2026 年恒指期貨簡介及 2026 年 7 月 20 日生效的 T+1 通告。美股冬令換算以 EST（UTC−5）計。半日市（平安夜、除夕、農曆新年前夕）沒有下午及夜期，以上時間表不適用。</p>
+<div class="prose">
+<p>四種工具放在同一張表，分別會更清楚。看隔夜「大市」先看夜期；看某一隻重磅股先看它的 ADR；黑期只補夜期收市後的場外空隙；日盤期貨才是與現貨同步、並在到期日用於官方結算的合約。</p>
+</div>
+<div class="table-wrap">
+<table class="table review-table" id="compare-table">
+<thead>
+<tr>
+<th class="cell-wrap">項目</th>
+<th class="cell-wrap">恒指日盤期貨</th>
+<th class="cell-wrap">恒指夜期（T+1）</th>
+<th class="cell-wrap">場外黑期（CFD）</th>
+<th class="cell-wrap">重磅股 ADR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-wrap">交易場所</td>
+<td class="cell-wrap">港交所／香港期貨交易所</td>
+<td class="cell-wrap">港交所／香港期貨交易所</td>
+<td class="cell-wrap">經紀商場外（例如部分平台的 HS50）</td>
+<td class="cell-wrap">紐交所、納斯達克或 OTC（視股份而定）</td>
+</tr>
+<tr>
+<td class="cell-wrap">冬令主要時段（HKT）</td>
+<td class="cell-wrap">09:15–12:00、13:00–16:30（開市前議價 08:45–09:15、12:30–13:00）</td>
+<td class="cell-wrap">17:00–03:00（2026-07-20 起）</td>
+<td class="cell-wrap">視乎經紀商，多為近 24/5，用來覆蓋 03:00–09:15 空隙及週末</td>
+<td class="cell-wrap">盤前約 17:00–22:30、常規 22:30–05:00、盤後約 05:00–09:00</td>
+</tr>
+<tr>
+<td class="cell-wrap">監管與結算</td>
+<td class="cell-wrap">受規管，HKCC 結算</td>
+<td class="cell-wrap">受規管，HKCC 結算</td>
+<td class="cell-wrap">非交易所合約，對手方為經紀商</td>
+<td class="cell-wrap">美國受規管交易所（無主辦 OTC ADR 除外）</td>
+</tr>
+<tr>
+<td class="cell-wrap">追蹤對象</td>
+<td class="cell-wrap">恒生指數</td>
+<td class="cell-wrap">恒生指數（T+1 時段；指定合約價格限制 ±6%）</td>
+<td class="cell-wrap">通常參照恒指或 HS50，報價方法由平台自定</td>
+<td class="cell-wrap">單一公司股份（按換股比例對應港股）</td>
+</tr>
+<tr>
+<td class="cell-wrap">合約性質</td>
+<td class="cell-wrap">期貨：每點 50 港元；小型恒指每點 10 港元</td>
+<td class="cell-wrap">與日盤同一張期貨合約的 T+1 時段</td>
+<td class="cell-wrap">差價合約，沒有交易所交收</td>
+<td class="cell-wrap">存款證或股票；百勝中國（YUMC）是普通股，不是 ADR</td>
+</tr>
+<tr>
+<td class="cell-wrap">較適合用來</td>
+<td class="cell-wrap">日盤對沖、到期結算</td>
+<td class="cell-wrap">追蹤隔夜外圍的官方基準</td>
+<td class="cell-wrap">夜期收市後的場外參考（點差較闊，風險不同）</td>
+<td class="cell-wrap">看單一重磅股的隔夜定價與折溢價</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="calc-hint">黑期的具體交易時間、點差與週末安排因經紀商而異，上表只說明產品性質，不是任何平台的官方規格，亦會不時調整。</p>
+<div class="prose">
+<p>隔夜美股升，不等於港股翌日一定裂口高開。較穩妥的讀法是分三層：第一，夜期告訴你大市期貨在 03:00 收在哪裡；第二，美股常規收市（05:00 香港時間）及盤後，還可能再改寫單一重磅股的 ADR；第三，把 ADR 折成港元，對上日收市看折溢價——溢價過高或折讓過深，開市不一定完全「跟足」。指數期貨與單一股份可以分道揚鑣，例如科技股 ADR 齊升、但金融股偏弱時，恒指開市的方向便要同時看權重。恒指成份與權重結構，可見<a href="/blog/hsi-constituents-weights/">恒生指數成分股與權重拆解</a>；若隔夜是美股科技股帶動，也可對照<a href="/blog/qqq-nasdaq-100-constituents-weights/">納斯達克 100</a>、<a href="/blog/sp500-constituents-weights/">標普 500</a>，以及反映期權市場預期波幅的<a href="/blog/vix-volatility-index-guide/">VIX 恐慌指數</a>。</p>
+<p>開市之後，若要核對哪些股份裂口較大、成交突然放大，可直接看<a href="/movers/">港股異動</a>。News Chart 的定位是「港股美股早報，每朝 9 點前」：把上述時段對好，再讀<a href="/news/">每日早報</a>，會容易知道哪些是已在夜期消化的消息，哪些是 03:00 之後才出現、要在競價時段重新定價的變化。</p>
+<p>另外一項已公布、但截至 2026 年 12 月 2 日尚未生效的安排：紐交所 Arca 將於 <strong>2026 年 12 月 6 日（星期日）</strong>起新增通宵交易時段，每日 21:00 至翌日 04:00 美東時間，冬令對應香港時間 <strong>10:00–17:00</strong>。這一段疊在港股日盤，而不是深夜空隙；換言之，屆時在香港日間，理論上也可以在 Arca 通宵盤買賣合資格的美股及 ADR。Arca 每日仍會在 20:00 至 21:00 美東時間（冬令即 09:00–10:00 香港時間）休息一小時，剛巧靠近港股開市競價結束、連續交易開始前後。</p>
+</div>
+<header class="sh" id="calc-sec">
+<h2>三、ADR 折溢價點計，附計算器<span>Premium, discount and calculator</span></h2>
+</header>
+<div class="prose">
+<p>要比較同一間公司在美國和香港的價格，先統一單位。大多數雙重上市中概股的關係是：</p>
+<p><strong>隱含港股價（港元）= ADR 美元價 × 美元兌港元匯率 ÷ N</strong></p>
+<p>其中 <strong>1 張 ADR = N 股港股</strong>。例如阿里巴巴 N = 8：若 ADR 報 80 美元、匯率 7.78，隱含港股價 = 80 × 7.78 ÷ 8 = <strong>77.80 港元</strong>。若 9988 上日收市 78.00 港元，則</p>
+<p><strong>折溢價 = 隱含港股價 ÷ 港股上日收市價 − 1 = 77.80 ÷ 78.00 − 1 ≈ −0.26%</strong>，即 ADR 較港股上日收市<strong>折讓 0.26%</strong>。正數是溢價（美國較貴），負數是折讓（美國較平）。相差的港元金額，就是隱含價減去上日收市。</p>
+<p>匯率方面，港元實施聯繫匯率，兌換美元在 7.75 至 7.85 的兌換範圍內浮動。以下計算器預設 <strong>7.78</strong>，只是常用中間參考值，請按你當時看到的匯率修改。以下預設的 80 美元與 78.00 港元是<strong>示例數字</strong>，用來示範公式，並非即時行情，也不是任何時點的官方收市價。</p>
+</div>
+<aside class="calc" id="calc">
+<p class="calc-k">ADR 折算港股價與折溢價計算器</p>
+<p class="calc-hint" style="margin-top:0">輸入 ADR 美元價、換股比例（1 張 ADR = N 股港股）、美元兌港元匯率及港股上日收市價，即時得出隱含港元價、與上日收市的差額，以及溢價或折讓百分比。預設為示例數字，請改成你看到的最新報價。</p>
+<div class="calc-row">
+<div class="field">
+<label for="calc-adr">ADR 美元價</label>
+<input class="input num" id="calc-adr" inputmode="decimal" min="0.01" step="0.01" type="number" value="80"/>
+</div>
+<div class="field">
+<label for="calc-n">換股比例 N</label>
+<input class="input num" id="calc-n" inputmode="decimal" min="0.01" step="0.01" type="number" value="8"/>
+</div>
+<div class="field">
+<label for="calc-fx">美元兌港元</label>
+<input class="input num" id="calc-fx" inputmode="decimal" min="0.01" step="0.0001" type="number" value="7.78"/>
+</div>
+<div class="field">
+<label for="calc-hk">港股上日收市（港元）</label>
+<input class="input num" id="calc-hk" inputmode="decimal" min="0.01" step="0.01" type="number" value="78"/>
+</div>
+</div>
+<div aria-label="常用換股比例" class="preset-row" role="group">
+<button aria-pressed="true" data-key="BABA" data-n="8" type="button">BABA 1:8</button>
+<button data-key="JD" data-n="2" type="button">JD 1:2</button>
+<button data-key="NTES" data-n="5" type="button">NTES 1:5</button>
+<button data-key="HSBC" data-n="5" type="button">HSBC 1:5</button>
+<button data-key="TCEHY" data-n="1" type="button">TCEHY 1:1</button>
+<button data-key="CUSTOM" data-n="" type="button">自訂</button>
+</div>
+<div class="calc-out">
+<div class="pair">
+<span class="lbl">隱含港股價</span>
+<span class="big num" id="calc-implied">77.80</span>
+</div>
+<div class="pair">
+<span class="lbl">與上日收市相差</span>
+<span class="big num" id="calc-diff">−0.20</span>
+</div>
+<div class="pair">
+<span class="lbl">折溢價</span>
+<span class="big num" id="calc-prem">折讓 0.26%</span>
+</div>
+</div>
+<p class="calc-hint" id="calc-hint">以阿里巴巴（BABA／9988，1 張 ADR = 8 股）示例：80 × 7.78 ÷ 8 = 77.80 港元；相對上日收市 78.00 港元，折讓 0.26%。數字僅供試算，不是即時行情或投資建議。</p>
+</aside>
+<div class="prose">
+<p>下表彙列 14 隻港人較常對照的股份，換股比例均核對至 2026 年 12 月 2 日的公司年報（20-F 或 10-K）、投資者關係說明或存託銀行／OTC 資料。比例一旦變更，折算公式裡的 N 就要一併改。</p>
+</div>
+<div class="table-wrap">
+<table class="table review-table" id="adr-table">
+<thead>
+<tr>
+<th class="cell-wrap">公司</th>
+<th class="cell-wrap cell-code">美股代碼</th>
+<th class="cell-wrap cell-code">港股代碼</th>
+<th class="cell-wrap cell-code">1 ADR = N 股</th>
+<th class="cell-wrap">上市形式</th>
+<th class="cell-wrap">備註與來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-wrap">阿里巴巴</td>
+<td class="cell-wrap cell-code">BABA</td>
+<td class="cell-wrap cell-code">9988／89988</td>
+<td class="cell-wrap cell-code">8</td>
+<td class="cell-wrap">紐交所 ADR，港股雙重主要上市</td>
+<td class="cell-wrap">2026 年 3 月 31 日 20-F：每張 ADS 代表 8 股普通股。</td>
+</tr>
+<tr>
+<td class="cell-wrap">京東集團</td>
+<td class="cell-wrap cell-code">JD</td>
+<td class="cell-wrap cell-code">9618／89618</td>
+<td class="cell-wrap cell-code">2</td>
+<td class="cell-wrap">納斯達克 ADR，港股上市</td>
+<td class="cell-wrap">2025 年 12 月 31 日 20-F：每張 ADS 代表 2 股 A 類普通股。</td>
+</tr>
+<tr>
+<td class="cell-wrap">網易</td>
+<td class="cell-wrap cell-code">NTES</td>
+<td class="cell-wrap cell-code">9999</td>
+<td class="cell-wrap cell-code">5</td>
+<td class="cell-wrap">納斯達克 ADR，港股上市</td>
+<td class="cell-wrap">2025 年 12 月 31 日 20-F：每張 ADS 代表 5 股普通股。</td>
+</tr>
+<tr>
+<td class="cell-wrap">百度</td>
+<td class="cell-wrap cell-code">BIDU</td>
+<td class="cell-wrap cell-code">9888／89888</td>
+<td class="cell-wrap cell-code">8</td>
+<td class="cell-wrap">納斯達克 ADR，港股上市</td>
+<td class="cell-wrap">2025 年 12 月 31 日 20-F：每張 ADS 代表 8 股 A 類普通股。</td>
+</tr>
+<tr>
+<td class="cell-wrap">滙豐控股</td>
+<td class="cell-wrap cell-code">HSBC</td>
+<td class="cell-wrap cell-code">0005</td>
+<td class="cell-wrap cell-code">5</td>
+<td class="cell-wrap">紐交所 ADR，港股／倫敦普通股</td>
+<td class="cell-wrap">20-F／公司證券說明：每張 ADR 代表 5 股普通股。</td>
+</tr>
+<tr>
+<td class="cell-wrap">騰訊控股</td>
+<td class="cell-wrap cell-code">TCEHY</td>
+<td class="cell-wrap cell-code">0700／80700</td>
+<td class="cell-wrap cell-code">1</td>
+<td class="cell-wrap">無主辦 OTC ADR</td>
+<td class="cell-wrap">無主辦 OTC ADR，1 對 1 對應 0700。流動性較薄、點差較闊，部分券商未必提供。</td>
+</tr>
+<tr>
+<td class="cell-wrap">嗶哩嗶哩</td>
+<td class="cell-wrap cell-code">BILI</td>
+<td class="cell-wrap cell-code">9626</td>
+<td class="cell-wrap cell-code">1</td>
+<td class="cell-wrap">納斯達克 ADR，港股上市</td>
+<td class="cell-wrap">20-F：每張 ADS 代表 1 股 Z 類普通股。</td>
+</tr>
+<tr>
+<td class="cell-wrap">騰訊音樂</td>
+<td class="cell-wrap cell-code">TME</td>
+<td class="cell-wrap cell-code">1698</td>
+<td class="cell-wrap cell-code">2</td>
+<td class="cell-wrap">紐交所 ADR，港股上市</td>
+<td class="cell-wrap">20-F：每張 ADS 代表 2 股 A 類普通股。</td>
+</tr>
+<tr>
+<td class="cell-wrap">理想汽車</td>
+<td class="cell-wrap cell-code">LI</td>
+<td class="cell-wrap cell-code">2015</td>
+<td class="cell-wrap cell-code">2</td>
+<td class="cell-wrap">納斯達克 ADR，港股上市</td>
+<td class="cell-wrap">2025 年 12 月 31 日 20-F：每張 ADS 代表 2 股 A 類普通股。</td>
+</tr>
+<tr>
+<td class="cell-wrap">小鵬汽車</td>
+<td class="cell-wrap cell-code">XPEV</td>
+<td class="cell-wrap cell-code">9868</td>
+<td class="cell-wrap cell-code">2</td>
+<td class="cell-wrap">紐交所 ADR，港股上市</td>
+<td class="cell-wrap">2025 年 12 月 31 日 20-F：每張 ADS 代表 2 股 A 類普通股。</td>
+</tr>
+<tr>
+<td class="cell-wrap">蔚來</td>
+<td class="cell-wrap cell-code">NIO</td>
+<td class="cell-wrap cell-code">9866</td>
+<td class="cell-wrap cell-code">1</td>
+<td class="cell-wrap">紐交所 ADR，港股上市</td>
+<td class="cell-wrap">2025 年 12 月 31 日 20-F：每張 ADS 代表 1 股 A 類普通股。</td>
+</tr>
+<tr>
+<td class="cell-wrap">貝殼</td>
+<td class="cell-wrap cell-code">BEKE</td>
+<td class="cell-wrap cell-code">2423</td>
+<td class="cell-wrap cell-code">3</td>
+<td class="cell-wrap">紐交所 ADR，港股上市</td>
+<td class="cell-wrap">2025 年 12 月 31 日 20-F：每張 ADS 代表 3 股 A 類普通股。</td>
+</tr>
+<tr>
+<td class="cell-wrap">華住集團<br/>（H World）</td>
+<td class="cell-wrap cell-code">HTHT</td>
+<td class="cell-wrap cell-code">1179</td>
+<td class="cell-wrap cell-code">10</td>
+<td class="cell-wrap">納斯達克 ADR，港股上市</td>
+<td class="cell-wrap">20-F：每張 ADS 代表 10 股普通股。英文名稱為 H World Group Limited。</td>
+</tr>
+<tr>
+<td class="cell-wrap">百勝中國</td>
+<td class="cell-wrap cell-code">YUMC</td>
+<td class="cell-wrap cell-code">9987</td>
+<td class="cell-wrap cell-code">1（普通股，非 ADR）</td>
+<td class="cell-wrap">紐交所與港股同一普通股，可互換</td>
+<td class="cell-wrap">美國註冊公司，年報為 10-K。YUMC 與 9987 是同一普通股，不是 ADR，按 1 對 1 對盤。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="calc-hint">換股比例取自各公司最新年報或官方投資者資料，2026 年 12 月 2 日核對。PDD、IQ 等只有美國上市、沒有港股對盤的股份未列入本表。比例或上市地位如有變更，以公司最新公告為準。</p>
+<header class="sh" id="fun-facts">
+<h2>四、冷知識與大事件<span>Fun facts</span></h2>
+</header>
+<ol class="timeline">
+<li><span class="yr">2013</span><span class="cap">4 月 8 日<br/>推出恒指夜市</span></li>
+<li><span class="yr">2014</span><span class="cap">9 月 19 日<br/>阿里美股上市</span></li>
+<li><span class="yr">2019</span><span class="cap">11 月 26 日<br/>阿里港股上市</span></li>
+<li><span class="yr">2024</span><span class="cap">8 月 28 日<br/>阿里轉雙重主要上市</span></li>
+<li><span class="yr">2026</span><span class="cap">7 月 20 日<br/>夜期改 17:00 開市</span></li>
+<li><span class="yr">2026</span><span class="cap">12 月 6 日<br/>Arca 通宵盤開通</span></li>
+</ol>
+<div class="fact-grid">
+<article class="fact-card">
+<p class="fact-stat">17:00</p>
+<h3>夜期開市提早了 15 分鐘，休息只剩 30 分鐘</h3>
+<p>港交所在 2026 年 4 月 21 日通告 MO/DT/100/26 提出，把所有 T+1 產品的開市提早 15 分鐘；6 月 25 日通告 MO/DT/156/26 確認，由 7 月 20 日的 T+1 時段起生效。恒指等第二組產品由 17:15–03:00 改為 17:00–03:00，日盤 16:30 收市後只休息 30 分鐘。</p>
+</article>
+<article class="fact-card">
+<p class="fact-stat">±6%</p>
+<h3>同一日，T+1 價格限制也由 ±5% 放寬到 ±6%</h3>
+<p>MO/DT/156/26 一併確認，指定股票指數期貨（包括恒生系列，不包括恒生生物科技指數期貨）的 T+1 價格限制由 ±5% 調整為 ±6%，期權暫停機制的百分比亦同步更新。看夜期「去到頂」時，要用新的限制，不要再沿用舊的 5%。</p>
+</article>
+<article class="fact-card">
+<p class="fact-stat">2013</p>
+<h3>恒指夜市並不是近年才有，最初只交易到 23:00</h3>
+<p>港交所在 2013 年 4 月 8 日推出恒指期貨夜市交易，當時時段是 17:00 至 23:00。其後才逐步延長至凌晨，並形成今日的 T+1 機制。2026 年這次改動，是在已經去到 03:00 的基礎上，把開市重新提前回 17:00，縮短與日盤的空隙。</p>
+</article>
+<article class="fact-card">
+<p class="fact-stat">TCEHY</p>
+<h3>騰訊美股是無主辦 OTC ADR，流動性遠薄過 0700</h3>
+<p>TCEHY 按 1 對 1 對應港股 0700，但屬於無主辦 ADR，在場外市場交易，並非騰訊在紐約的主辦上市。市場深度、報價點差和券商覆蓋都明顯不如港股正股，也不如 BABA、JD 那些在紐交所或納斯達克主辦上市的 ADR。用 TCEHY 推斷騰訊開市，要比用 9988 對阿里更小心。</p>
+</article>
+<article class="fact-card">
+<p class="fact-stat">YUMC</p>
+<h3>百勝中國不是 ADR，而是同一隻普通股兩地上市</h3>
+<p>YUMC 與 9987 是同一類普通股，公司在美國註冊，年報是 Form 10-K 而不是 20-F。兩地股份理論上 1 對 1 可互換，折算時不用再除以 N，這與阿里、京東那種「一張存款證對多股」的結構不同。看到「1 對 1」時，先分清是 ADR 比例，還是普通股本身。</p>
+</article>
+<article class="fact-card">
+<p class="fact-stat">12/06</p>
+<h3>Arca 通宵盤疊在港股日盤，不是補深夜空隙</h3>
+<p>紐交所 Arca 通宵時段由 2026 年 12 月 6 日起開通，21:00 至翌日 04:00 美東時間，冬令正正是香港 10:00 至 17:00。它讓美國上市股票和 ADR 在亞洲日間也可交易，並不是用來填補 03:00 至 09:15 那一段。截至 12 月 2 日，這項安排尚未生效，只宜提前理解，不宜當成已經可買賣的時段。</p>
+</article>
+</div>
+<header class="sh" id="faq">
+<h2>五、常見問題<span>FAQ</span></h2>
+</header>
+<div class="faq">
+<details>
+<summary>恒指夜期同黑期有咩分別？</summary>
+<div class="ans"><p>恒指夜期是港交所上市、HKCC 結算的 T+1 交易時段，2026 年 7 月 20 日起為每日 17:00 至翌日 03:00（香港時間），與日盤是同一張受規管期貨合約。黑期通常是指經紀商的場外差價合約（例如部分平台的 HS50），不是交易所合約，也不是 HKCC 結算，交易時間、點差和週末安排由平台決定，尤其在 03:00 之後點差往往較闊。看官方隔夜基準應以夜期為準，黑期只宜作為場外參考。</p></div>
+</details>
+<details>
+<summary>ADR 折溢價點計？公式係咩？</summary>
+<div class="ans"><p>先確認 1 張 ADR 等於多少股港股（N），再用公式：隱含港股價（港元）= ADR 美元價 × 美元兌港元匯率 ÷ N。折溢價 = 隱含港股價 ÷ 港股上日收市價 − 1。正數是溢價（美國較貴），負數是折讓（美國較平）。例如 1 對 8 的阿里巴巴，若 ADR 報 80 美元、匯率 7.78，隱含價是 77.80 港元；若 9988 上日收市 78.00 港元，即折讓約 0.26%。百勝中國（YUMC／9987）是普通股不是 ADR，一般按 1 對 1 比較。</p></div>
+</details>
+<details>
+<summary>隔夜美股升或跌，港股開市一定跟？</summary>
+<div class="ans"><p>不一定。夜期 03:00 收市後，美股常規還有約兩小時，盤後還可能公布業績或重大消息，這些都未必已經反映在夜期收市價。單一股份的 ADR 走勢也可以與恒指期貨分道揚鑣；溢價或折讓較深時，開市更不一定完全跟足隔夜美元價。較穩妥的做法是同時看夜期收市、主要 ADR 折算後的隱含港元價，以及開市前時段 09:00–09:20 的競價盤，再在 09:30 後到港股異動頁核對實際裂口。</p></div>
+</details>
+<details>
+<summary>點解騰訊 TCEHY 流動性差過 0700？</summary>
+<div class="ans"><p>TCEHY 是無主辦（unsponsored）OTC ADR，按 1 對 1 對應港股 0700，但並非騰訊在美國交易所的主辦上市。場外市場的掛牌、做市和券商覆蓋都較少，買賣盤較薄、點差較闊，部分香港券商甚至不提供這隻代碼。要看騰訊隔夜氣氛，TCEHY 只宜作為參考，其代表性通常不如 BABA、JD 等在紐交所或納斯達克主辦上市、成交更深的 ADR。</p></div>
+</details>
+<details>
+<summary>美國冬令同夏令，對港人睇盤有咩分別？</summary>
+<div class="ans"><p>港交所現貨和期貨時段都以香港時間標示，不隨美國或英國夏令時間移動，所以夜期全年都是 17:00–03:00。會移動的是美股：十二月冬令（EST，相差 13 小時）常規時段是 22:30–05:00 香港時間；夏令（EDT，相差 12 小時）則提早一小時，變成 21:30–04:00。盤前、盤後同樣整體平移一小時。每年三月、十一月調時前後，最容易把 ADR 的開收市看錯一小時。</p></div>
+</details>
+<details>
+<summary>港股開市競價時段應該點用隔夜 ADR 同夜期？</summary>
+<div class="ans"><p>09:00–09:15 可以輸入、修改或取消競價盤，是把隔夜夜期和已折算的 ADR 隱含價，轉成開市掛盤的主要窗口；09:15–09:20 不可再改盤或取消，09:20–09:22 隨機對盤。開市前時段覆蓋股票、ETF 等，但不包括窩輪和牛熊證。若消息是在夜期 03:00 之後、甚至美股盤後才出現，競價階段的參考意義會比單純「跟夜期收市」更大。News Chart 每朝 9 點前的早報，正是為這段時間整理隔夜美股、ADR 與夜期的重點。</p></div>
+</details>
+</div>
+<header class="sh" id="sources">
+<h2>六、資料來源<span>Sources</span></h2>
+</header>
+<p>以下來源均在 2026 年 12 月 2 日（香港時間）核對。交易時段如遇惡劣天氣、假期或交易所特別安排，以港交所及相關交易所當日公布為準。本頁只作研究與教育用途，並非投資建議。</p>
+<div class="table-wrap no-xscroll">
+<table class="table sources review-table" id="sources-table">
+<thead>
+<tr>
+<th class="cell-wrap">資料</th>
+<th class="cell-wrap">來源</th>
+<th class="cell-wrap">截至／文件日期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-wrap">T+1 開市提早 15 分鐘、取消英美共同銀行假期關閉</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/HKFE/2026/MO_DT_100_26_e.pdf">港交所通告 MO/DT/100/26</a></td>
+<td class="cell-wrap">2026-04-21</td>
+</tr>
+<tr>
+<td class="cell-wrap">確認 2026-07-20 推出，T+1 價格限制放寬至 ±6%</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/HKFE/2026/MO_DT_156_26_e.pdf">港交所通告 MO/DT/156/26</a></td>
+<td class="cell-wrap">2026-06-25</td>
+</tr>
+<tr>
+<td class="cell-wrap">規則修訂：恒指期貨時段改為 17:00–03:00，半日市安排</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/HKFE/2026/029_26_HKFE_AHT_e.pdf">港交所通告 LSD/029/2026</a></td>
+<td class="cell-wrap">2026-06-25</td>
+</tr>
+<tr>
+<td class="cell-wrap">恒指及小型恒指期貨合約摘要：時段、到期日、每點 50／10 港元</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Products/Listed-Derivatives/Equity-Index/Hang-Seng-Index-(HSI)/Hang-Seng-Index-Futures/HSI-Futures-and-Options,-Min-HSI-Futures-and-Option-Information-Sheet/HKEX_factsheet_HSI_2026_EN.pdf">HKEX Hang Seng Index Futures and Options Factsheet 2026</a></td>
+<td class="cell-wrap">2026 年簡介，2026-12-02 核對（已反映 17:00 開市）</td>
+</tr>
+<tr>
+<td class="cell-wrap">T+1 各產品組別開市時間（第二組 17:00–03:00）</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/Services/Trading/Derivatives/Overview/Trading-Mechanism/After-Hours-Trading?sc_lang=en">港交所 After-Hours Trading 專頁</a></td>
+<td class="cell-wrap">頁面註明 Effective 20 July 2026</td>
+</tr>
+<tr>
+<td class="cell-wrap">恒指期貨產品頁合約摘要</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/Products/Listed-Derivatives/Equity-Index/Hang-Seng-Index-(HSI)/Hang-Seng-Index-Futures?sc_lang=en">港交所 Hang Seng Index Futures 頁</a></td>
+<td class="cell-wrap">Updated 20 Jul 2026</td>
+</tr>
+<tr>
+<td class="cell-wrap">現貨市場連續交易及收市競價時段</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/Services/Trading-hours-and-Severe-Weather-Arrangements/Trading-Hours/Securities-Market?sc_lang=en">港交所證券市場交易時段</a></td>
+<td class="cell-wrap">頁面註明 Updated 16 Sep 2017；2026-12-02 核對仍適用</td>
+</tr>
+<tr>
+<td class="cell-wrap">開市前時段：09:00–09:15、09:15–09:20、09:20–09:22、阻塞至 09:30</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/Global/Exchange/FAQ/Securities-Market/Trading/Pre_opening-Session?sc_lang=en">港交所 Pre-opening Session FAQ</a></td>
+<td class="cell-wrap">2026-12-02 核對</td>
+</tr>
+<tr>
+<td class="cell-wrap">紐交所假期、常規及延長交易時段</td>
+<td class="cell-wrap"><a href="https://www.nyse.com/markets/hours-calendars">NYSE Holidays &amp; Trading Hours</a></td>
+<td class="cell-wrap">2026-12-02 核對</td>
+</tr>
+<tr>
+<td class="cell-wrap">NYSE Arca 通宵時段 21:00–04:00 ET，2026-12-06 起生效</td>
+<td class="cell-wrap"><a href="https://www.nyse.com/publicdocs/nyse/markets/nyse-arca/rule-interpretations/2026/Extended_Hours_Trading_(Arca_Equities)_(11.10.2026).pdf">NYSE Arca Regulatory Memo RM-26-08</a>；<a href="https://www.nyse.com/publicdocs/nyse/NYSE_Extended_Hours_Trading_FAQ.pdf">Extended-Hours Trading FAQ</a></td>
+<td class="cell-wrap">備忘錄 2026-11-10；FAQ 更新於 2026 年 11 月</td>
+</tr>
+<tr>
+<td class="cell-wrap">各股 ADR／普通股換股比例</td>
+<td class="cell-wrap">阿里巴巴、京東、網易、百度、滙豐、嗶哩嗶哩、騰訊音樂、理想、小鵬、蔚來、貝殼、華住 Form 20-F 或公司 IR；騰訊 TCEHY 為 OTC Markets／存託銀行資料；百勝中國為 Form 10-K 及公司說明</td>
+<td class="cell-wrap">各最新年報年度（多為截至 2025-12-31 或 2026-03-31），2026-12-02 核對</td>
+</tr>
+<tr>
+<td class="cell-wrap">恒指夜市推出日期</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/News/News-Release/2013/130214news?sc_lang=en">港交所 2013 年 2 月 14 日新聞稿：8 April 2013 推出 After-Hours Futures Trading</a></td>
+<td class="cell-wrap">2013-02-14 公布，2013-04-08 推出</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<aside class="toc-side">
+<div class="toc-card">
+<p class="toc-k">本文目錄</p>
+<nav>
+<a href="#tldr">重點摘要</a>
+<a href="#what">三種工具</a>
+<a href="#hours">24 小時時段</a>
+<a href="#calc-sec">折溢價試算</a>
+<a href="#fun-facts">冷知識與大事件</a>
+<a href="#faq">常見問題</a>
+<a href="#sources">資料來源</a>
+</nav>
+</div>
+</aside>
+</div>
+
+    <div class="nl-slot">
+      <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
+        <div class="nl-card-in">
+          <p class="nl-eye">News Chart · NEWSLETTER</p>
+          <h2 id="nl-heading">每朝 9 點前，港美股早報直送信箱</h2>
+          <p class="nl-lead">News Chart — 隔夜美股、港股盤前、經濟數據與異動股，5 分鐘掌握開市前重點。</p>
+          <form class="nl-form" action="https://buttondown.com/api/emails/embed-subscribe/news-chart" method="post">
+            <label class="nl-sr" for="nl-email">Email</label>
+            <input id="nl-email" class="nl-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="200" placeholder="Email" spellcheck="false">
+            <input type="hidden" name="embed" value="1">
+            <button type="submit">免費訂閱</button>
+          </form>
+          <p class="nl-fine">免費 · 隨時取消 · 由 <a href="https://buttondown.com/news-chart">Buttondown</a> 寄送</p>
+          <p class="nl-disc">本報僅供參考，不構成投資建議</p>
+        </div>
+      </aside>
+    </div>
+</div>
