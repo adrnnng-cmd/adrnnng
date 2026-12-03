@@ -167,7 +167,9 @@ test('assemble-deploy writes the sitemap from the merged news tree', async () =>
     assert.match(home, /property="og:site_name" content="News Chart"/);
     assert.match(home, /rel="canonical" href="https:\/\/news-chart\.com\/"/);
     assert.match(home, /property="og:url" content="https:\/\/news-chart\.com\/"/);
-    assert.match(home, /News Chart by ADRRR/);
+    assert.match(home, /name="description" content="港股美股早報，每朝 9 點前。News Chart — 訂閱電郵，追蹤盤前重點、政治人物持股與回測工具。"/);
+    assert.match(home, /"author":\{"@type":"Organization","name":"News Chart"\}/);
+    assert.doesNotMatch(home, /News Chart by ADRRR|name="twitter:site"/);
     const archive = await readFile(join(out, 'news/index.html'), 'utf8');
     assert.match(archive, /<title>港股美股盤前早報往期 — News Chart<\/title>/);
     assert.match(archive, /property="og:title" content="港股美股盤前早報往期 — News Chart"/);

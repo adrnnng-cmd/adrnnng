@@ -14,7 +14,7 @@ import { PRODUCT_NAME } from './seo-meta.mjs';
 
 export const HOME_H1 = '港股美股盤前早報';
 export const HOME_TITLE = `港股美股盤前早報｜${PRODUCT_NAME}`;
-export const HOME_DESCRIPTION = `港股美股早報，每朝 9 點前。${PRODUCT_NAME} by ADRRR — 訂閱電郵，追蹤盤前重點、政治人物持股與回測工具。`;
+export const HOME_DESCRIPTION = `港股美股早報，每朝 9 點前。${PRODUCT_NAME} — 訂閱電郵，追蹤盤前重點、政治人物持股與回測工具。`;
 export const ARCHIVE_TITLE = '港股美股盤前早報往期 — News Chart';
 export const ARCHIVE_DESCRIPTION = '港股美股盤前早報往期全文，涵蓋隔夜美股、港股盤前、經濟數據與異動股。港股美股早報，每朝 9 點前。News Chart by ADRRR。';
 

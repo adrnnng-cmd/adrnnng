@@ -68,7 +68,7 @@ export function footerInner(reg) {
   return [
     '<div class="wrap">',
     '  <div class="row">',
-    `    <span>${esc(reg.site.owner)} · Hong Kong · ${esc(reg.site.name)}</span>`,
+    `    <span>${esc(reg.site.name)} · Hong Kong</span>`,
     `    <span>${sectionLinkHtml(reg)}</span>`,
     '  </div>',
     `  <div class="site-links">${publicLinkAnchors()}</div>`,

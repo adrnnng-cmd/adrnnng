@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { buildSitemaps } from '../sitemap.mjs';
 import { collectFeedItems, renderFeed, writeNewsFeed } from '../news-feed.mjs';
-import { LOGO, articlePublishedTime, siteGraph, stampHtml } from '../seo-meta.mjs';
+import { LOGO, SITE_ORIGIN, articlePublishedTime, siteGraph, stampHtml, usesPublicAuthor } from '../seo-meta.mjs';
 
 const root = new URL('../..', import.meta.url).pathname;
 
@@ -184,16 +184,23 @@ test('news titles cannot put forbidden XML characters into the sitemap', async (
   assert.doesNotMatch(built.files['news-sitemap.xml'], /\u0001/);
 });
 
-test('committed key pages carry the site graph, locale, twitter site, and root favicon', async () => {
+test('committed key pages carry the site graph, locale, and root favicon', async () => {
   for (const rel of ['index.html', 'backtest/index.html', 'politician-tracker/index.html']) {
     const html = await readFile(join(root, rel), 'utf8');
     assert.match(html, /property="og:locale" content="zh_HK"/, rel);
-    assert.match(html, /name="twitter:site" content="@adrnnng"/, rel);
     assert.match(html, /id="adrnnng-site"/, rel);
     assert.match(html, /"@type":"Organization"/, rel);
     assert.match(html, /"@type":"WebSite"/, rel);
     assert.doesNotMatch(html, /SearchAction|FAQPage/, rel);
   }
+  for (const rel of ['index.html', 'backtest/index.html']) {
+    const html = await readFile(join(root, rel), 'utf8');
+    assert.doesNotMatch(html, /name="twitter:site"/, rel);
+    assert.match(html, /"author":\{"@type":"Organization","name":"News Chart"\}/, rel);
+  }
+  const tracker = await readFile(join(root, 'politician-tracker/index.html'), 'utf8');
+  assert.match(tracker, /name="twitter:site" content="@adrnnng"/);
+  assert.match(tracker, /"author":\{"@type":"Organization","name":"ADRRR"\}/);
   const home = await readFile(join(root, 'index.html'), 'utf8');
   assert.match(home, /application\/rss\+xml/);
   assert.match(home, /https:\/\/news-chart\.com\/news\/feed\.xml/);
@@ -201,4 +208,42 @@ test('committed key pages carry the site graph, locale, twitter site, and root f
   const brand = await readFile(join(root, 'assets/brand/favicon.ico'));
   assert.ok(icon.equals(brand));
   assert.ok(icon.length > 100);
+});
+
+test('home and backtest public metadata name News Chart and omit twitter:site', async () => {
+  const homeDescription = '港股美股早報，每朝 9 點前。News Chart — 訂閱電郵，追蹤盤前重點、政治人物持股與回測工具。';
+  const backtestDescription = '免費線上回測港股、美股及恒指期貨（1分、5分、30分、1小時）策略，支援 TD Sequential 與 ATR SuperTrend，即時檢視走勢圖、收益曲線與交易紀錄。';
+  const home = await readFile(join(root, 'index.html'), 'utf8');
+  const backtest = await readFile(join(root, 'backtest/index.html'), 'utf8');
+  assert.equal(home.split(`content="${homeDescription}"`).length - 1, 3);
+  assert.equal(backtest.split(`content="${backtestDescription}"`).length - 1, 3);
+  assert.match(home, /<title>港股美股盤前早報｜News Chart<\/title>/);
+  assert.match(home, /property="og:title" content="港股美股盤前早報｜News Chart"/);
+  assert.match(home, /name="twitter:title" content="港股美股盤前早報｜News Chart"/);
+  assert.match(home, /<h1 id="report-lead"><a href="\/news\/\d{8}\/">港股美股盤前早報<\/a><\/h1>/);
+  assert.match(home, /<span>News Chart · Hong Kong<\/span>/);
+  assert.match(backtest, /<title>港股美股策略回測｜恒指期貨 SuperTrend 與 TD Sequential — News Chart<\/title>/);
+  assert.match(backtest, /property="og:title" content="港股美股策略回測｜恒指期貨 SuperTrend 與 TD Sequential — News Chart"/);
+  assert.match(backtest, /name="twitter:title" content="港股美股策略回測｜恒指期貨 SuperTrend 與 TD Sequential — News Chart"/);
+  assert.match(backtest, /<h1 id="run-title">港股美股策略回測 <small>Backtest<\/small><\/h1>/);
+  for (const html of [home, backtest]) {
+    assert.match(html, /id="adrnnng-site"/);
+    assert.doesNotMatch(html, /name="twitter:site"|News Chart by ADRRR|爭取|\bADRRR\b/);
+    const site = JSON.parse(/<script type="application\/ld\+json" id="adrnnng-site">([\s\S]*?)<\/script>/.exec(html)[1]);
+    const website = site['@graph'].find((node) => node['@type'] === 'WebSite');
+    const org = site['@graph'].find((node) => node['@type'] === 'Organization');
+    assert.equal(org.name, 'News Chart');
+    assert.deepEqual(website.author, { '@type': 'Organization', name: 'News Chart' });
+  }
+  assert.match(backtest, /id="adrnnng-breadcrumb"/);
+  assert.equal(stampHtml(home, { kind: 'home' }), home);
+  assert.equal(stampHtml(backtest, { kind: 'section', crumb: '策略回測', url: `${SITE_ORIGIN}/backtest/` }), backtest);
+  assert.equal(usesPublicAuthor('home', ''), true);
+  assert.equal(usesPublicAuthor('section', `${SITE_ORIGIN}/backtest/`), true);
+  assert.equal(usesPublicAuthor('section', `${SITE_ORIGIN}/politician-tracker/`), false);
+  assert.equal(usesPublicAuthor('archive', ''), false);
+  assert.equal(siteGraph()['@graph'][1].author.name, 'ADRRR');
+  const tracker = await readFile(join(root, 'politician-tracker/index.html'), 'utf8');
+  assert.equal(stampHtml(tracker, { kind: 'section', crumb: '美國國會議員持股追蹤', url: `${SITE_ORIGIN}/politician-tracker/` }), tracker);
+  assert.match(tracker, /name="twitter:site" content="@adrnnng"/);
 });

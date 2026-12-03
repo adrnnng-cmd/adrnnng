@@ -22,14 +22,15 @@ test('current pages use the News Chart wordmark and keep the live host', () => {
   assert.match(home, /property="og:site_name" content="News Chart"/);
   assert.match(home, /property="og:title" content="港股美股盤前早報｜News Chart"/);
   assert.match(home, /name="twitter:title" content="港股美股盤前早報｜News Chart"/);
-  assert.match(home, /News Chart by ADRRR/);
+  assert.match(home, /港股美股早報，每朝 9 點前。News Chart — 訂閱電郵，追蹤盤前重點、政治人物持股與回測工具。/);
+  assert.doesNotMatch(home, /News Chart by ADRRR|name="twitter:site"|ADRRR/);
   assert.match(home, /rel="canonical" href="https:\/\/news-chart\.com\/"/);
   assert.match(home, /property="og:url" content="https:\/\/news-chart\.com\/"/);
-  assert.match(home, /name="twitter:site" content="@adrnnng"/);
   assert.match(home, /id="adrnnng-site"/);
   assert.match(home, /"name":"News Chart"/);
   assert.match(home, /"url":"https:\/\/news-chart\.com\/"/);
-  assert.match(home, /"name":"ADRRR"/);
+  assert.match(home, /"author":\{"@type":"Organization","name":"News Chart"\}/);
+  assert.match(home, /<span>News Chart · Hong Kong<\/span>/);
   assert.match(home, /aria-label="News Chart home"/);
   assert.match(home, /src="\/assets\/brand\/news-chart-white\.svg"/);
   assert.match(home, /title="News Chart Morning Report"/);
@@ -48,6 +49,8 @@ test('current pages use the News Chart wordmark and keep the live host', () => {
   assert.match(backtest, /rel="canonical" href="https:\/\/news-chart\.com\/backtest\/"/);
   assert.match(backtest, /property="og:url" content="https:\/\/news-chart\.com\/backtest\/"/);
   assert.match(backtest, /src="\/assets\/brand\/news-chart-white\.svg"/);
+  assert.match(backtest, /"author":\{"@type":"Organization","name":"News Chart"\}/);
+  assert.doesNotMatch(backtest, /News Chart by ADRRR|name="twitter:site"|ADRRR/);
 
   const tracker = read('politician-tracker/index.html');
   assert.match(tracker, /<title>美國國會議員持股追蹤｜政治人物交易動向（STOCK Act） — News Chart<\/title>/);
@@ -82,7 +85,8 @@ test('shared chrome reads the registry name and does not draw the old wordmark',
   const home = read('assets/js/home.js');
   const card = read('assets/js/newsletter.js');
   assert.match(site, /news-chart-white\.svg/);
-  assert.match(site, /reg\.site\.owner/);
+  assert.match(read('assets/js/chrome-html.js'), /\$\{esc\(reg\.site\.name\)\} · Hong Kong/);
+  assert.doesNotMatch(read('assets/js/chrome-html.js'), /reg\.site\.owner/);
   assert.doesNotMatch(site, /adrrr-wordmark/);
   assert.match(home, /reg\?\.site\?\.name/);
   assert.match(card, /eyebrow: 'News Chart · NEWSLETTER'/);
@@ -109,7 +113,7 @@ test('domain files, price data, and News Analyst stampers stay on the old contra
 
   assert.equal(PRODUCT_NAME, 'News Chart');
   assert.equal(HOME_TITLE, '港股美股盤前早報｜News Chart');
-  assert.equal(HOME_DESCRIPTION, '港股美股早報，每朝 9 點前。News Chart by ADRRR — 訂閱電郵，追蹤盤前重點、政治人物持股與回測工具。');
+  assert.equal(HOME_DESCRIPTION, '港股美股早報，每朝 9 點前。News Chart — 訂閱電郵，追蹤盤前重點、政治人物持股與回測工具。');
   assert.equal(ARCHIVE_TITLE, '港股美股盤前早報往期 — News Chart');
   assert.equal(ARCHIVE_DESCRIPTION, '港股美股盤前早報往期全文，涵蓋隔夜美股、港股盤前、經濟數據與異動股。港股美股早報，每朝 9 點前。News Chart by ADRRR。');
   assert.equal(RSS_TITLE, 'News Chart Morning Report');

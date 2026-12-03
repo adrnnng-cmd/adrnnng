@@ -210,8 +210,8 @@ for (const [file, canonical] of indexable) {
     if (!html.includes(`name="${name}"`)) err(`${file}: missing ${name}`);
   }
   if (!html.includes('property="og:locale" content="zh_HK"')) err(`${file}: missing og:locale zh_HK`);
-  // /movers/ omits twitter:site. Every other indexable page still names @adrnnng.
-  if (file === 'movers/index.html') {
+  // /, /backtest/, and /movers/ omit twitter:site. Every other indexable page still names @adrnnng.
+  if (file === 'index.html' || file === 'backtest/index.html' || file === 'movers/index.html') {
     if (/name="twitter:site"/i.test(html)) err(`${file}: must not set twitter:site`);
   } else if (!html.includes('name="twitter:site" content="@adrnnng"')) {
     err(`${file}: missing twitter:site @adrnnng`);
