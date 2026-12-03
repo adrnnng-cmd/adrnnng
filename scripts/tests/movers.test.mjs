@@ -274,6 +274,35 @@ test('page copy is Traditional Chinese: no simplified-only characters', () => {
   }
 });
 
+test('movers public metadata is the approved Traditional Chinese copy', () => {
+  const html = read('movers/index.html');
+  const title = '港股異動｜升跌幅與近似影響度觀察 — News Chart';
+  const description = '查看今日港股升幅榜、跌幅榜與板塊熱力圖，涵蓋恒生指數、恒生科技指數成分股與港股全市場。資料為更新快照並在頁面標示時間，並非即時串流。';
+  assert.equal((html.match(/<title>([^<]*)<\/title>/g) || []).length, 1);
+  assert.match(html, new RegExp(`<title>${title}</title>`));
+  assert.match(html, new RegExp(`property="og:title" content="${title}"`));
+  assert.match(html, new RegExp(`name="twitter:title" content="${title}"`));
+  assert.equal((html.match(new RegExp(title, 'g')) || []).length, 3);
+  assert.match(html, /<h1>港股異動｜升跌幅與近似影響度觀察<\/h1>/);
+  assert.doesNotMatch(html, /<h1>[^<]*<small>Movers<\/small>/);
+  assert.equal((html.match(/name="description" content="([^"]*)"/g) || []).length, 1);
+  assert.match(html, new RegExp(`<meta name="description" content="${description}">`));
+  assert.match(html, new RegExp(`<meta property="og:description" content="${description}">`));
+  assert.match(html, new RegExp(`<meta name="twitter:description" content="${description}">`));
+  assert.equal(html.split(`content="${description}"`).length - 1, 3);
+  assert.match(html, /<span>作者：News Chart<\/span>/);
+  assert.doesNotMatch(html, /作者：ADRRR|News Chart by ADRRR|name="twitter:site"|爭取/);
+  assert.match(html, /id="adrnnng-breadcrumb"/);
+  assert.match(html, /id="adrnnng-site"/);
+  const site = JSON.parse(/<script type="application\/ld\+json" id="adrnnng-site">([\s\S]*?)<\/script>/.exec(html)[1]);
+  const website = site['@graph'].find((node) => node['@type'] === 'WebSite');
+  const org = site['@graph'].find((node) => node['@type'] === 'Organization');
+  assert.equal(org.name, 'News Chart');
+  assert.equal(org['@id'], 'https://news-chart.com/#organization');
+  assert.deepEqual(website.author, { '@type': 'Organization', name: 'News Chart' });
+  assert.equal(website.publisher['@id'], 'https://news-chart.com/#organization');
+});
+
 test('page markup carries the shared chrome, brand mark, author and required labels', () => {
   const html = read('movers/index.html');
   assert.match(html, /<title>港股異動｜升跌幅與近似影響度觀察 — News Chart<\/title>/);
@@ -284,7 +313,8 @@ test('page markup carries the shared chrome, brand mark, author and required lab
   assert.match(html, /data-site-footer/);
   assert.match(html, /\/assets\/css\/theme\.css/);
   assert.match(html, /\/assets\/js\/site\.js/);
-  assert.match(html, /作者：ADRRR/);
+  assert.match(html, /作者：News Chart/);
+  assert.doesNotMatch(html, /作者：ADRRR/);
   assert.match(html, /HSI 恒生指數/);
   assert.match(html, /HK 港股全市場/);
   assert.match(html, /漲跌幅 × 總市值/);

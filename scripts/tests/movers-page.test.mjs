@@ -187,7 +187,7 @@ test('HK Movers renders both views without horizontal overflow at phone and desk
     assert.equal(hsi.headText, 'rgb(255, 255, 255)');
     assert.match(hsi.updated, /快照更新/);
     assert.doesNotMatch(hsi.text, /\bfutu\b|富途|\byahoo\b/i);
-    for (const label of ['HSI 恒生指數', 'HK 港股全市場', '升幅榜 Top 10', '跌幅榜 Top 10', '近似影響度', '漲跌幅 × 總市值', '作者：ADRRR']) {
+    for (const label of ['HSI 恒生指數', 'HK 港股全市場', '升幅榜 Top 10', '跌幅榜 Top 10', '近似影響度', '漲跌幅 × 總市值', '作者：News Chart']) {
       assert.ok(hsi.text.includes(label), `${width} HSI view shows ${label}`);
     }
 

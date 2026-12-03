@@ -44,9 +44,9 @@ test('Movers thumbnail is a static grid with no text or numbers (its colours are
   assert.doesNotMatch(svg, /<text|<script|https?:\/\/(?!www\.w3\.org)/);
 });
 
-test('subpage heading is Movers with the 港股異動與板塊熱力圖 subtitle; URL and canonical unchanged', () => {
+test('subpage heading is 港股異動｜升跌幅與近似影響度觀察 with the 港股異動與板塊熱力圖 subtitle; URL and canonical unchanged', () => {
   const html = read('movers/index.html');
-  assert.match(html, /<h1>港股異動 <small>Movers<\/small><\/h1>\s*<p class="subtitle">港股異動與板塊熱力圖<\/p>/);
+  assert.match(html, /<h1>港股異動｜升跌幅與近似影響度觀察<\/h1>\s*<p class="subtitle">港股異動與板塊熱力圖<\/p>/);
   assert.match(html, /<title>港股異動｜升跌幅與近似影響度觀察 — News Chart<\/title>/);
   assert.match(html, /rel="canonical" href="https:\/\/news-chart\.com\/movers\/"/);
   assert.match(html, /"name":"港股異動","item":"https:\/\/news-chart\.com\/movers\/"/);
@@ -287,7 +287,7 @@ test('home doors lay out 2x2 at 1280 and one column at 390 with no overflow, cli
     if (head.footer.length && head.tiles) break;
     await settle(250);
   }
-  assert.equal(head.h1, '港股異動 Movers');
+  assert.equal(head.h1, '港股異動｜升跌幅與近似影響度觀察');
   assert.equal(head.sub, '港股異動與板塊熱力圖');
   assert.deepEqual(head.footer, ['Backtest>/backtest/', 'Movers>/movers/', 'Politician Tracker>/politician-tracker/', 'Morning Report>/news/', 'Blog>/blog/']);
   assert.deepEqual(head.nav, ['晨報>/news/', '港股異動>/movers/', '政治人物持股動向>/politician-tracker/', '策略回測>/backtest/', 'Blog>/blog/']);

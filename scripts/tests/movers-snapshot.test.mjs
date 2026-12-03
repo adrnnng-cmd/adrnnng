@@ -23,11 +23,12 @@ const root = repoRoot();
 const read = (path) => readFile(join(root, path), 'utf8');
 
 const TITLE = '港股異動｜升跌幅與近似影響度觀察 — News Chart';
-const H1 = '<h1>港股異動 <small>Movers</small></h1>';
+const H1 = '<h1>港股異動｜升跌幅與近似影響度觀察</h1>';
 const SUBTITLE = '<p class="subtitle">港股異動與板塊熱力圖</p>';
 const CANONICAL = '<link rel="canonical" href="https://news-chart.com/movers/">';
-const DESCRIPTION = '查看今日港股升幅榜、跌幅榜與板塊熱力圖，涵蓋恒生指數、恒生科技指數成分股與港股全市場。資料為更新快照並在頁面標示時間，並非即時串流。News Chart by ADRRR。';
+const DESCRIPTION = '查看今日港股升幅榜、跌幅榜與板塊熱力圖，涵蓋恒生指數、恒生科技指數成分股與港股全市場。資料為更新快照並在頁面標示時間，並非即時串流。';
 const BREADCRUMB = '{"@type":"ListItem","position":2,"name":"港股異動","item":"https://news-chart.com/movers/"}';
+const WEBSITE_AUTHOR = '"author":{"@type":"Organization","name":"News Chart"}';
 
 const NOW = Date.parse('2026-11-30T01:41:00Z');
 
@@ -52,6 +53,13 @@ function assertLocked(html, label) {
   assert.ok(html.includes(SUBTITLE), `${label} subtitle`);
   assert.equal((html.match(/<link rel="canonical" href="https:\/\/news-chart\.com\/movers\/">/g) || []).length, 1, `${label} canonical`);
   assert.equal(html.split(`content="${DESCRIPTION}"`).length - 1, 3, `${label} description/og/twitter`);
+  assert.doesNotMatch(html, /News Chart by ADRRR/, `${label} description suffix`);
+  assert.equal((html.match(/作者：News Chart/g) || []).length, 1, `${label} author`);
+  assert.doesNotMatch(html, /作者：ADRRR/, `${label} old author`);
+  assert.doesNotMatch(html, /name="twitter:site"/, `${label} twitter:site`);
+  assert.ok(html.includes(WEBSITE_AUTHOR), `${label} website author`);
+  assert.ok(html.includes('id="adrnnng-breadcrumb"'), `${label} breadcrumb id`);
+  assert.ok(html.includes('id="adrnnng-site"'), `${label} site id`);
   assert.ok(html.includes(BREADCRUMB), `${label} breadcrumb`);
   assert.ok(html.includes('property="og:url" content="https://news-chart.com/movers/"'), `${label} og:url`);
 }
