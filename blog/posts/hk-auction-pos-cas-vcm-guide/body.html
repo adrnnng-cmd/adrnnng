@@ -1,0 +1,530 @@
+<div class="hk-playbook">
+  <nav aria-label="麵包屑" class="crumbs">
+<a href="/">首頁</a>
+<span aria-hidden="true">/</span>
+<a href="/blog/">Blog</a>
+<span aria-hidden="true">/</span>
+<span aria-current="page">港股競價與 VCM</span>
+</nav>
+<header class="hero">
+<p class="kicker">Blog · 港股競價時段／開市前競價 POS／收市競價 CAS／港股 VCM</p>
+<h1>港股開市前競價（POS）、收市競價（CAS）與 VCM 冷靜期全解</h1>
+<p class="lede">港股並不是 09:30 一開就要追價，也不是 16:00 一到就定了收市價。開市價在開市前競價時段（POS，09:00–09:30）以單一價格對盤決定；官方收市價則在收市競價時段（CAS，16:00–16:10）形成，並在 16:08–16:10 隨機收市。連續交易期間的急升急跌，港交所以市場波動調節機制（VCM）設置五分鐘冷靜期：限制的是單一證券的短暫價格區間，不是全市場停牌。</p>
+<p class="byline">News Chart · 2026 年 12 月 3 日整理 · 競價與 VCM 規則均核對至 2026 年 12 月 3 日（香港時間）</p>
+</header>
+<div class="kpi-strip">
+<div class="kpi">
+<div class="kpi-val">09:00–09:30</div>
+<div class="kpi-lab">開市前競價 POS（四個子時段）</div>
+</div>
+<div class="kpi">
+<div class="kpi-val">±15%／±5%</div>
+<div class="kpi-lab">POS／CAS 價格限制</div>
+</div>
+<div class="kpi">
+<div class="kpi-val">16:08–16:10</div>
+<div class="kpi-lab">CAS 隨機收市窗口</div>
+</div>
+<div class="kpi">
+<div class="kpi-val">±10／15／20%</div>
+<div class="kpi-lab">VCM 分層門檻（5 分鐘冷靜期）</div>
+</div>
+</div>
+<nav aria-label="本文章節" class="secnav">
+<ul>
+<li><a href="#tldr">摘要<span class="e">TL;DR</span></a></li>
+<li><a href="#tool">時段速查<span class="e">Tool</span></a></li>
+<li><a href="#pos">開市前競價<span class="e">POS</span></a></li>
+<li><a href="#orders">盤種與 IEP<span class="e">Orders</span></a></li>
+<li><a href="#cas">收市競價<span class="e">CAS</span></a></li>
+<li><a href="#vcm">VCM 冷靜期<span class="e">VCM</span></a></li>
+<li><a href="#fun-facts">冷知識<span class="e">Facts</span></a></li>
+<li><a href="#faq">常見問題<span class="e">FAQ</span></a></li>
+<li><a href="#sources">資料來源<span class="e">Sources</span></a></li>
+</ul>
+</nav>
+<div class="ed-wrap">
+<div>
+<section class="tldr" id="tldr">
+<div class="tldr-in">
+<p class="k">重點摘要 TL;DR</p>
+<p>記住三條線就夠用。第一，<strong>開市前競價（POS）</strong>名義上是 09:00–09:30，但真正可以掛盤、改盤的主要窗口是 <strong>09:00–09:15</strong>；09:15–09:20 只可新掛、不可改或取消；09:20–09:22 隨機對盤；對盤後直至 09:30 是暫停時段。競價限價盤在輸入買賣盤時段須介乎<strong>上日收市價 ±15%</strong>，其後進入更窄的第二階段限制。第二，<strong>收市競價（CAS）</strong>在全日市是 16:00–16:10：先用連續交易最後一分鐘五個按盤價的中位數定出參考價，再以<strong>參考價 ±5%</strong> 限制競價限價盤，並在 <strong>16:08–16:10 隨機收市</strong>。第三，<strong>市場波動調節機制（VCM）</strong>只在連續交易時段監察（開市後首 15 分鐘、下午收市前 20 分鐘除外），按恒生綜合大型／中型／小型股指數成份股，分別以 ±10%、±15%、±20% 觸發 5 分鐘冷靜期；冷靜期內該股仍可在固定區間內買賣，並不是停牌。</p>
+<p>開市前和收市競價都只接受<strong>競價盤（AO）</strong>與<strong>競價限價盤（ALO）</strong>，並以參考平衡價格（IEP）單一價對盤。競價盤沒有指定價格、對盤優先次序最高，但成交價在對盤前並未知；競價限價盤則設了自己可接受的上限或下限。未成交的競價盤會被取消；開市前未成交、且未偏離按盤價 5 倍或以上的競價限價盤，會轉為限價盤帶入早上連續交易。碎股不經競價自動對盤，價位與碎股板規則見<a href="/blog/hk-tick-size-odd-lots-rights-issue-guide/">最低上落價位、碎股與供股全解</a>。若開市裂口來自隔夜美股或 ADR，應先看<a href="/blog/hk-adr-black-futures-guide/">ADR 折溢價與恒指黑期</a>，再回到本頁的競價微結構，而不是把兩套工具混為一談。</p>
+<p>News Chart 的定位是「港股美股早報，每朝 9 點前」：<a href="/news/">每朝 9 點前早報</a>整理隔夜重點，就是要對上 09:00 開始的開市前競價；09:30 開出之後，則可到<a href="/movers/">港股異動</a>核對實際開市價、成交和短線波幅。以下規則均按港交所官方 FAQ 與 2026 年 10 月 31 日版交易機制文件，核對至 2026 年 12 月 3 日（香港時間）。</p>
+</div>
+</section>
+<header class="sh" id="tool">
+<h2>一、全日交易時段與競價子時段速查器<span>Session explorer</span></h2>
+</header>
+<p>港股開市時間常被說成「朝早九點半」，但價格發現其實早在 09:00 已經開始，收市價亦要等到 16:08–16:10 的隨機窗口才正式敲定。下面先把全日市的骨架列清楚，再用互動速查器逐格查看可落什麼盤、能不能改或取消、以及當時的價格限制。半日市（平安夜、除夕、農曆新年前夕）沒有下午連續交易，收市競價提前至 12:00–12:10，以下時間以全日市為準。</p>
+<div class="table-wrap no-xscroll">
+<table class="table review-table" id="hours-table">
+<thead>
+<tr>
+<th class="cell-wrap">時段</th>
+<th class="cell-wrap">全日市（香港時間）</th>
+<th class="cell-wrap">可做什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-wrap">開市前競價 POS</td>
+<td class="cell-wrap">09:00–09:30</td>
+<td class="cell-wrap">四個子時段的單一價格競價，決定開市價</td>
+</tr>
+<tr>
+<td class="cell-wrap">早上連續交易 CTS</td>
+<td class="cell-wrap">09:30–12:00</td>
+<td class="cell-wrap">限價盤等連續交易盤種；VCM 於 09:45 起監察</td>
+</tr>
+<tr>
+<td class="cell-wrap">午休</td>
+<td class="cell-wrap">12:00–13:00</td>
+<td class="cell-wrap">證券市場連續交易暫停，沒有自動對盤</td>
+</tr>
+<tr>
+<td class="cell-wrap">下午連續交易 CTS</td>
+<td class="cell-wrap">13:00–16:00</td>
+<td class="cell-wrap">VCM 於 13:15–15:40 監察；15:40 後不再觸發冷靜期</td>
+</tr>
+<tr>
+<td class="cell-wrap">收市競價 CAS</td>
+<td class="cell-wrap">16:00–16:10</td>
+<td class="cell-wrap">四個子時段的單一價格競價，決定官方收市價</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="calc-hint">交易時段取自港交所證券市場安排及 POS／CAS／VCM 官方 FAQ。惡劣天氣、假期或交易所特別安排，以港交所當日公布為準。</p>
+<aside class="calc" id="slot-tool">
+<p class="calc-k">港股競價子時段互動速查器</p>
+<p class="calc-hint" style="margin-top:0">點選全日任一子時段，即睇可輸入盤種、可否改盤或取消、價格限制與實戰提示。半日市的收市競價對應 12:00–12:10，規則相同，只是鐘點提前。</p>
+<div class="slot-groups">
+<div class="slot-group">
+<p class="slot-group-k">開市前競價 POS</p>
+<div class="slot-row" role="group" aria-label="開市前競價子時段">
+<button type="button" data-slot="pos-input" aria-pressed="true">09:00–09:15<span class="t">輸入買賣盤</span></button>
+<button type="button" data-slot="pos-nocancel" aria-pressed="false">09:15–09:20<span class="t">不可取消</span></button>
+<button type="button" data-slot="pos-random" aria-pressed="false">09:20–09:22<span class="t">隨機對盤</span></button>
+<button type="button" data-slot="pos-block" aria-pressed="false">對盤後–09:30<span class="t">暫停時段</span></button>
+</div>
+</div>
+<div class="slot-group">
+<p class="slot-group-k">連續交易 CTS</p>
+<div class="slot-row" role="group" aria-label="連續交易時段">
+<button type="button" data-slot="cts-am" aria-pressed="false">09:30–12:00<span class="t">早市連續交易</span></button>
+<button type="button" data-slot="cts-lunch" aria-pressed="false">12:00–13:00<span class="t">午休</span></button>
+<button type="button" data-slot="cts-pm" aria-pressed="false">13:00–16:00<span class="t">午市連續交易</span></button>
+</div>
+</div>
+<div class="slot-group">
+<p class="slot-group-k">收市競價 CAS</p>
+<div class="slot-row" role="group" aria-label="收市競價子時段">
+<button type="button" data-slot="cas-ref" aria-pressed="false">16:00–16:01<span class="t">參考價訂定</span></button>
+<button type="button" data-slot="cas-input" aria-pressed="false">16:01–16:06<span class="t">輸入買賣盤</span></button>
+<button type="button" data-slot="cas-nocancel" aria-pressed="false">16:06–16:08<span class="t">不可取消</span></button>
+<button type="button" data-slot="cas-random" aria-pressed="false">16:08–16:10<span class="t">隨機收市</span></button>
+</div>
+</div>
+</div>
+<div class="calc-out slot-panel" id="slot-out">
+<p class="slot-title" id="slot-title">輸入買賣盤時段 · 開市前競價 POS</p>
+<dl class="slot-dl">
+<dt>時間</dt>
+<dd id="slot-time">全日 09:00–09:15（香港時間，15 分鐘）</dd>
+<dt>可輸入盤種</dt>
+<dd id="slot-orders">只接受競價盤（AO）及競價限價盤（ALO）。限價盤、增強限價盤、特別限價盤會被拒絕。</dd>
+<dt>改盤／取消</dt>
+<dd id="slot-amend">可以輸入、修改及取消買賣盤。這是開市前唯一可以改盤或撤單的窗口。</dd>
+<dt>價格限制</dt>
+<dd id="slot-limit">競價限價盤須介乎上日收市價 ±15%（第一階段價格限制）。競價盤沒有指定價格，不受此限。</dd>
+<dt>實戰提示</dt>
+<dd id="slot-tip">隔夜若有美股或業績裂口，應在這 15 分鐘內把意向價寫進盤面，並對照參考平衡價格（IEP）及參考平衡成交量（IEV）。開市前時段不覆蓋窩輪、牛熊證、界內證、股本權證及供股權。</dd>
+</dl>
+</div>
+</aside>
+<header class="sh" id="pos">
+<h2>二、開市前競價 POS：四個子時段與兩階段 ±15%<span>Pre-opening Session</span></h2>
+</header>
+<p>開市前時段是早上連續交易之前多出來的 30 分鐘，用單一價格競價，把隔夜消息消化成一個可對盤數量最多的開市價。它涵蓋股本證券（包括預託證券、投資公司、優先股及合訂證券）、基金（包括 ETF 及 REIT）以及槓桿及反向產品；<strong>不包括</strong>債務證券、結構性產品（衍生權證、牛熊證、界內證）、股本權證及供股權。這些非開市前時段證券在 09:00–09:30 輸入的買賣盤會被拒絕。</p>
+<p>現時的四段式安排，來自 2020 年 10 月 19 日生效的開市前時段優化，設計上刻意向已經運作的收市競價靠攏：先有較寬的價格限制，再收窄；最後用兩分鐘隨機窗口對盤，而不是固定在 09:20 整對盤。</p>
+<div class="table-wrap no-xscroll">
+<table class="table review-table" id="pos-table">
+<thead>
+<tr>
+<th class="cell-wrap">子時段</th>
+<th class="cell-wrap">時間</th>
+<th class="cell-wrap">長度</th>
+<th class="cell-wrap">輸入、改盤與價格限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-wrap">輸入買賣盤時段</td>
+<td class="cell-wrap">09:00–09:15</td>
+<td class="cell-wrap">15 分鐘</td>
+<td class="cell-wrap">可輸入、修改或取消；競價限價盤須介乎上日收市價 ±15%</td>
+</tr>
+<tr>
+<td class="cell-wrap">不可取消時段</td>
+<td class="cell-wrap">09:15–09:20</td>
+<td class="cell-wrap">5 分鐘</td>
+<td class="cell-wrap">只可新輸入，不可改或取消；欲在開市前成交的新競價限價盤須介乎 09:15 最高買入價與最低賣出價</td>
+</tr>
+<tr>
+<td class="cell-wrap">隨機對盤時段</td>
+<td class="cell-wrap">09:20–09:22</td>
+<td class="cell-wrap">0–2 分鐘</td>
+<td class="cell-wrap">規則與不可取消時段相同；對盤於這兩分鐘內隨機開始，開始即結束</td>
+</tr>
+<tr>
+<td class="cell-wrap">暫停時段</td>
+<td class="cell-wrap">完成對盤後–09:30</td>
+<td class="cell-wrap">約 8–10 分鐘</td>
+<td class="cell-wrap">不可輸入、修改或取消買賣盤，直至 09:30 早上連續交易開始</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>第二階段有一條很容易被舊教學略過的規則：為了讓 09:30 開市後的買賣盤紀錄更有深度，<strong>被動的競價限價盤</strong>（買盤低於第二階段下限、賣盤高於上限）只要仍在上日收市價 ±15% 之內，系統仍會接受，但這些盤<strong>不會在開市前時段對盤</strong>。反之，若 09:15 結束時只有買盤或只有賣盤（或兩邊都沒有），第二階段限制會維持 ±15%，與第一階段相同。停牌後復牌的股票，復牌首天（不論當日有沒有成交）可獲豁免第一階段價格限制。交易所買賣產品在上市首日，會以上市日前每單位資產淨值作為開市前時段參考價，同樣適用 ±15% 限制；發行人須於上市日前一個交易日下午 5 時或之前，在披露易公布該資產淨值。</p>
+<p>對盤之後，未成交的競價盤會被 OTP-C 取消；未成交的競價限價盤，若輸入價並未偏離按盤價 5 倍或以上，會轉為限價盤，帶入早上連續交易。若開市前時段無法確立最終 IEP，該時段不會對盤，股份會等到 09:30 才在連續交易開出。</p>
+<header class="sh" id="orders">
+<h2>三、競價盤與競價限價盤，以及 IEP 點形成<span>AO, ALO and IEP</span></h2>
+</header>
+<p>開市前競價和收市競價用的是同一套盤種，與連續交易完全不同。連續交易常見的限價盤、增強限價盤、特別限價盤，在這兩段競價都會被拒絕。你只能在競價盤與競價限價盤之間做選擇。</p>
+<div class="table-wrap no-xscroll">
+<table class="table review-table" id="ao-table">
+<thead>
+<tr>
+<th class="cell-wrap">項目</th>
+<th class="cell-wrap">競價盤 AO</th>
+<th class="cell-wrap">競價限價盤 ALO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-wrap">指定價格</td>
+<td class="cell-wrap">按最終 IEP 成交</td>
+<td class="cell-wrap">有，買盤是可接受的最高價，賣盤是可接受的最低價</td>
+</tr>
+<tr>
+<td class="cell-wrap">優先次序</td>
+<td class="cell-wrap">最高：先於所有競價限價盤</td>
+<td class="cell-wrap">在競價盤之後，再按價格、然後按時間排序</td>
+</tr>
+<tr>
+<td class="cell-wrap">價格限制</td>
+<td class="cell-wrap">不適用</td>
+<td class="cell-wrap">受 POS ±15% 或 CAS ±5%，以及隨後收窄的第二階段限制約束</td>
+</tr>
+<tr>
+<td class="cell-wrap">未成交後</td>
+<td class="cell-wrap">對盤後由系統取消</td>
+<td class="cell-wrap">開市前：未偏離按盤價 5 倍或以上者，轉為限價盤帶入早上連續交易。收市競價結束後已沒有連續交易可帶入</td>
+</tr>
+<tr>
+<td class="cell-wrap">沽空</td>
+<td class="cell-wrap">不允許以競價盤沽空</td>
+<td class="cell-wrap">只可以競價限價盤進行：POS 不得低於上日收市價，CAS 不得低於參考價</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>參考平衡價格（IEP）是「如果競價就在這一刻結束，會用什麼價格對盤」的指示價，系統在競價期間持續計算；參考平衡成交量（IEV）則是按這個價格可以對盤的股數。IEP 只會在買賣盤紀錄「相交」時出現：也就是買入競價限價盤的最高買入價，等於或高於賣出競價限價盤的最低賣出價。計算時會把競價盤和競價限價盤的數量一併計算，在這個相交區間內，選出可對盤數量最多的價格；若仍有多個價格符合，再按失衡數量、買賣方向，以及最接近上日收市價（若兩價距離相同則取較高者）等規則決定。細節載於《交易所規則》第 501H 條。</p>
+<p>實戰上只需抓住兩點。第一，競價盤優先成交，但你在輸入時並不知道最終 IEP 會落在哪裡，隔夜裂口大的時候，開市價可以遠遜於自己預期。第二，若開市前時段無法確立最終 IEP，該時段不會對盤；收市競價則相反——若無法確立最終 IEP，參考價會被視為最終 IEP，並成為該證券的官方收市價。</p>
+<header class="sh" id="cas">
+<h2>四、收市競價 CAS：參考價、±5% 與 16:08–16:10 隨機收市<span>Closing Auction Session</span></h2>
+</header>
+<p>收市競價緊接下午連續交易結束之後，全日市長約 8 至 10 分鐘，目的是讓想按收市價買賣的參與者把買賣意向集中在同一個價格上。它涵蓋所有股本證券、基金（包括 ETF 及 REIT）以及槓桿及反向產品。指數收市、基金計值，以至部分衍生品結算，用的都是這段時間形成的官方收市價，而不是 16:00 的最後一筆連續交易。</p>
+<div class="table-wrap no-xscroll">
+<table class="table review-table" id="cas-table">
+<thead>
+<tr>
+<th class="cell-wrap">子時段</th>
+<th class="cell-wrap">全日市</th>
+<th class="cell-wrap">半日市</th>
+<th class="cell-wrap">輸入、改盤與價格限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-wrap">參考價訂定時段</td>
+<td class="cell-wrap">16:00–16:01</td>
+<td class="cell-wrap">12:00–12:01</td>
+<td class="cell-wrap">不可輸入、修改或取消；系統計算參考價及 ±5% 限制</td>
+</tr>
+<tr>
+<td class="cell-wrap">輸入買賣盤時段</td>
+<td class="cell-wrap">16:01–16:06</td>
+<td class="cell-wrap">12:01–12:06</td>
+<td class="cell-wrap">可輸入、修改或取消競價盤及競價限價盤；競價限價盤須介乎參考價 ±5%</td>
+</tr>
+<tr>
+<td class="cell-wrap">不可取消時段</td>
+<td class="cell-wrap">16:06–16:08</td>
+<td class="cell-wrap">12:06–12:08</td>
+<td class="cell-wrap">只可新輸入，不可改或取消；新限價須介乎當時最高買與最低賣</td>
+</tr>
+<tr>
+<td class="cell-wrap">隨機收市時段</td>
+<td class="cell-wrap">16:08–16:10</td>
+<td class="cell-wrap">12:08–12:10</td>
+<td class="cell-wrap">規則與不可取消時段相同；兩分鐘內隨機同時結束全部競價</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>參考價的算法要說清楚：系統在連續交易最後一分鐘，由 15:59:00 起每隔 15 秒拍一次按盤價，共五個數字，再取其<strong>中位數</strong>。這不是「最後一筆成交價」，也還不是收市價，只是隨後競價的錨。連續交易結束時尚未完成的買賣盤，會自動轉為競價限價盤進入收市競價；買盤高於上限、或賣盤低於下限的進取盤則會被取消。非收市競價證券也會計算並發布參考價，但這類證券在收市競價時段不能輸入或成交。</p>
+<p>隨機收市是針對 2009 年教訓而設的機制：所有收市競價證券在同一個隨機時間收市，沒有人可以準確卡在「最後一秒」去打歪收市價。對盤優先次序同樣是買賣盤種類、價格、然後時間。若最終 IEP 無法確立，參考價會被視為最終 IEP，並成為該證券的收市價。指定證券的沽空，只可以競價限價盤進行，且價格不得低於參考價。</p>
+<header class="sh" id="vcm">
+<h2>五、市場波動調節機制 VCM：不是停牌的五分鐘冷靜期<span>Volatility Control Mechanism</span></h2>
+</header>
+<p>VCM 的設計目的，是防範自動化交易或算法出錯引發的瞬間極端波動，給市場一個短暫窗口重新評估，而不是限制股份因基本因素而出現的升跌，也不是內地市場那種全日漲跌停。它只監察連續交易時段的整手盤，<strong>不適用於開市前競價和收市競價</strong>——這兩段已分別有 ±15% 與 ±5% 的價格限制。開市後首 15 分鐘、以及下午連續交易最後 20 分鐘（半日市則為早上連續交易最後 20 分鐘）也不監察；最後 20 分鐘這個安排，是因為一次冷靜期長 5 分鐘，必須在時段結束前預留空間。</p>
+<p>觸發的基準是動態的：系統持續把潛在成交價，與<strong>5 分鐘前最後一次自動配對成交價</strong>比較。只要偏離幅度超過該證券所屬組別的門檻，即時開始 5 分鐘冷靜期。冷靜期內，該股並未停牌，只是買賣必須落在以該參考價計算的固定上下限之內；5 分鐘結束後，恢復正常連續交易並重新監察。自 2021 年 3 月 29 日第二階段優化起，每隻 VCM 證券在早市或午市都<strong>沒有觸發次數上限</strong>。</p>
+<p>證券市場目前覆蓋恒生綜合大型股、中型股及小型股指數成份股，以及 SPAC 股份、SPAC 權證和合資格交易所買賣產品。成份股的增刪會在生效日同步加入或移出 VCM 名單；ETF 名單則由交易所每季檢討並以通告公布。<a href="/blog/hsi-constituents-weights/">恒指成份股</a>與<a href="/blog/hstech-constituents-weights/">恒生科技指數成份股</a>多數屬於恒生綜合大型股，適用 ±10% 門檻，但個別股份仍以港交所當日公布的 VCM 名單及所屬指數組別為準。</p>
+<div class="table-wrap no-xscroll">
+<table class="table review-table" id="vcm-table">
+<thead>
+<tr>
+<th class="cell-wrap">組別</th>
+<th class="cell-wrap">觸發門檻及冷靜期價格區間</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-wrap">恒生綜合大型股指數成份股</td>
+<td class="cell-wrap">±10%</td>
+</tr>
+<tr>
+<td class="cell-wrap">恒生綜合中型股指數成份股</td>
+<td class="cell-wrap">±15%</td>
+</tr>
+<tr>
+<td class="cell-wrap">恒生綜合小型股指數成份股</td>
+<td class="cell-wrap">±20%</td>
+</tr>
+<tr>
+<td class="cell-wrap">合資格 ETF 及 −1 倍指數反向產品</td>
+<td class="cell-wrap">±5%</td>
+</tr>
+<tr>
+<td class="cell-wrap">2 倍指數槓桿產品、−2 倍指數反向產品，以及 −1 倍個股反向產品</td>
+<td class="cell-wrap">±10%</td>
+</tr>
+<tr>
+<td class="cell-wrap">槓桿倍數高於 1 倍但不超過 1.5 倍的個股槓桿產品，以及對應的個股反向產品</td>
+<td class="cell-wrap">±15%</td>
+</tr>
+<tr>
+<td class="cell-wrap">槓桿倍數高於 1.5 倍但不超過 2 倍的個股槓桿產品，以及對應的個股反向產品</td>
+<td class="cell-wrap">±20%</td>
+</tr>
+<tr>
+<td class="cell-wrap">SPAC 股份</td>
+<td class="cell-wrap">上市首月 ±15%，其後 ±30%</td>
+</tr>
+<tr>
+<td class="cell-wrap">SPAC 權證</td>
+<td class="cell-wrap">上市首月 ±25%，其後 ±50%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="calc-hint">門檻取自港交所《香港證券市場的市場波動調節機制》2026 年 10 月 31 日版。衍生權證及牛熊證本身不是 VCM 證券；正股進入冷靜期時，相關結構性產品一般仍可繼續買賣，但發行商若對沖困難，報價可能暫時變稀、點差擴闊或未能維持最低活躍報價水平。雙櫃台證券若屬 VCM 證券，各櫃台適用同一門檻，但其中一個櫃台觸發，並不會自動觸發另一個櫃台。期貨及期權市場另有獨立的 VCM 安排，不在本篇範圍。</p>
+<header class="sh" id="fun-facts">
+<h2>六、冷知識與大事件<span>Fun facts</span></h2>
+</header>
+<ol class="timeline">
+<li><span class="yr">2008</span><span class="cap">5 月 26 日<br/>首代 CAS 推出</span></li>
+<li><span class="yr">2009</span><span class="cap">3 月 9 日<br/>滙豐跌至 $33</span></li>
+<li><span class="yr">2009</span><span class="cap">3 月 23 日<br/>暫停 CAS</span></li>
+<li><span class="yr">2016</span><span class="cap">7 月 25 日<br/>CAS 新制重啟</span></li>
+<li><span class="yr">2016</span><span class="cap">8 月 22 日<br/>推出證券 VCM</span></li>
+<li><span class="yr">2020</span><span class="cap">10 月 19 日<br/>優化 POS 生效</span></li>
+<li><span class="yr">2021</span><span class="cap">3 月 29 日<br/>VCM 不限次數</span></li>
+</ol>
+<div class="fact-grid">
+<article class="fact-card">
+<p class="fact-stat">$33</p>
+<h3>2009 年滙豐在收市競價再跌 12.5%，直接令首代 CAS 謝幕</h3>
+<p>港交所在 2008 年 5 月 26 日推出第一代收市競價，當時並沒有今日的 ±5% 上限和兩分鐘隨機收市。2009 年 3 月 9 日，滙豐由上週五收市 43.5 港元，在連續交易已跌至 37.7 港元（跌 13.3%），收市競價再跌 12.5% 至 33 港元，全日累跌 24.1%。港交所當日公布，該時段市場成交 12.5 億港元，滙豐佔 3.9154 億港元。事件觸發監管關注，港交所在 3 月 20 日確認，由 3 月 23 日起暫停證券市場收市競價，收市價改回連續交易最後一分鐘五個按盤價的中位數。</p>
+</article>
+<article class="fact-card">
+<p class="fact-stat">2016</p>
+<h3>CAS 擱置七年後重啟，隨機收市就是為了防最後一秒操控</h3>
+<p>停用七年之後，港交所在 2016 年 7 月 25 日以全新設計重啟收市競價：先用參考價鎖定 ±5% 價格限制，再在 16:08–16:10 設置隨機收市，而且所有證券在同一個隨機時間收市。這個兩分鐘窗口的用意很直接——沒有人能準確預知「最後一刻」何時到來，從而減少在尾盤數秒推高或打壓收市價的誘因。今日看到的 16:00–16:10 四段式安排，正是那次重啟留下的骨架。</p>
+</article>
+<article class="fact-card">
+<p class="fact-stat">0 次</p>
+<h3>VCM 推出後近四年從未觸發，因為藍籌很少五分鐘走 10%</h3>
+<p>證券市場 VCM 在 2016 年 8 月 22 日推出，當時只覆蓋 81 隻恒指及國指成份股，門檻一律 ±10%，而且每個交易時段每隻證券只可觸發一次。大型藍籌要在五分鐘內走超過 10%，機會本來就極低，結果由 2016 年至 2020 年 5 月擴大覆蓋之前，官方觸發紀錄是空白的。這個「有機制但從來沒用過」的情況，直接促成後來的分層門檻、擴大至恒生綜合指數，以及取消每節觸發次數上限。</p>
+</article>
+<article class="fact-card">
+<p class="fact-stat">2020</p>
+<h3>開市競價在 10 月 19 日改為與收市競價幾乎同一套邏輯</h3>
+<p>港交所在 2020 年 10 月 19 日推出優化開市前時段：加入上日收市價 ±15% 的兩階段價格限制，並把對盤改為 09:20–09:22 的隨機窗口。官方解釋是，市場已經熟悉收市競價，開市採用相近模式，有助參與者理解規則，也與不少國際交易所開、收市競價對稱的做法一致。今日 POS 的四個子時段，就是這次優化後的版本。</p>
+</article>
+<article class="fact-card">
+<p class="fact-stat">5.11 / 3.29</p>
+<h3>兩次優化之後，VCM 才變成「真的會響」的機制</h3>
+<p>2020 年 5 月 11 日第一階段優化，把覆蓋由恒指、國指擴至恒生綜合指數，並按大型、中型、小型股分層設定 ±10%、±15%、±20%。港交所官方觸發紀錄上，最早一筆出現在 2020 年 5 月 13 日。2021 年 3 月 29 日第二階段再取消每節觸發次數上限。之後，同一隻股份在同一個早上或下午時段內多次進入冷靜期，變成制度允許、也確實會發生的事。</p>
+</article>
+<article class="fact-card">
+<p class="fact-stat">12/01</p>
+<h3>覆蓋擴大後，VCM 在波動日會連續響起</h3>
+<p>以港交所官方「VCM 冷靜期觸發紀錄」為準，2026 年 12 月 1 日共錄得四次冷靜期，涉及三隻股份：卓越睿新（02687，早上及下午各一次）、天星醫療（01609）及德適－B（02526）；12 月 2 日澤景股份（02632）在早市連續觸發兩次。這些紀錄說明，今日的 VCM 不再是「備而不用」，但每次觸發仍然只是該股五分鐘內的價格區間限制，不是停牌，更不是看淡訊號本身。</p>
+</article>
+</div>
+<header class="sh" id="faq">
+<h2>七、常見問題<span>FAQ</span></h2>
+</header>
+<div class="faq">
+<details>
+<summary>開市前競價同收市競價有咩分別？</summary>
+<div class="ans"><p>兩段都是單一價格競價，只接受競價盤和競價限價盤，並以 IEP 對盤，但錨和限制不同。開市前競價（POS）是 09:00–09:30，競價限價盤先以「上日收市價 ±15%」作第一階段限制，09:15 起再收窄；若無法確立最終 IEP，該時段不會對盤。收市競價（CAS）是全日市 16:00–16:10，先用連續交易最後一分鐘五個按盤價的中位數定出參考價，再以「參考價 ±5%」限制競價限價盤，並在 16:08–16:10 隨機收市；若無法確立最終 IEP，參考價會被視為最終 IEP，並成為官方收市價。POS 沒有「參考價訂定」這一分鐘，CAS 則沒有對盤後的暫停時段。</p></div>
+</details>
+<details>
+<summary>競價盤（AO）同競價限價盤（ALO）應該點揀？</summary>
+<div class="ans"><p>競價盤沒有指定價格，對盤優先次序最高，適合接受「按開市價或收市價成交、不設自己的價格底線」的情況；代價是最終 IEP 在對盤前並未知，裂口大時可能遠遜於預期，而且未成交會被取消，不會帶入連續交易。競價限價盤設了買入最高價或賣出最低價，並受 POS ±15% 或 CAS ±5%（以及其後收窄的第二階段限制）約束；開市前未成交、且未偏離按盤價 5 倍或以上的競價限價盤，會轉為限價盤帶入早上連續交易。多數需要控制成交價的投資者，會優先考慮競價限價盤。指定證券的沽空，只可以競價限價盤進行，不能用競價盤。</p></div>
+</details>
+<details>
+<summary>點解收市要在 16:08 至 16:10 先隨機收市？</summary>
+<div class="ans"><p>這個兩分鐘隨機窗口，是 2016 年重啟收市競價時加上的設計，目的是減少有人在已知的「最後一秒」推高或打壓收市價。系統會在 16:08–16:10 內隨機選一個時間，同時結束所有收市競價證券的競價，而不是一隻股一個收市時間。直接的背景是 2009 年 3 月 9 日滙豐在舊制收市競價最後階段再跌 12.5% 至 33 港元，其後整套機制被暫停七年。今日的 ±5% 限制和隨機收市，都是為了避免重演同類情況。</p></div>
+</details>
+<details>
+<summary>參考平衡價格 IEP 點計？沒有 IEP 又會點？</summary>
+<div class="ans"><p>IEP 只在買賣盤紀錄相交時計算，也就是買入競價限價盤的最高買入價，等於或高於賣出競價限價盤的最低賣出價。系統在這個區間內，選出可對盤數量最多的價格；若有多個價格符合，再按失衡數量、買賣方向，以及最接近上日收市價等規則決定。IEV 是按 IEP 可以對盤的股數。開市前時段若無法確立最終 IEP，該時段不會對盤，股份等到 09:30 才在連續交易開出；收市競價若無法確立最終 IEP，參考價會被視為最終 IEP，並成為該證券的官方收市價。</p></div>
+</details>
+<details>
+<summary>VCM 觸發是不是停牌？高成交或大跌就一定會觸發嗎？</summary>
+<div class="ans"><p>不是停牌。VCM 觸發後，該股進入 5 分鐘冷靜期，期間仍可在以 5 分鐘前最後自動配對成交價計算的固定區間內買賣；5 分鐘後恢復正常連續交易，並可再次觸發。它監察的是「相對 5 分鐘前自動配對價」的偏離，不是當日累計升跌，也不是成交額。因此，股份可以全日跌很多但沒有任何一次五分鐘走幅大到觸發門檻；反之，短時間的急升急跌即使基本因素清晰，只要觸及門檻仍會進入冷靜期。VCM 亦不覆蓋開市前競價、收市競價，以及早上或下午開市後首 15 分鐘、下午收市前 20 分鐘。</p></div>
+</details>
+<details>
+<summary>半日市、碎股、窩輪在競價時段點處理？</summary>
+<div class="ans"><p>平安夜、除夕及農曆新年前夕是半日市：沒有下午連續交易，收市競價提前至 12:00–12:10，規則與全日市相同；VCM 則在早上連續交易最後 20 分鐘停止監察。碎股不經競價自動對盤，一般要在碎股板另行買賣，細節見<a href="/blog/hk-tick-size-odd-lots-rights-issue-guide/">最低上落價位、碎股與供股全解</a>。窩輪、牛熊證、界內證、股本權證及供股權不屬於開市前時段證券，09:00–09:30 輸入會被拒絕；這些產品也不是 VCM 證券，但正股進入冷靜期時，相關結構性產品的報價可能變稀或點差擴闊。</p></div>
+</details>
+</div>
+<header class="sh" id="sources">
+<h2>八、資料來源<span>Sources</span></h2>
+</header>
+<p>以下來源均在 2026 年 12 月 3 日（香港時間）核對。交易時段如遇惡劣天氣、假期或交易所特別安排，以港交所當日公布為準。本頁只作研究與教育用途，並非投資建議。</p>
+<div class="table-wrap no-xscroll">
+<table class="table review-table" id="sources-table">
+<thead>
+<tr>
+<th class="cell-wrap">資料</th>
+<th class="cell-wrap">來源</th>
+<th class="cell-wrap">截至／文件日期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="cell-wrap">開市前時段四個子時段、兩階段 ±15% 限制、IEP／IEV、沽空及未成交盤處理</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/Global/Exchange/FAQ/Securities-Market/Trading/Pre_opening-Session?sc_lang=zh-HK">港交所開市前時段 FAQ（繁體）</a>；<a href="https://www.hkex.com.hk/Global/Exchange/FAQ/Securities-Market/Trading/Pre_opening-Session?sc_lang=en">英文版</a></td>
+<td class="cell-wrap">2026-12-03 核對</td>
+</tr>
+<tr>
+<td class="cell-wrap">開市前時段交易機制說明（含隨機對盤及第二階段被動盤規則）</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Trading/Securities/Overview/Trading-Mechanism/POS-Enhancements-Initiative/Trading-Mechanism-of-POS-in-the-Securities-Market_en.pdf">HKEX Trading Mechanism of POS in the Securities Market</a></td>
+<td class="cell-wrap">2026-10-31 版</td>
+</tr>
+<tr>
+<td class="cell-wrap">收市競價四個子時段、參考價算法、±5% 限制、隨機收市及無 IEP 時的處理</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/Global/Exchange/FAQ/Securities-Market/Trading/CAS?sc_lang=en">港交所 Closing Auction Session FAQ</a></td>
+<td class="cell-wrap">2026-12-03 核對</td>
+</tr>
+<tr>
+<td class="cell-wrap">收市競價交易機制說明（含參考價五個按盤價中位數、沽空 tick rule）</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Trading/Securities/Overview/Trading-Mechanism/Trading-Mechanism-of-CAS-in-the-Securities-Market_en.pdf">HKEX Trading Mechanism of CAS in the Securities Market</a></td>
+<td class="cell-wrap">2026-10-31 版</td>
+</tr>
+<tr>
+<td class="cell-wrap">VCM 監察時段、分層門檻、冷靜期安排及多次觸發規則</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/Global/Exchange/FAQ/Securities-Market/Trading/VCM?sc_lang=en">港交所 Volatility Control Mechanism FAQ</a></td>
+<td class="cell-wrap">2026-12-03 核對</td>
+</tr>
+<tr>
+<td class="cell-wrap">VCM 覆蓋範圍及分層門檻（包括 ETF、槓桿及反向產品、SPAC）</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Trading/Securities/Overview/Trading-Mechanism/POS-and-VCM-Enhancement-Initiatives/Trading-Mechanism-for-VCM_2026_E.pdf">HKEX Trading Mechanism for VCM（2026 年 10 月 31 日版）</a></td>
+<td class="cell-wrap">2026-10-31 版</td>
+</tr>
+<tr>
+<td class="cell-wrap">VCM 冷靜期觸發歷史（包括 2026 年 12 月 1 日至 2 日紀錄）</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/eng/vcm/vcmtriggersecurity.aspx">HKEX Securities Market VCM Cooling-off Period Trigger History</a></td>
+<td class="cell-wrap">2026-12-03 核對</td>
+</tr>
+<tr>
+<td class="cell-wrap">2009 年 3 月 9 日滙豐在 CAS 再跌 12.5% 至 33 港元的官方說明</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/News/News-Release/2009/090309news?sc_lang=en">港交所 2009-03-09 新聞稿</a></td>
+<td class="cell-wrap">2009-03-09</td>
+</tr>
+<tr>
+<td class="cell-wrap">確認由 2009 年 3 月 23 日起暫停證券市場 CAS</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/News/News-Release/2009/090320news?sc_lang=en">港交所 2009-03-20 新聞稿</a>；<a href="https://www.hkex.com.hk/News/News-Release/2009/090312news?sc_lang=en">2009-03-12 建議暫停稿</a></td>
+<td class="cell-wrap">2009-03-12／2009-03-20</td>
+</tr>
+<tr>
+<td class="cell-wrap">收市競價以新機制重啟</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/News/Market-Communications/2016/160725news?sc_lang=en">港交所 2016-07-25 新聞稿</a></td>
+<td class="cell-wrap">2016-07-25 推出</td>
+</tr>
+<tr>
+<td class="cell-wrap">證券市場 VCM 推出日期及最初覆蓋範圍</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/News/Market-Communications/2016/160818news?sc_lang=en">港交所 2016-08-18 新聞稿</a></td>
+<td class="cell-wrap">2016-08-22 推出</td>
+</tr>
+<tr>
+<td class="cell-wrap">VCM 第一階段優化（擴大覆蓋及分層門檻）</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/News/Market-Communications/2020/200423news?sc_lang=en">港交所 2020-04-23 新聞稿</a></td>
+<td class="cell-wrap">2020-05-11 生效</td>
+</tr>
+<tr>
+<td class="cell-wrap">優化開市前時段（隨機對盤及 ±15% 限制）</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/News/Market-Communications/2020/201005news?sc_lang=en">港交所 2020-10-05 新聞稿</a></td>
+<td class="cell-wrap">2020-10-19 生效</td>
+</tr>
+<tr>
+<td class="cell-wrap">VCM 第二階段優化（取消每節觸發次數上限）</td>
+<td class="cell-wrap"><a href="https://www.hkex.com.hk/News/Market-Communications/2021/210305news?sc_lang=en">港交所 2021-03-05 新聞稿</a></td>
+<td class="cell-wrap">2021-03-29 生效</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<aside class="toc-side">
+<div class="toc-card">
+<p class="toc-k">本文目錄</p>
+<nav>
+<a href="#tldr">重點摘要</a>
+<a href="#tool">時段速查</a>
+<a href="#pos">開市前競價 POS</a>
+<a href="#orders">盤種與 IEP</a>
+<a href="#cas">收市競價 CAS</a>
+<a href="#vcm">VCM 冷靜期</a>
+<a href="#fun-facts">冷知識與大事件</a>
+<a href="#faq">常見問題</a>
+<a href="#sources">資料來源</a>
+</nav>
+</div>
+</aside>
+</div>
+
+    <div class="nl-slot">
+      <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
+        <div class="nl-card-in">
+          <p class="nl-eye">News Chart · NEWSLETTER</p>
+          <h2 id="nl-heading">每朝 9 點前，港美股早報直送信箱</h2>
+          <p class="nl-lead">News Chart — 隔夜美股、港股盤前、經濟數據與異動股，5 分鐘掌握開市前重點。</p>
+          <form class="nl-form" action="https://buttondown.com/api/emails/embed-subscribe/news-chart" method="post">
+            <label class="nl-sr" for="nl-email">Email</label>
+            <input id="nl-email" class="nl-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="200" placeholder="Email" spellcheck="false">
+            <input type="hidden" name="embed" value="1">
+            <button type="submit">免費訂閱</button>
+          </form>
+          <p class="nl-fine">免費 · 隨時取消 · 由 <a href="https://buttondown.com/news-chart">Buttondown</a> 寄送</p>
+          <p class="nl-disc">本報僅供參考，不構成投資建議</p>
+        </div>
+      </aside>
+    </div>
+</div>

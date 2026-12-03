@@ -32,11 +32,16 @@ const PUBLISHED = [
   'hk-stock-ex-dividend-tax-guide',
   'hk-stock-trading-fees-guide',
   'hk-warrants-cbbc-guide',
+  'hk-auction-pos-cas-vcm-guide',
+  'hk-ipo-grey-market-fini-guide',
+  'hk-short-selling-ratio-guide',
+  'hk-tick-size-odd-lots-rights-issue-guide',
+  'hk-etf-high-dividend-guide',
 ];
 
-test('all 20 published articles pass description, draft-word, and link preflight', () => {
+test('all 25 published articles pass description, draft-word, and link preflight', () => {
   const posts = loadPosts(join(root, 'blog/posts'));
-  assert.equal(posts.length, 20);
+  assert.equal(posts.length, 25);
   assert.deepEqual(posts.map((post) => post.slug).sort(), [...PUBLISHED].sort());
   assert.deepEqual(blogPreflight(root), []);
   assert.doesNotMatch(read('blog/nikkei-225-constituents-weights/index.html'), /State Street|道瓊斯|DJIA|Dow Jones/);
