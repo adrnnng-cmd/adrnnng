@@ -195,6 +195,8 @@ test('the browser module and the generator draw the same markup from one functio
   const home = read('index.html');
   const norm = (text) => text.replace(/^/gm, '    ').trim();
   assert.equal(part(home, FOOTER).trim(), footerInner(registry).replace(/^/gm, '    ').trim());
+  assert.match(part(home, FOOTER), /<span>News Chart · Hong Kong<\/span>/);
+  assert.doesNotMatch(part(home, FOOTER), /ADRRR/);
   assert.equal(part(home, HEADER).trim(), norm(headerInner(registry, { path: '/' })));
   assert.equal(part(read('movers/index.html'), HEADER).trim(), norm(headerInner(registry, { path: '/movers/' })));
   assert.equal(part(read('about/index.html'), HEADER).trim(), norm(headerInner(registry, { path: '/about/' })));

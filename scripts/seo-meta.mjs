@@ -1,7 +1,9 @@
 // Sitewide SEO chrome for public HTML.
-// Organization + WebSite JSON-LD, og:locale, twitter:site, optional breadcrumbs,
-// and NewsArticle publisher.logo / article:published_time when the page already
-// has a publish time. No SearchAction (the site has no search URL) and no FAQPage.
+// Organization + WebSite JSON-LD, og:locale, twitter:site on pages that still
+// name a handle, optional breadcrumbs, and NewsArticle publisher.logo /
+// article:published_time when the page already has a publish time.
+// / and /backtest/ omit twitter:site and set WebSite.author to News Chart.
+// No SearchAction (the site has no search URL) and no FAQPage.
 // Day-page <title>, og:title, twitter:title, and NewsArticle headline are left as
 // News Analyst wrote them.
 
@@ -40,7 +42,7 @@ export function organizationNode() {
   };
 }
 
-export function websiteNode() {
+export function websiteNode(authorName = AUTHOR_NAME) {
   return {
     '@type': 'WebSite',
     '@id': `${SITE_ORIGIN}/#website`,
@@ -48,14 +50,14 @@ export function websiteNode() {
     url: `${SITE_ORIGIN}/`,
     inLanguage: 'zh-Hant-HK',
     publisher: { '@id': ORG_ID },
-    author: { '@type': 'Organization', name: AUTHOR_NAME },
+    author: { '@type': 'Organization', name: authorName },
   };
 }
 
-export function siteGraph() {
+export function siteGraph(authorName = AUTHOR_NAME) {
   return {
     '@context': 'https://schema.org',
-    '@graph': [organizationNode(), websiteNode()],
+    '@graph': [organizationNode(), websiteNode(authorName)],
   };
 }
 
@@ -116,6 +118,16 @@ export function metaContent(html, attr, key) {
     return tagAttr(tag, 'content');
   }
   return '';
+}
+
+function dropMeta(html, attr, key) {
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return html.replace(new RegExp(`<meta\\b[^>]*\\b${attr}\\s*=\\s*["']${escaped}["'][^>]*>\\n?`, 'gi'), '');
+}
+
+/** / and /backtest/ name News Chart as the public author and carry no X handle. */
+export function usesPublicAuthor(kind, url) {
+  return kind === 'home' || (kind === 'section' && url === `${SITE_ORIGIN}/backtest/`);
 }
 
 function ensureMeta(html, attr, key, content) {
@@ -270,9 +282,10 @@ export function stampHtml(html, { kind = 'home', crumb = '', url = '', ymd = '' 
   // Blog pages keep their approved Article, FAQPage, CollectionPage and breadcrumbs.
   if (kind === 'blog') return html;
   let out = html;
+  const brandAuthor = usesPublicAuthor(kind, url);
   out = ensureMeta(out, 'property', 'og:locale', LOCALE);
   out = ensureMeta(out, 'property', 'og:site_name', PRODUCT_NAME);
-  out = ensureMeta(out, 'name', 'twitter:site', TWITTER_SITE);
+  out = brandAuthor ? dropMeta(out, 'name', 'twitter:site') : ensureMeta(out, 'name', 'twitter:site', TWITTER_SITE);
   if (kind === 'home' || kind === 'archive' || kind === 'edition') out = ensureRssLink(out);
   if (kind === 'edition') {
     out = patchNewsArticleScripts(out);
@@ -294,7 +307,7 @@ export function stampHtml(html, { kind = 'home', crumb = '', url = '', ymd = '' 
       { name: crumb, url },
     ]));
   }
-  out = upsertJsonLd(out, 'adrnnng-site', siteGraph());
+  out = upsertJsonLd(out, 'adrnnng-site', siteGraph(brandAuthor ? PRODUCT_NAME : AUTHOR_NAME));
   return out;
 }
 
