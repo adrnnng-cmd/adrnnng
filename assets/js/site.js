@@ -67,6 +67,9 @@ function renderHeader(el, reg) {
   });
 }
 
+// A committed footer whose anchors already match footerInner() is left in place: one copy of
+// each link, including /blog/, and the same markup a crawler read. A mismatch (a tool was
+// added since the HTML was built) is replaced once with footerInner().
 function renderFooter(el, reg) {
   el.classList.add('site-footer');
   const want = document.createElement('div');

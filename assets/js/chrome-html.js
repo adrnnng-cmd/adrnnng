@@ -56,20 +56,38 @@ export function publicLinkAnchors() {
   return PUBLIC_LINKS.map((link) => `<a href="${esc(link.href)}" target="_blank" rel="noopener noreferrer">${esc(link.label)}</a>`).join(' · ');
 }
 
-export function footerInner(reg) {
+function sectionLinkHtml(reg) {
   const live = reg.tools.filter((t) => t.href);
-  const sectionLinks = [
+  return [
     ...live.map((t) => `<a href="${esc(t.href)}">${esc(t.title)}</a>`),
     `<a href="${esc(BLOG_LINK.href)}">${esc(BLOG_LINK.label)}</a>`,
   ].join(' · ');
+}
+
+export function footerInner(reg) {
   return [
     '<div class="wrap">',
     '  <div class="row">',
     `    <span>${esc(reg.site.owner)} · Hong Kong · ${esc(reg.site.name)}</span>`,
-    `    <span>${sectionLinks}</span>`,
+    `    <span>${sectionLinkHtml(reg)}</span>`,
     '  </div>',
     `  <div class="site-links">${publicLinkAnchors()}</div>`,
     '  <div class="fine">Research and education only. Not investment advice. Backtests are hypothetical and do not predict future results. <a href="/about/">About</a></div>',
+    '</div>',
+  ].join('\n');
+}
+
+// /movers/ and /backtest/ commit this markup. The anchors match footerInner(), so site.js
+// keeps the node instead of replacing it. The brand line is the site name only.
+export function shellFooterInner(reg) {
+  return [
+    '<div class="wrap">',
+    '  <div class="row">',
+    `    <span>${esc(reg.site.name)}</span>`,
+    `    <span>${sectionLinkHtml(reg)}</span>`,
+    '  </div>',
+    `  <div class="site-links">${publicLinkAnchors()}</div>`,
+    '  <div class="fine"><a href="/about/">About</a></div>',
     '</div>',
   ].join('\n');
 }
