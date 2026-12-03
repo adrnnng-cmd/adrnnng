@@ -1277,3 +1277,258 @@ p.calc-out {
   overflow-wrap: anywhere;
 }
 
+/* Posts 16–20 (港股實戰機制). Scoped so posts 1–15 keep their table and heading styles.
+   Covers the inclusion checker, ADR converter, dividend calculator, fee breakdown,
+   and CBBC residual-value widget, plus the wide comparison tables those notes use. */
+.hk-playbook {
+  min-width: 0;
+  max-width: 100%;
+}
+.hk-playbook .sh h2 > span {
+  margin-left: 10px;
+  color: var(--muted);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.hk-playbook .table-wrap {
+  max-width: 100%;
+  min-width: 0;
+}
+.hk-playbook .table {
+  width: 100%;
+  min-width: 0;
+}
+.hk-playbook .table th,
+.hk-playbook .table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  vertical-align: top;
+}
+.hk-playbook .table th.nowrap,
+.hk-playbook .table td.nowrap,
+.hk-playbook .table th.num,
+.hk-playbook .table td.num,
+.hk-playbook td.cell-code,
+.hk-playbook th.cell-code {
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.hk-playbook .cell-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.hk-playbook .calc-fees {
+  max-width: var(--measure);
+  width: 100%;
+}
+.hk-playbook .calc-fees .calc-row { align-items: flex-end; }
+.hk-playbook .calc-fees .field { min-width: 0; flex: 1 1 132px; }
+.hk-playbook .calc-fees .field.grow { flex: 2 1 200px; }
+.hk-playbook .fee-breakdown-wrap {
+  margin-top: 16px;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.hk-playbook .fee-breakdown {
+  width: 100%;
+  border-collapse: collapse;
+}
+.hk-playbook .fee-breakdown th,
+.hk-playbook .fee-breakdown td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.hk-playbook .fee-breakdown th {
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+.hk-playbook .fee-breakdown td.num,
+.hk-playbook .fee-breakdown th.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hk-playbook .fee-breakdown tr.total td {
+  font-weight: 700;
+  border-top: 2px solid #111;
+  border-bottom: none;
+  padding-top: 10px;
+}
+.hk-playbook .fee-breakdown tr.sub td { color: var(--muted); }
+.hk-playbook .be-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.hk-playbook .be-grid .pair .lbl {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 4px;
+}
+.hk-playbook .be-grid .pair .big {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.hk-playbook .be-grid .pair .sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 4px 0 0;
+  line-height: 1.45;
+}
+.hk-playbook .delta-up { color: var(--down); }
+.hk-playbook .delta-down { color: var(--up); }
+.hk-playbook span.delta-down,
+.hk-playbook span.delta-up { white-space: nowrap; }
+.hk-playbook .calc-outs {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  background: #fff;
+  max-width: 100%;
+}
+.hk-playbook .calc-out-cell {
+  padding: 12px 14px 14px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.hk-playbook .calc-out-cell .lab {
+  font: 700 10.5px/1.3 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 6px;
+}
+.hk-playbook .calc-out-cell .val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #111;
+  overflow-wrap: anywhere;
+}
+.hk-playbook .calc-out-cell .val.em { font-size: 26px; }
+.hk-playbook .calc-badge {
+  display: inline-block;
+  font: 700 11px/1 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid #111;
+  padding: 4px 8px;
+  margin: 0 0 10px;
+}
+.hk-playbook .calc-badge.n { background: #111; color: #fff; }
+.hk-playbook .calc-badge.r { background: #fff; color: #111; }
+.hk-playbook .pitfalls {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  max-width: var(--measure);
+}
+.hk-playbook .pitfalls > li {
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+}
+.hk-playbook .pitfalls > li:first-child { border-top: 1px solid var(--line); }
+.hk-playbook .pitfalls .n {
+  font: 700 11px/1 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hk-playbook .pitfalls h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  margin: 6px 0 8px;
+  font-weight: 650;
+}
+.hk-playbook .pitfalls p {
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--text-2);
+  margin: 0;
+}
+.hk-playbook .warn-note {
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  border-left: 2px solid #111;
+  background: #fafafa;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-2);
+  max-width: var(--measure);
+}
+.hk-playbook #cbbc-calc { padding-top: 12px; padding-bottom: 12px; }
+.hk-playbook #cbbc-calc .field { min-width: 0; flex: 1 1 120px; }
+.hk-playbook #cbbc-calc .calc-row { gap: 10px 12px; }
+.hk-playbook #compare-table th:nth-child(1),
+.hk-playbook #compare-table td:nth-child(1) { width: 18%; }
+.hk-playbook .rail {
+  position: sticky;
+  top: 20px;
+  padding-top: 28px;
+}
+.hk-playbook .rail-k {
+  font: 700 10.5px/1 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.hk-playbook .rail-nav { display: flex; flex-direction: column; }
+.hk-playbook .rail-nav a {
+  display: block;
+  text-decoration: none;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.4;
+}
+.hk-playbook .rail-nav a:hover { color: #000; }
+.hk-playbook .rail-nav a.on { color: #000; font-weight: 700; }
+@media (max-width: 1039px) {
+  .hk-playbook .rail { display: none; }
+}
+@media (max-width: 800px) {
+  .hk-playbook .calc-outs { grid-template-columns: 1fr 1fr; }
+  .hk-playbook .be-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .hk-playbook .calc-outs { grid-template-columns: 1fr; }
+  .hk-playbook .calc-out-cell .val,
+  .hk-playbook .calc-out-cell .val.em,
+  .hk-playbook .be-grid .pair .big { font-size: 20px; }
+}
+
