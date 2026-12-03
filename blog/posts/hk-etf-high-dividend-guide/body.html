@@ -1,0 +1,458 @@
+<div class="hk-playbook">
+  <nav class="crumbs" aria-label="麵包屑">
+      <a href="/">首頁</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog/">Blog</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">港股 ETF 與高息 ETF 實戰全解</span>
+    </nav>
+    <header class="hero">
+      <p class="kicker">Blog · 港股實戰機制 · 港股 ETF／高息 ETF</p>
+      <h1>港股 ETF 與高息 ETF 實戰全解：2800 盈富 vs 3115／3037、高息 ETF 費率與免印花稅對比</h1>
+      <p class="lede">揀港股 ETF，先認清三件事：2833 已在 2022 年 9 月 13 日退市；3115 是貝萊德 iShares，不是南方東英；南方東英的恒指 ETF 是 3037。本篇按發行商產品資料概要、月報同產品頁，對比 2800、3115、3037 的經常性開支、每手門檻與規模，再拆解高息 ETF、備兌認購 ETF 的派息來源，以及自 2015 年 2 月 13 日起免 0.1% 印花稅的實戰含義。News Chart — 港股美股早報，每朝 9 點前。</p>
+      <p class="byline">News Chart · 2026 年 12 月 3 日整理 · 收費、每手及規模核對至各發行商產品資料概要、月報及產品頁（香港時間）</p>
+    </header>
+    <div class="kpi-strip" role="group" aria-label="本篇重點數字">
+      <div class="kpi"><div class="kpi-val">0.060<span class="u">%</span></div><div class="kpi-lab">2800 盈富基金經常性開支（按 2025 年全年開支估算，2026 年 4 月 17 日產品資料概要）</div></div>
+      <div class="kpi"><div class="kpi-val">0<span class="u">%</span></div><div class="kpi-lab">自 2015 年 2 月 13 日起，港交所上市 ETF 買賣免徵每邊 0.1% 印花稅</div></div>
+      <div class="kpi"><div class="kpi-val">1,238<span class="u">億</span></div><div class="kpi-lab">2800 截至 2026 年 10 月 30 日總資產 1,238.11 億港元，仍是最主流的恒指上市工具</div></div>
+      <div class="kpi"><div class="kpi-val">2022-09-13</div><div class="kpi-lab">2833 恒生指數 ETF 退市，改為非上市「恒生指數基金」；現時不能再在聯交所買賣</div></div>
+    </div>
+    <nav class="secnav" aria-label="本文章節">
+      <ul>
+        <li><a href="#tldr">摘要<span class="e">TL;DR</span></a></li>
+        <li><a href="#tickers">認清代號<span class="e">Tickers</span></a></li>
+        <li><a href="#hsi-etf">恒指 ETF<span class="e">HSI</span></a></li>
+        <li><a href="#screener">篩選對比<span class="e">Screener</span></a></li>
+        <li><a href="#high-div">高息 ETF<span class="e">Income</span></a></li>
+        <li><a href="#covered-call">備兌認購<span class="e">Calls</span></a></li>
+        <li><a href="#tax-fees">印花稅與稅<span class="e">Tax</span></a></li>
+        <li><a href="#calc">費用試算<span class="e">Calculator</span></a></li>
+        <li><a href="#timeline">時間軸<span class="e">Dates</span></a></li>
+        <li><a href="#fun-facts">冷知識<span class="e">Facts</span></a></li>
+        <li><a href="#faq">常見問題<span class="e">FAQ</span></a></li>
+        <li><a href="#sources">資料來源<span class="e">Sources</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="ed-wrap">
+      <div>
+        <section class="tldr" id="tldr">
+          <div class="tldr-in">
+            <p class="k">重點摘要</p>
+            <p>要買「恒指 ETF」，而家市場上的主流上市選擇是 <strong>2800 盈富基金</strong>、<strong>3115 iShares Core 恒生指數 ETF</strong>，以及 <strong>3037 南方東英恒生指數 ETF</strong>。網絡上仍然常見的「2800 vs 2833 vs 3115」對比已經過時：<strong>2833 已於 2022 年 9 月 13 日退市</strong>；<strong>3115 由貝萊德管理，並不是南方東英</strong>。</p>
+            <p>2800 仍然係收費最低、規模最大、成交最旺的選擇（經常性開支 0.060%，截至 2026 年 10 月 30 日總資產約 1,238.11 億港元，每手 500 個單位）。3115 每手只需 100 個單位，適合想降低入場門檻、或要用美元櫃台 9115 的投資者。高息產品要分清「收成分股股息」同「賣期權收金」兩種邏輯；後者（3416、3419）升市回報被封頂，而且可以從資本派息，高收益率本身唔等於賺到錢。港股 ETF 自 2015 年 2 月 13 日起免 0.1% 印花稅，但基金仍會每年扣經常性開支，長期是否更平，要用本篇試算器按你的換手習慣計過。</p>
+          </div>
+        </section>
+
+        <header class="sh" id="tickers">
+          <h2>一、先認清三個代號：2833、3115、3037<span>Ticker check</span></h2>
+        </header>
+        <div class="prose">
+          <p>搜尋「港股恒指 ETF」時，舊文章經常把 2833 同 3115 寫錯。2026 年再入場，先記住下面三句，再比較收費。</p>
+        </div>
+        <div class="table-wrap no-xscroll">
+          <table class="table" id="ticker-check">
+            <thead>
+              <tr>
+                <th class="cell-wrap">常見說法</th>
+                <th class="cell-wrap">實際情況（2026 年 12 月）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-wrap">2833「恒生指數 ETF」仲買唔買到？</td>
+                <td class="cell-wrap">不能再在聯交所買賣。恒生投資管理公告確認，該基金於 <strong>2022 年 9 月 13 日</strong>除牌，並易名為非上市「恒生指數基金」。除牌前持有人可選擇按 1 兌 1 轉換為 2800。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">3115 是不是南方東英（CSOP）？</td>
+                <td class="cell-wrap">不是。3115 是 <strong>貝萊德</strong> 的 iShares Core Hang Seng Index ETF，產品資料概要發行人為 BlackRock Asset Management North Asia Limited。</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">南方東英的恒指 ETF 係邊隻？</td>
+                <td class="cell-wrap">股份代號是 <strong>3037</strong>，英文名稱 CSOP Hang Seng Index ETF，中文常稱南方東英恒生指數 ETF。2021 年 5 月 6 日上市，只有港元櫃台。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p>認清代號之後，先睇你要追蹤邊個指數。2800、3115、3037 都係跟<a href="/blog/hsi-constituents-weights/">恒生指數</a>；若你要的是科網為主的<a href="/blog/hstech-constituents-weights/">恒生科技指數</a>、內地企業為主的<a href="/blog/hscei-constituents-weights/">恒生中國企業指數</a>、A 股藍籌的<a href="/blog/ftse-china-a50-constituents-weights/">富時中國 A50</a>，或一籃子全球股票的<a href="/blog/msci-world-constituents-weights/">MSCI World</a>，標的同風險特徵都唔一樣，唔好用恒指 ETF 代替。</p>
+        </div>
+
+        <header class="sh" id="hsi-etf">
+          <h2>二、恒指 ETF 點樣揀：2800 vs 3115 vs 3037<span>HSI ETF comparison</span></h2>
+        </header>
+        <div class="prose">
+          <p>三隻都用實物或近實物方式追蹤恒生指數，散戶真正要比較的，係<strong>經常性開支、每手門檻、規模同櫃台</strong>。以下數字全部來自發行商文件，而不是估計區間。</p>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="hsi-compare">
+            <thead>
+              <tr>
+                <th class="cell-wrap">項目</th>
+                <th class="cell-wrap">2800 盈富基金</th>
+                <th class="cell-wrap">3115 iShares Core 恒指 ETF</th>
+                <th class="cell-wrap">3037 南方東英恒指 ETF</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-wrap">發行商</td>
+                <td class="cell-wrap">恒生投資管理有限公司（2022 年 9 月 19 日起）</td>
+                <td class="cell-wrap">貝萊德（BlackRock Asset Management North Asia）</td>
+                <td class="cell-wrap">南方東英資產管理有限公司</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">經常性開支</td>
+                <td class="cell-wrap">0.060%（按 2025 年全年開支估算；2026 年 4 月 17 日產品資料概要）</td>
+                <td class="cell-wrap">0.09%（按截至 2025 年 12 月 31 日年度開支；2026 年 4 月 30 日產品資料概要）</td>
+                <td class="cell-wrap">0.10%，並設 0.10% 上限（超額由經理承擔；按截至 2025 年 12 月 31 日年度開支）</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">派息</td>
+                <td class="cell-wrap">每半年，一般為 5 月及 11 月；只以港元派發</td>
+                <td class="cell-wrap">每半年，經理酌情，通常 5／6 月及 11／12 月；可從資本派發；只以港元派發</td>
+                <td class="cell-wrap">經理擬每半年派發，目前意向為 5 月及 11 月；可從資本派發</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">每手</td>
+                <td class="cell-wrap">500 個單位（2800 港元櫃台、82800 人民幣櫃台）</td>
+                <td class="cell-wrap">100 個單位（3115 港元、83115 人民幣、9115 美元）</td>
+                <td class="cell-wrap">500 個單位（只有 3037 港元櫃台）</td>
+              </tr>
+              <tr>
+                <td class="cell-wrap">規模</td>
+                <td class="cell-wrap">總資產 1,238.11 億港元（截至 2026 年 10 月 30 日，官方月報）</td>
+                <td class="cell-wrap">資產淨值 23.77 億港元（截至 2026 年 10 月 31 日，官方月報）</td>
+                <td class="cell-wrap">約 5.62 億港元（ETNet 轉載發行商截至 2026 年 12 月 2 日公布的總資產淨值；已發行單位 2,470 萬。即時數字以南方東英產品頁為準）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p>2800 收費特別低，係因為管理費同受託人費都採用分層收費，並且各自設有每年不超過平均資產淨值 <strong>0.019%</strong> 的上限；基金做大了，費率會再被壓低。它亦是港股通南向可買的 ETF（只限港元櫃台）。3115 的優勢是入場門檻低，以及獨有美元櫃台；產品說明容許借出證券，上限為資產淨值的 50%，經理預期通常不超過三分之一。3037 規模明顯細過前兩隻，適合作為「同一指數、另一發行商」的替代，但買賣前要先睇成交、差價同莊家報價，而不是只比較帳面上的 0.10% 開支。</p>
+        </div>
+
+        <header class="sh" id="screener">
+          <h2>三、港股恒指／高息 ETF 篩選對比表<span>ETF screener</span></h2>
+        </header>
+        <div class="prose">
+          <p>下表把本篇核對過的恒指、高息同備兌認購 ETF 放在一起。可用類別篩選；規模旁的日期是該項數字的官方（或已註明轉載）截至日。費率會變，買入前請再對一次發行商最新產品資料概要。</p>
+        </div>
+        <div class="filters" role="group" aria-label="ETF 類別篩選">
+          <div class="field">
+            <label for="etf-q">搜尋代號或名稱</label>
+            <input id="etf-q" class="input" type="search" placeholder="例如 2800、盈富、3416" autocomplete="off">
+          </div>
+          <div class="actions">
+            <div class="seg" id="etf-cat" role="group" aria-label="類別">
+              <button type="button" data-cat="all" aria-pressed="true">全部</button>
+              <button type="button" data-cat="hsi" aria-pressed="false">恒指大市</button>
+              <button type="button" data-cat="div" aria-pressed="false">高息股</button>
+              <button type="button" data-cat="cc" aria-pressed="false">備兌認購高息</button>
+            </div>
+          </div>
+        </div>
+        <p class="calc-hint" id="etf-count">顯示 8 隻已核對產品。</p>
+        <div class="table-wrap">
+          <table class="table" id="etf-table">
+            <thead>
+              <tr>
+                <th>代號</th>
+                <th class="cell-wrap">名稱／發行商</th>
+                <th class="cell-wrap">開支・每手・派息</th>
+                <th class="cell-wrap">規模</th>
+                <th class="cell-wrap">重點</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-cat="hsi" data-q="2800 盈富基金 trahk 恒生投資 hang seng tracker">
+                <td>2800</td>
+                <td class="cell-wrap">盈富基金<br>恒生投資管理</td>
+                <td class="cell-wrap"><span class="num">0.060%</span><br><span class="num">每手 500</span><br>每半年（5、11 月）</td>
+                <td class="cell-wrap"><span class="num">1,238.11 億港元</span><br><span class="num">截至 2026-10-30</span></td>
+                <td class="cell-wrap">規模及流動性最高；南向港股通合資格（港元櫃台）；另設 82800 人民幣櫃台</td>
+              </tr>
+              <tr data-cat="hsi" data-q="3115 ishares blackrock 貝萊德 core 恒指 9115 83115">
+                <td>3115</td>
+                <td class="cell-wrap">iShares Core 恒生指數 ETF<br>貝萊德</td>
+                <td class="cell-wrap"><span class="num">0.09%</span><br><span class="num">每手 100</span><br>每半年（通常 5／6、11／12 月）</td>
+                <td class="cell-wrap"><span class="num">23.77 億港元</span><br><span class="num">截至 2026-10-31</span></td>
+                <td class="cell-wrap">每手最低；設 83115 人民幣及 9115 美元櫃台；可從資本派息</td>
+              </tr>
+              <tr data-cat="hsi" data-q="3037 南方東英 csop 恒生指數">
+                <td>3037</td>
+                <td class="cell-wrap">南方東英恒生指數 ETF<br>南方東英</td>
+                <td class="cell-wrap"><span class="num">0.10%</span>（有上限）<br><span class="num">每手 500</span><br>每半年（擬 5、11 月）</td>
+                <td class="cell-wrap"><span class="num">約 5.62 億港元</span><br><span class="num">截至 2026-12-02*</span></td>
+                <td class="cell-wrap">只有港元櫃台；規模遠細於 2800，要先睇成交同差價</td>
+              </tr>
+              <tr data-cat="div" data-q="3110 global x 未來資產 恒生高股息 83110">
+                <td>3110</td>
+                <td class="cell-wrap">Global X 恒生高股息率 ETF<br>未來資產（Global X）</td>
+                <td class="cell-wrap"><span class="num">0.68%</span><br><span class="num">每手 50</span><br>每半年（3、9 月）</td>
+                <td class="cell-wrap"><span class="num">60.96 億港元</span><br><span class="num">截至 2026-12-01</span></td>
+                <td class="cell-wrap">追蹤恒生高股息率指數；2026 年 7 月起每手由 100 改為 50；可從資本派息</td>
+              </tr>
+              <tr data-cat="div" data-q="3070 平安 ping an csi 香港股息 9070">
+                <td>3070</td>
+                <td class="cell-wrap">中國平安 CSI 香港股息 ETF<br>中國平安資產管理（香港）</td>
+                <td class="cell-wrap"><span class="num">0.71%</span><br><span class="num">每手 100</span><br>每季（通常 3、6、9、12 月）</td>
+                <td class="cell-wrap"><span class="num">47.07 億港元</span><br><span class="num">截至 2026-10-30</span></td>
+                <td class="cell-wrap">追蹤中證香港股息指數（約 30 隻）；產品資料概要寫明不從資本派息；另設 9070 美元櫃台</td>
+              </tr>
+              <tr data-cat="div" data-q="3116 global x 亞太高股息 asia pacific">
+                <td>3116</td>
+                <td class="cell-wrap">Global X 亞太高股息率 ETF<br>未來資產（Global X）</td>
+                <td class="cell-wrap"><span class="num">0.68%</span><br><span class="num">每手 25</span><br>每月（經理酌情）</td>
+                <td class="cell-wrap"><span class="num">0.65 億港元</span><br><span class="num">截至 2026-12-01</span></td>
+                <td class="cell-wrap">追蹤 Solactive 亞太高股息率指數；基礎貨幣美元；規模細，流動性風險較高；可從資本派息</td>
+              </tr>
+              <tr data-cat="cc" data-q="3416 global x hscei 國企 備兌認購 covered call 9416 83416">
+                <td>3416</td>
+                <td class="cell-wrap">Global X 國企指數備兌認購主動型 ETF<br>未來資產（Global X）</td>
+                <td class="cell-wrap"><span class="num">0.75%</span><br><span class="num">每手 100</span><br>每月（經理酌情）</td>
+                <td class="cell-wrap"><span class="num">190.26 億港元</span><br><span class="num">截至 2026-12-01</span></td>
+                <td class="cell-wrap">主動型：持有國企指數成分股並賣出認購期權；升幅封頂；可從資本派息；櫃台 3416／9416／83416</td>
+              </tr>
+              <tr data-cat="cc" data-q="3419 global x hsi 恒指 備兌認購 covered call">
+                <td>3419</td>
+                <td class="cell-wrap">Global X 恒指備兌認購主動型 ETF<br>未來資產（Global X）</td>
+                <td class="cell-wrap"><span class="num">0.75%</span><br><span class="num">每手 100</span><br>每月（經理酌情）</td>
+                <td class="cell-wrap"><span class="num">30.88 億港元</span><br><span class="num">截至 2026-12-01</span></td>
+                <td class="cell-wrap">主動型：持有恒指成分股並賣出恒指認購期權；2024 年 2 月 29 日上市；可從資本派息</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="calc-hint">*3037 規模取自 ETNet，該站註明資產淨值以發行商最新公布為準、每日更新一次；本頁在 2026 年 12 月 3 日讀到的數字為截至 2026 年 12 月 2 日總資產淨值 5.62228 億港元。官方產品頁以即時或當日公布為準。3110 每手以 2026 年 7 月 24 日中文產品資料概要及 12 月 1 日產品頁的 50 個單位為準（2026 年 4 月英文概要曾列 100）。</p>
+
+        <header class="sh" id="high-div">
+          <h2>四、高息 ETF：3110、3070、3116<span>High-dividend ETFs</span></h2>
+        </header>
+        <div class="prose">
+          <p>高息 ETF 並不是「保證高息的恒指」，而是按股息率規則另組一個指數。3110 追蹤恒生高股息率指數，持股約 50 隻香港上市高息股；3070 追蹤中證香港股息指數，成分約 30 隻。兩者經常性開支分別為 <strong>0.68%</strong> 與 <strong>0.71%</strong>，都遠高過 2800 的 0.060%，換來的是較高的預期股息曝險，而不是較低的總持有成本。</p>
+          <p>分派頻率同資本政策亦不相同。3110 每半年（經理酌情，一般 3 月、9 月）派息，並容許從資本分派；3070 每季派息（通常 3、6、9、12 月），產品資料概要寫明<strong>不會從資本或實際上從資本派息</strong>，這點對「想要的是盈利派息、而不是把本金退回」的投資者好重要。3116 則把範圍擴到亞太，每月派息、每手只需 25 個單位，但截至 2026 年 12 月 1 日上市類別總資產淨值只有約 6,549 萬港元，買賣差價同成交都可能明顯差過 3110、3070。</p>
+          <p>高息指數往往較重金融、能源或高派息的內地相關企業，行業集中度同<a href="/blog/hsi-constituents-weights/">恒指</a>不一樣。另外，基金若持有 H 股，相關股息在進入 ETF 之前通常已預扣 10% 中國企業所得稅，投資者看到的收益率，已經是稅後數字。想對照開市前的指數同個別股份走勢，可看<a href="/news/">News Chart 晨報</a>；若要自己回測一個持有期的總回報，可用<a href="/backtest/">策略回測</a>。</p>
+        </div>
+
+        <header class="sh" id="covered-call">
+          <h2>五、備兌認購 ETF：3416 與 3419，以及「賺息蝕價」<span>Covered call</span></h2>
+        </header>
+        <div class="prose">
+          <p>3416（Global X 恒生中國企業指數備兌認購主動型 ETF）同 3419（Global X 恒生指數備兌認購主動型 ETF）都在 2024 年 2 月 29 日上市，經常性開支均為 <strong>0.75%</strong>，並以每月分派作為賣點。兩者都是<strong>主動型</strong>基金：主要持有參考指數成分股，同時賣出（即「備兌寫出」）該指數的認購期權，把收到的期權金作為收入。</p>
+          <p>機制本身沒有魔法。賣出認購期權等於預先賣掉大部分升市空間：指數大升時，基金的升幅大致停在期權行使價，再加已收期權金；指數下跌時，期權金只能部分補底，單位資產淨值仍會跌。Global X 產品頁亦寫明，經理可酌情從資本派息，<strong>正派息並不代表正回報</strong>，從資本分派會即時降低每單位資產淨值，並減少可供再投資的本金。這就係「賺息蝕價」的來源：帳戶每月入帳，但基金價可以同步下跌，總回報未必跑贏直接持有<a href="/blog/hscei-constituents-weights/">國企指數</a>或恒指。</p>
+          <p class="notice notice-warn">備兌認購 ETF 適合你明白「用封頂的升幅，換取較高的當期現金流」這個取捨，而不是把近月年化收益率當成保證回報。本篇不引用未在發行商文件獨立核對的往績收益率。3416 截至 2026 年 12 月 1 日上市港元櫃台總資產淨值約 190.26 億港元，規模已經不細；高成交亦不改變期權策略的回報結構。這類基金的莊家為對沖而買賣正股或衍生產品，亦可能反映在相關股份的沽空數字裡，解讀時見<a href="/blog/hk-short-selling-ratio-guide/">港股沽空與沽空比率專文</a>。</p>
+        </div>
+
+        <header class="sh" id="tax-fees">
+          <h2>六、免印花稅、法定徵費與基金層面股息稅<span>Stamp duty and tax</span></h2>
+        </header>
+        <div class="prose">
+          <p>稅務局常見問題寫明：自 <strong>2015 年 2 月 13 日</strong>起，無論經聯交所或場外市場轉讓，所有符合《印花稅條例》定義的交易所買賣基金股份或單位，買賣或轉讓均<strong>免徵印花稅</strong>；其後並澄清，代幣化 ETF 單位同樣受豁免。相比之下，港股正股目前每邊仍要付 <strong>0.1%</strong> 印花稅，一買一賣合共 0.2%。</p>
+          <p>免印花稅不等于交易免費。ETF 二次市場買賣仍然要付證監會交易徵費 0.0027%、會財局交易徵費 0.00015%、聯交所交易費 0.00565%（買賣雙方都要付），再加經紀佣金。法定徵費同券商收費的完整拆解，見<a href="/blog/hk-stock-trading-fees-guide/">港股交易費用專文</a>。</p>
+          <p>股息稅要分兩層。投資者層面，香港不對本地投資者持有的港股或港股 ETF 派息徵收預扣稅，亦沒有資本增值稅。基金層面，ETF 若持有 H 股，相關股息通常在進入基金前已按 <strong>10%</strong> 預扣中國企業所得稅，所以單位持有人收到的是稅後淨額。直接買 H 股、紅籌或經港股通收息的完整稅率對照，見<a href="/blog/hk-stock-ex-dividend-tax-guide/">除淨日與股息稅專文</a>，本篇只處理 ETF 特有的基金層面預扣。</p>
+        </div>
+
+        <header class="sh" id="calc">
+          <h2>七、ETF vs 正股長期費用試算器<span>Cost calculator</span></h2>
+        </header>
+        <div class="prose">
+          <p>試算器只比較兩項：ETF 的每年經常性開支，以及正股每邊 0.1%、一買一賣合共 0.2% 的印花稅。假設期初買入、期末賣出各付一次正股印花稅；「每年換手次數」指持有期內額外的完整買賣循環。換手填 0，即買入後一直持有至期末才賣出。未計經紀佣金、法定徵費、買賣差價同追蹤偏離。</p>
+        </div>
+        <div class="calc" data-calc>
+          <p class="calc-k">ETF vs 正股印花稅</p>
+          <div class="calc-row">
+            <div class="field">
+              <label for="calc-amt">投入金額（港元）</label>
+              <input id="calc-amt" type="number" inputmode="decimal" min="0" step="1000" value="100000">
+            </div>
+            <div class="field">
+              <label for="calc-years">持有年期</label>
+              <input id="calc-years" type="number" inputmode="decimal" min="0" step="0.5" value="5">
+            </div>
+            <div class="field">
+              <label for="calc-to">每年換手次數</label>
+              <input id="calc-to" type="number" inputmode="decimal" min="0" step="0.1" value="0">
+            </div>
+            <div class="field">
+              <label for="calc-ter">ETF 經常性開支 TER（%）</label>
+              <input id="calc-ter" type="number" inputmode="decimal" min="0" step="0.001" value="0.060">
+            </div>
+          </div>
+          <div class="preset-row" role="group" aria-label="常用 ETF 開支預設">
+            <button type="button" data-ter="0.060" aria-pressed="true">2800　0.060%</button>
+            <button type="button" data-ter="0.09" aria-pressed="false">3115　0.09%</button>
+            <button type="button" data-ter="0.10" aria-pressed="false">3037　0.10%</button>
+            <button type="button" data-ter="0.68" aria-pressed="false">3110　0.68%</button>
+            <button type="button" data-ter="0.71" aria-pressed="false">3070　0.71%</button>
+            <button type="button" data-ter="0.75" aria-pressed="false">3416／3419　0.75%</button>
+          </div>
+          <div class="calc-outs" aria-live="polite">
+            <div class="calc-out-cell"><p class="lab">ETF 經常性開支總額</p><p class="val" id="out-etf">300.00 港元</p></div>
+            <div class="calc-out-cell"><p class="lab">正股印花稅總額</p><p class="val" id="out-stk">200.00 港元</p></div>
+            <div class="calc-out-cell"><p class="lab">差額（正股 − ETF）</p><p class="val em" id="out-diff">−100.00 港元</p></div>
+            <div class="calc-out-cell"><p class="lab">損益兩平持有年期</p><p class="val em" id="out-be">3.3 年</p></div>
+          </div>
+          <p class="calc-hint" id="calc-hint">預設：投入 100,000 港元、持有 5 年、期間不再換手、TER 0.060%（2800）。正股印花稅按期初買入加期末賣出各 0.1% 計算。</p>
+        </div>
+
+        <header class="sh" id="timeline">
+          <h2>八、港股 ETF 大事時間軸<span>Timeline</span></h2>
+        </header>
+        <ol class="timeline" aria-label="港股 ETF 大事時間軸">
+          <li><span class="yr">1998-08</span><span class="cap">港府入市買藍籌<br>保衛聯繫匯率</span></li>
+          <li><span class="yr">1999-11-12</span><span class="cap">盈富基金上市<br>香港第一隻 ETF</span></li>
+          <li><span class="yr">2015-02-13</span><span class="cap">上市 ETF<br>免徵印花稅</span></li>
+          <li><span class="yr">2021-05-06</span><span class="cap">3037 南方東英<br>恒指 ETF 上市</span></li>
+          <li><span class="yr">2022-09-13</span><span class="cap">2833 退市改為<br>非上市指數基金</span></li>
+          <li><span class="yr">2024-02-29</span><span class="cap">3416、3419<br>備兌認購上市</span></li>
+          <li><span class="yr">2026-04-17</span><span class="cap">2800 概要更新<br>開支列 0.060%</span></li>
+        </ol>
+        <div class="prose">
+          <p>時間軸只列與本篇判斷最直接相關的節點。2022 年 9 月 19 日，盈富基金經理由道富環球投資管理亞洲有限公司改為恒生投資管理；2025 年 10 月，受託人再改為滙豐機構信託服務（亞洲）有限公司。3115 則早於 2016 年 11 月 18 日上市，不另佔一格，以免時間軸過密。</p>
+        </div>
+
+        <header class="sh" id="fun-facts">
+          <h2>九、冷知識<span>Fun facts</span></h2>
+        </header>
+        <div class="fact-grid">
+          <article class="fact-card">
+            <p class="fact-stat">1998 → 1999</p>
+            <h3>盈富基金不是「再推出一隻指數基金」，而是把政府托市倉有秩序地還給市場</h3>
+            <p>1998 年 8 月，港府在亞洲金融風暴期間買入藍籌，以穩定股市並保衛港元聯繫匯率。為免一次過傾銷這批持股，政府在 1999 年 11 月 12 日上市盈富基金，把持倉包裝成可供公眾買賣的單位。官方資料指當時集資約 333 億港元，是當時亞洲（日本以外）最大的首次公開發售，亦是香港第一隻 ETF。今日你在 2800 看到的低收費同龐大資產，源頭其實是一場市場保衛戰的退出安排。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">2022／2025</p>
+            <h3>盈富換了經理同受託人，但產品目標沒有改成「主動基金」</h3>
+            <p>盈富由 1999 年上市起，長期由道富擔任經理及相關託管角色。2022 年 9 月 19 日，經理改為恒生投資管理有限公司；其後受託人再改為滙豐機構信託服務（亞洲）有限公司，2026 年 10 月月報已以滙豐列示。換經理是營運安排，不是投資策略轉向：它仍然是追蹤恒生指數的被動ETF，收費結構（分層費用加 0.019% 上限）亦在 2026 年 4 月的單位持有人通知中維持不變。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">0.1% × 2</p>
+            <h3>ETF 免印花稅，對常用正股調倉的人最明顯；對「一路持有」嘅人，年費可能更快食回頭</h3>
+            <p>正股每邊 0.1% 印花稅，買完再賣已經是 0.2%。ETF 自 2015 年 2 月 13 日起免這筆稅，但每年仍要付經常性開支。以 2800 的 0.060% 計算，買入後一路持有，大約 3.3 年，累計年費才會追平一次往來的正股印花稅；若年費是 0.68% 或 0.75%，唔使一年就可能更貴。免稅優惠有沒有著數，取決於你換唔換手，而不是「ETF 一定平過正股」。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">2833 → 非上市</p>
+            <h3>退市不一定等於清盤：2833 換成一家你在證券戶口買唔到的指數基金</h3>
+            <p>部分投資者以為 2833 消失就是基金結束。恒生投資管理的除牌公告寫得很清楚：2022 年 9 月 13 日起，它不再在聯交所買賣，但繼續以證監會認可的非上市指數基金運作，並易名為恒生指數基金。想留在交易所買賣，當時的轉換途徑是 1 兌 1 轉去 2800。今日在券商搜尋 2833 沒有報價，並不是數據錯誤。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">每手 50</p>
+            <h3>ETF 每手都可能改，舊文章寫 3110「100 股一手」已經過時</h3>
+            <p>3110 在 2026 年 4 月英文產品資料概要仍列每手 100 個單位，但 2026 年 7 月 24 日中文概要及 12 月 1 日官方產品頁，已改為每手 50 個單位。入場門檻會影響你一次過要準備幾多資金，亦會改變碎股風險。睇舊比較文時，收費、每手同櫃台都要以最新概要為準，而不是沿用兩三年前的表。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">正派息 ≠ 正回報</p>
+            <h3>備兌認購 ETF 可以一邊派息、一邊把本金派走</h3>
+            <p>3416 同 3419 的產品說明允許經理從資本或實際上從資本分派。期權金是收入，但也可以把部分本金一併派給你。帳戶看到月月有錢入，單位資產淨值卻可以同時下跌。發行商自己都用「正派息並不代表正回報」提醒這一點。把近月年化收益率當成保證息率，就是把分派政策誤讀成回報保證。</p>
+          </article>
+        </div>
+
+        <header class="sh" id="faq">
+          <h2>十、常見問題<span>FAQ</span></h2>
+        </header>
+        <div class="faq">
+        <details>
+          <summary>2833 恒生指數 ETF 還可不可以買？退市後去了哪裡？</summary>
+          <div class="ans"><p>不可以再在聯交所買賣 2833。恒生投資管理 2022 年 9 月 13 日公告提醒：當日「恒生指數 ETF」（港元櫃台 2833、人民幣櫃台 82833）已從聯交所除牌，並易名為「恒生指數基金」，繼續以證監會認可的非上市指數基金運作。除牌前，持有人亦可選擇按轉換機制把單位轉為盈富基金（2800）；2022 年 9 月 8 日公布的轉換比率為 1 兌 1，另有少量剩餘現金。而家要追蹤恒指，應改看仍在上市的 2800、3115 或 3037，而不是在證券戶口搜尋 2833。</p></div>
+        </details>
+        <details>
+          <summary>3115 是不是南方東英的產品？同 2800、3037 應該點樣揀？</summary>
+          <div class="ans"><p>不是。3115 是貝萊德（BlackRock Asset Management North Asia）管理的 iShares Core Hang Seng Index ETF；南方東英的恒指 ETF 股份代號是 3037。三者都追蹤恒生指數，但入場門檻、收費與規模差很遠：2800 經常性開支 0.060%、每手 500 個單位，截至 2026 年 10 月 30 日總資產約 1,238.11 億港元，流動性最好；3115 經常性開支 0.09%、每手只需 100 個單位，並設美元櫃台 9115；3037 經常性開支上限 0.10%、每手 500 個單位，規模明顯較細，買賣前要睇成交同差價。想了解恒指成分股同權重，見恒生指數專文。</p></div>
+        </details>
+        <details>
+          <summary>港股 ETF 是不是真的免印花稅？還要付甚麼費用？</summary>
+          <div class="ans"><p>是。稅務局說明，自 2015 年 2 月 13 日起，無論經聯交所或場外轉讓，所有符合定義的交易所買賣基金股份或單位，買賣或轉讓均免徵印花稅；其後亦澄清豁免涵蓋代幣化 ETF 單位。正股則仍然每邊繳 0.1% 印花稅，一買一賣合共 0.2%。ETF 並非完全免費：雙方仍要付證監會交易徵費 0.0027%、會財局交易徵費 0.00015%、聯交所交易費 0.00565%，再加上經紀佣金，以及基金每年從資產扣除的經常性開支。完整法定徵費見港股交易費用專文。</p></div>
+        </details>
+        <details>
+          <summary>高息 ETF 同備兌認購 ETF 的「高息」來自哪裡？會不會賺息蝕價？</summary>
+          <div class="ans"><p>要分開兩類。傳統高息 ETF（如 3110、3070）主要把成分股收到的股息（經基金層面預扣稅後）再分派；派息多少取決於指數成分子公司的派息能力，並不保證。備兌認購 ETF（如 3416、3419）則主動持有指數成分股，同時賣出相關指數認購期權，把收到的期權金作為收入來源之一。賣出認購期權等於把升市的大部分升幅封頂：指數大升時，基金只能收到行使價以內的升幅加上期權金；指數下跌時，期權金只能部分抵銷虧損，本金仍會跌。經理可酌情從資本派息，正派息不等於正回報，單位資產淨值可以邊派邊跌，也就是常說的「賺息蝕價」。</p></div>
+        </details>
+        <details>
+          <summary>買港股 ETF 收息，會不會被扣中國股息稅？香港散戶還要再繳稅嗎？</summary>
+          <div class="ans"><p>分兩層。投資者層面，香港不對港股或港股 ETF 的派息向本地投資者徵收股息預扣稅，亦沒有資本增值稅。基金層面，若 ETF 持有 H 股等須繳中國企業所得稅的股份，相關股息通常在進入基金之前已按 10% 預扣，投資者收到的是稅後淨額。呢個機制同直接持有 H 股相似，詳見港股除淨與股息稅專文。個別基金的分派政策不同：例如 3070 產品資料概要寫明不會從資本派息；3110、3115、3416、3419 則容許經理酌情從資本或實際上從資本分派，閱讀時要以各基金最新產品資料概要為準。</p></div>
+        </details>
+        <details>
+          <summary>長期持有 ETF，一定平過自己買一籃子正股嗎？</summary>
+          <div class="ans"><p>不一定，要同時看印花稅、換手次數同經常性開支。正股一買一賣已要付 0.2% 印花稅；ETF 免印花稅，但每年會被扣經常性開支。以買入後持有至期末才賣出、期間不再換手計算，0.060% 開支的 2800 大約 3.3 年才「追平」正股印花稅；0.68% 的 3110 或 0.75% 的備兌認購 ETF，則不到一年就可能比「買一籃子正股後一直持有」更貴。反之，若你經常用正股調倉、每年換手多次，重複繳付的印花稅會很快超過大多數 ETF 的年費。本篇試算器只比較印花稅與經常性開支，未計經紀佣金、買賣差價同追蹤偏離。</p></div>
+        </details>
+        </div>
+
+        <header class="sh" id="sources">
+          <h2>十一、資料來源與整理說明<span>Sources</span></h2>
+        </header>
+        <div class="prose">
+          <p>以下來源均在 2026 年 12 月 3 日（香港時間）獨立核對。經常性開支、每手、派息政策以各基金最新產品資料概要為準；規模以發行商月報或產品頁標示的截至日為準。3037 最新總資產淨值未能從南方東英產品頁的靜態資料直接讀取（頁面數字由脚本載入），故另行註明 ETNet 轉載發行商公布的截至日。本篇不使用未經發行商文件核對的收益率或規模估計區間。</p>
+        </div>
+        <div class="table-wrap">
+          <table class="table sources" id="sources-table">
+            <thead>
+              <tr>
+                <th class="cell-wrap">資料</th>
+                <th class="cell-wrap">來源</th>
+                <th class="cell-wrap">截至／文件日期</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="cell-wrap">ETF 印花稅豁免（經交易所或場外、含代幣化單位）</td><td class="cell-wrap">稅務局「交易所買賣基金印花稅豁免」常見問題（ird.gov.hk/chi/faq/ETFs.htm）</td><td class="cell-wrap">自 2015-02-13 起生效；本頁 2026-12-03 核對</td></tr>
+              <tr><td class="cell-wrap">2800 經常性開支 0.060%、每手 500、派息政策、經理及受託人</td><td class="cell-wrap">盈富基金產品資料概要（2026-04-17）；Tracker Fund of Hong Kong 英文月報（October 2026）</td><td class="cell-wrap">概要 2026-04-17；月報資料截至 2026-10-30</td></tr>
+              <tr><td class="cell-wrap">2800 總資產 123,810.51 百萬港元、每單位資產淨值 23.3958 港元</td><td class="cell-wrap">上述官方英文月報 Key Facts／Total Asset Value</td><td class="cell-wrap">截至 2026-10-30</td></tr>
+              <tr><td class="cell-wrap">2800 經理由道富改為恒生投資管理</td><td class="cell-wrap">上述月報註釋：With effect from 19 September 2022, the Fund Manager has been changed from State Street Global Advisors Asia Limited to Hang Seng Investment Management Limited</td><td class="cell-wrap">生效日 2022-09-19</td></tr>
+              <tr><td class="cell-wrap">2833 退市並易名為非上市恒生指數基金</td><td class="cell-wrap">恒生投資管理除牌提醒公告（2833_un13092022_e.pdf）；其後「恒生指數基金」產品資料</td><td class="cell-wrap">除牌日 2022-09-13</td></tr>
+              <tr><td class="cell-wrap">2833 轉換為 2800 的比率為 1 兌 1</td><td class="cell-wrap">港交所披露易公告：Announcement of Conversion Ratio（2022-09-08）</td><td class="cell-wrap">按 2022-09-07 資產淨值計算，2022-09-08 公布</td></tr>
+              <tr><td class="cell-wrap">3115 發行商、經常性開支 0.09%、每手 100、派息、可從資本分派</td><td class="cell-wrap">iShares Core Hang Seng Index ETF 產品資料概要（BlackRock，2026-04-30）</td><td class="cell-wrap">開支按截至 2025-12-31 年度；概要日期 2026-04-30</td></tr>
+              <tr><td class="cell-wrap">3115 資產淨值 2,376.82 百萬港元</td><td class="cell-wrap">iShares Core Hang Seng Index ETF 英文月報（October 2026）</td><td class="cell-wrap">截至 2026-10-31</td></tr>
+              <tr><td class="cell-wrap">3115 可借出證券上限為資產淨值 50%</td><td class="cell-wrap">iShares Core Hang Seng Index ETF 章程（2026-04-30）</td><td class="cell-wrap">章程日期 2026-04-30</td></tr>
+              <tr><td class="cell-wrap">3037 發行商、經常性開支 0.10%（有上限）、每手 500、派息意向</td><td class="cell-wrap">CSOP Hang Seng Index ETF 產品資料概要（2026-04-29）；南方東英產品頁</td><td class="cell-wrap">開支按截至 2025-12-31 年度；概要日期 2026-04-29</td></tr>
+              <tr><td class="cell-wrap">3037 總資產淨值約 5.62228 億港元、已發行單位 2,470 萬</td><td class="cell-wrap">ETNet 3037 報價資料頁，該站註明資產淨值以發行商最新公布為準、每日更新一次</td><td class="cell-wrap">截至 2026-12-02；本頁 2026-12-03 讀取。即以南方東英產品頁為準</td></tr>
+              <tr><td class="cell-wrap">3110 經常性開支 0.68%、派息、每手 50、規模 6,096,294,415.88 港元</td><td class="cell-wrap">Global X 產品頁；2026-07-24 中文產品資料概要（每手 50）；2026-04-30 英文概要（當時每手仍列 100）</td><td class="cell-wrap">產品頁資料截至 2026-12-01</td></tr>
+              <tr><td class="cell-wrap">3070 經常性開支 0.71%、管理費 0.55%、每手 100、每季派息且不從資本分派</td><td class="cell-wrap">Ping An of China CSI HK Dividend ETF（上市類別）產品資料概要（April 2026）</td><td class="cell-wrap">開支按截至 2025-12-31 經審核實際開支（不含交易成本）</td></tr>
+              <tr><td class="cell-wrap">3070 總資產 4,707,443,901.25 港元</td><td class="cell-wrap">平安資產管理（香港）上市類別月報</td><td class="cell-wrap">截至 2026-10-30</td></tr>
+              <tr><td class="cell-wrap">3116 名稱、0.68% 開支、每月派息、每手 25、規模 65,489,724.46 港元</td><td class="cell-wrap">Global X Asia Pacific High Dividend Yield ETF 產品頁</td><td class="cell-wrap">截至 2026-12-01</td></tr>
+              <tr><td class="cell-wrap">3416／3419 名稱、0.75% 開支、每月派息、每手 100、上市日、規模及從資本分派風險</td><td class="cell-wrap">Global X 產品頁（hscei-covered-call-etf、covered-call-etf）及相關產品說明</td><td class="cell-wrap">上市日 2024-02-29；規模截至 2026-12-01（3416 上市港元櫃台總資產淨值 19,026,124,344.56 港元；3419 為 3,087,905,747.25 港元）</td></tr>
+              <tr><td class="cell-wrap">二次市場法定徵費（交易徵費、會財局徵費、交易費）</td><td class="cell-wrap">上述各基金產品資料概要「在聯交所買賣的收費」表；並見本站港股交易費用專文</td><td class="cell-wrap">與 2026 年 12 月仍適用的法定費率一致</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+      <aside class="toc-side">
+        <div class="toc-card">
+          <p class="toc-k">本文目錄</p>
+          <nav>
+            <a href="#tldr">重點摘要</a>
+            <a href="#tickers">認清代號</a>
+            <a href="#hsi-etf">恒指 ETF 對比</a>
+            <a href="#screener">篩選對比表</a>
+            <a href="#high-div">高息 ETF</a>
+            <a href="#covered-call">備兌認購</a>
+            <a href="#tax-fees">印花稅與稅</a>
+            <a href="#calc">費用試算</a>
+            <a href="#timeline">時間軸</a>
+            <a href="#fun-facts">冷知識</a>
+            <a href="#faq">常見問題</a>
+            <a href="#sources">資料來源</a>
+          </nav>
+        </div>
+      </aside>
+    </div>
+
+  <div class="nl-slot">
+      <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
+        <div class="nl-card-in">
+          <p class="nl-eye">News Chart · NEWSLETTER</p>
+          <h2 id="nl-heading">每朝 9 點前，港美股早報直送信箱</h2>
+          <p class="nl-lead">News Chart — 隔夜美股、港股盤前、經濟數據與異動股，5 分鐘掌握開市前重點。</p>
+          <form class="nl-form" action="https://buttondown.com/api/emails/embed-subscribe/news-chart" method="post">
+            <label class="nl-sr" for="nl-email">Email</label>
+            <input id="nl-email" class="nl-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="200" placeholder="Email" spellcheck="false">
+            <input type="hidden" name="embed" value="1">
+            <button type="submit">免費訂閱</button>
+          </form>
+          <p class="nl-fine">免費 · 隨時取消 · 由 <a href="https://buttondown.com/news-chart">Buttondown</a> 寄送</p>
+          <p class="nl-disc">本報僅供參考，不構成投資建議</p>
+        </div>
+      </aside>
+    </div>
+</div>

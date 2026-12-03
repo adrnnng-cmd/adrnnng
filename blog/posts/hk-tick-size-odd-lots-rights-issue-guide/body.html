@@ -1,0 +1,442 @@
+<div class="hk-playbook">
+  <nav class="crumbs" aria-label="麵包屑">
+      <a href="/">首頁</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog/">Blog</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">港股最低上落價位、碎股與供股合股全解</span>
+    </nav>
+    <header class="hero">
+      <p class="kicker">Blog · 港股實戰機制 · 最低上落價位／碎股／供股合股</p>
+      <h1>港股最低上落價位新制、碎股交易與供股合股避坑全解</h1>
+      <p class="lede">港股一格可以細到 0.001 港元，也可以闊到 5 港元，視乎股價落在哪一段。2025 年 8 月 4 日同 2026 年 8 月 3 日，港交所分兩階段收窄中價股的最低上落價位；同一時間，碎股唔入自動對盤，供股同合股又最容易製造碎股同攤薄。本篇按《交易所規則》第二附表 A 部現行價位表，拆解一格值幾多、碎股點賣，以及供股除權價同「向下炒」的防坑訊號，並附兩個實戰計算器。News Chart — 港股美股早報，每朝 9 點前。</p>
+      <p class="byline">News Chart · 2026 年 12 月 3 日整理 · 價位表按港交所《交易所規則》第二附表 A 部（2026 年 8 月 3 日第二階段生效後現行文本）核對；本頁資料截至 2026 年 12 月 3 日（香港時間）</p>
+    </header>
+    <div class="kpi-strip" role="group" aria-label="本篇重點數字">
+      <div class="kpi"><div class="kpi-val">2025-08-04</div><div class="kpi-lab">第一階段生效：超過 10–20 港元一格由 0.020 收窄至 0.010（−50%）；超過 20–50 港元由 0.050 收窄至 0.020（−60%）</div></div>
+      <div class="kpi"><div class="kpi-val">2026-08-03</div><div class="kpi-lab">第二階段生效：超過 0.50–10 港元一格由 0.010 收窄至 0.005（−50%），並與 0.25–0.50 段合併</div></div>
+      <div class="kpi"><div class="kpi-val">0.005</div><div class="kpi-lab">現行 A 部「超過 0.25 至 10.00 港元」一格價位；50 港元以上各段維持舊制，直至 9,995 港元一格 5.00 港元</div></div>
+      <div class="kpi"><div class="kpi-val">25<span class="u">%</span></div><div class="kpi-lab">主板規則 7.27B 自 2018 年 7 月 3 日起，原則上禁止理論攤薄達 25% 或以上的供股、公開發售或特定授權配售</div></div>
+    </div>
+    <nav class="secnav" aria-label="本文章節">
+      <ul>
+        <li><a href="#tldr">摘要<span class="e">TL;DR</span></a></li>
+        <li><a href="#timeline">價位新制<span class="e">Spreads</span></a></li>
+        <li><a href="#tick-calc">價位速查<span class="e">Lookup</span></a></li>
+        <li><a href="#odd-lots">碎股<span class="e">Odd lots</span></a></li>
+        <li><a href="#rights">供股合股<span class="e">Rights</span></a></li>
+        <li><a href="#terp-calc">除權試算<span class="e">TERP</span></a></li>
+        <li><a href="#fun-facts">冷知識<span class="e">Facts</span></a></li>
+        <li><a href="#faq">常見問題<span class="e">FAQ</span></a></li>
+        <li><a href="#sources">資料來源<span class="e">Sources</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="ed-wrap">
+      <div>
+        <section class="tldr" id="tldr">
+          <div class="tldr-in">
+            <p class="k">重點摘要</p>
+            <p>港股一格幾多錢，要看股價落在《交易所規則》第二附表 <strong>A 部</strong>哪一段。現行表由 <strong>2026 年 8 月 3 日</strong>第二階段起生效：<strong>超過 0.25 至 10.00 港元</strong>已合併為一格 <strong>0.005 港元</strong>；<strong>超過 10.00 至 20.00 港元</strong>一格 0.010 港元、<strong>超過 20.00 至 50.00 港元</strong>一格 0.020 港元，是 <strong>2025 年 8 月 4 日</strong>第一階段先收窄的。50 港元以上各段維持舊制，直至 9,995.00 港元一格 5.00 港元。此表涵蓋股票、房地產投資信託基金、股本權證及其他適用證券，<strong>不包括</strong>交易所買賣產品、債券、期權、界內證及結構性產品。</p>
+            <p>少於一手的<strong>碎股不入自動對盤</strong>，也<strong>不能</strong>在<a href="/blog/hk-auction-pos-cas-vcm-guide/">開市前競價（POS）或收市競價（CAS）</a>成交，要經碎股板由經紀手動撮合，成交價一般低於整手，小注更易被最低佣金侵蝕。供股的未繳股款<strong>供股權可以買賣</strong>，公開發售一般不可以；不供股又不賣權利，持股價值會向除權理論價（TERP）靠攏。主板規則 <strong>7.27B</strong> 自 2018 年 7 月 3 日起，原則上禁止理論攤薄達 <strong>25%</strong> 或以上的供股、公開發售或特定授權配售。合股只把每股價格按比例上調，不會令公司自動更值錢，還可能製造碎股，並進入約三星期的平行交易。</p>
+          </div>
+        </section>
+
+        <header class="sh" id="timeline">
+          <h2>一、兩階段價位新制<span>Tick size reform</span></h2>
+        </header>
+        <div class="prose">
+          <p>港交所在「下調最低上落價位」專頁列明最終實施方案：<strong>第一階段於 2025 年 8 月 4 日推出</strong>，把 10 至 20 港元價段由 0.02 港元收窄至 0.01 港元（−50%），20 至 50 港元價段由 0.05 港元收窄至 0.02 港元（−60%）；<strong>第二階段於 2026 年 8 月 3 日推出</strong>，把 0.50 至 10 港元價段由 0.01 港元收窄至 0.005 港元（−50%）。兩項生效日期分別寫在規則修訂通告 LSD/030/2025（2025 年 7 月 21 日，訂明 2025 年 8 月 4 日生效）及 LSD/046/2026（2026 年 7 月 31 日，訂明 2026 年 8 月 3 日生效）。專頁最近一次標示更新為 2026 年 10 月 31 日；本頁於 2026 年 12 月 3 日（香港時間）核對。</p>
+        </div>
+        <ol class="timeline" aria-label="港股最低上落價位改革時間軸">
+          <li><span class="yr">2018-07-03</span><span class="cap">規則 7.27B 生效<br>限制 25% 理論攤薄</span></li>
+          <li><span class="yr">2025-08-04</span><span class="cap">第一階段生效<br>$10–$50 價位收窄</span></li>
+          <li><span class="yr">2026-08-03</span><span class="cap">第二階段生效<br>$0.50–$10 收窄至 $0.005</span></li>
+        </ol>
+        <div class="prose">
+          <p>第二階段的技術處理，是把原「超過 0.25 至 0.50」與「超過 0.50 至 10.00」兩段，合併為單一的「<strong>超過 0.25 至 10.00，一格 0.005 港元</strong>」。以下是 A 部由 0.01 至 9,995.00 港元的完整官方尺度，價段按規則文本的「From … to」與「Over … to」解讀：首段 <strong>0.01 至 0.25 含兩端</strong>，其後各段為<strong>超過下限、含上限</strong>。</p>
+          <div class="table-wrap no-xscroll">
+            <table class="table" id="tick-table">
+              <thead>
+                <tr>
+                  <th class="cell-wrap">價格範圍（港元）</th>
+                  <th class="cell-wrap r">2025-08-04 前</th>
+                  <th class="cell-wrap r">第一階段</th>
+                  <th class="cell-wrap r">現行（第二階段後）</th>
+                  <th class="cell-wrap r">相對舊制</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="cell-wrap">0.01 至 0.25（含兩端）</td>
+                  <td class="cell-wrap r">0.001</td>
+                  <td class="cell-wrap r">0.001</td>
+                  <td class="cell-wrap r">0.001</td>
+                  <td class="cell-wrap r">不變</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap">超過 0.25 至 0.50</td>
+                  <td class="cell-wrap r">0.005</td>
+                  <td class="cell-wrap r">0.005</td>
+                  <td class="cell-wrap r">0.005</td>
+                  <td class="cell-wrap r">不變（併入下段）</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap">超過 0.50 至 10.00</td>
+                  <td class="cell-wrap r">0.010</td>
+                  <td class="cell-wrap r">0.010</td>
+                  <td class="cell-wrap r">0.005</td>
+                  <td class="cell-wrap r">−50%（第二階段）</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap">超過 10.00 至 20.00</td>
+                  <td class="cell-wrap r">0.020</td>
+                  <td class="cell-wrap r">0.010</td>
+                  <td class="cell-wrap r">0.010</td>
+                  <td class="cell-wrap r">−50%（第一階段）</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap">超過 20.00 至 50.00</td>
+                  <td class="cell-wrap r">0.050</td>
+                  <td class="cell-wrap r">0.020</td>
+                  <td class="cell-wrap r">0.020</td>
+                  <td class="cell-wrap r">−60%（第一階段）</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap">超過 50.00 至 100.00</td>
+                  <td class="cell-wrap r">0.050</td>
+                  <td class="cell-wrap r">0.050</td>
+                  <td class="cell-wrap r">0.050</td>
+                  <td class="cell-wrap r">不變</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap">超過 100.00 至 200.00</td>
+                  <td class="cell-wrap r">0.100</td>
+                  <td class="cell-wrap r">0.100</td>
+                  <td class="cell-wrap r">0.100</td>
+                  <td class="cell-wrap r">不變</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap">超過 200.00 至 500.00</td>
+                  <td class="cell-wrap r">0.200</td>
+                  <td class="cell-wrap r">0.200</td>
+                  <td class="cell-wrap r">0.200</td>
+                  <td class="cell-wrap r">不變</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap">超過 500.00 至 1,000.00</td>
+                  <td class="cell-wrap r">0.500</td>
+                  <td class="cell-wrap r">0.500</td>
+                  <td class="cell-wrap r">0.500</td>
+                  <td class="cell-wrap r">不變</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap">超過 1,000.00 至 2,000.00</td>
+                  <td class="cell-wrap r">1.000</td>
+                  <td class="cell-wrap r">1.000</td>
+                  <td class="cell-wrap r">1.000</td>
+                  <td class="cell-wrap r">不變</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap">超過 2,000.00 至 5,000.00</td>
+                  <td class="cell-wrap r">2.000</td>
+                  <td class="cell-wrap r">2.000</td>
+                  <td class="cell-wrap r">2.000</td>
+                  <td class="cell-wrap r">不變</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap">超過 5,000.00 至 9,995.00</td>
+                  <td class="cell-wrap r">5.000</td>
+                  <td class="cell-wrap r">5.000</td>
+                  <td class="cell-wrap r">5.000</td>
+                  <td class="cell-wrap r">不變</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>舉例：股價剛好 10.00 港元，屬「超過 0.25 至 10.00」，現行一格是 0.005 港元；股價 10.01 港元才進入「超過 10.00 至 20.00」，一格 0.010 港元。同樣，剛好 0.50 港元仍是 0.005 港元一格（改革前後都係），0.51 港元才受惠於第二階段，由舊制 0.010 收窄至 0.005。</p>
+          <p>適用範圍以港交所專頁為準：股票、房地產投資信託基金、股本權證及其他適用證券。明確排除交易所買賣產品（包括 ETF 及槓桿及反向產品）、債券、交易所買賣期權、界內證，以及結構性產品（衍生權證、牛熊證）。被排除的產品沿用各自的價位表（例如 ETF 見第二附表 D 部），不要把本頁的 A 部數字套到 2800 一類基金上。</p>
+        </div>
+
+        <header class="sh" id="tick-calc">
+          <h2>二、最低上落價位速查器<span>Tick size lookup</span></h2>
+        </header>
+        <div class="prose">
+          <p>輸入任何港股價格，即時對照現行 A 部（第一及第二階段均已生效）的一格價位、佔股價百分比，以及 2025 年 8 月 4 日前的舊制。本器只適用於 A 部證券，資料截至 2026 年 12 月 3 日。</p>
+        </div>
+        <div class="calc" data-calc="tick" id="tick-calc-box">
+          <p class="calc-k">HKEX 最低上落價位速查器</p>
+          <div class="calc-row">
+            <div class="field">
+              <label for="tick-price">股價（港元）</label>
+              <input id="tick-price" type="number" inputmode="decimal" min="0.01" max="9995" step="0.001" value="8.00" aria-describedby="tick-hint">
+            </div>
+          </div>
+          <div class="preset-row" role="group" aria-label="常用價位預設">
+            <button type="button" data-price="0.20">0.20</button>
+            <button type="button" data-price="0.50">0.50</button>
+            <button type="button" data-price="3">3.00</button>
+            <button type="button" data-price="8" aria-pressed="true">8.00</button>
+            <button type="button" data-price="10">10.00</button>
+            <button type="button" data-price="15">15.00</button>
+            <button type="button" data-price="30">30.00</button>
+            <button type="button" data-price="80">80.00</button>
+          </div>
+          <div class="calc-outs" aria-live="polite">
+            <div class="calc-out-cell">
+              <div class="lab">現行一格價位</div>
+              <div class="val em" id="tick-now">0.005 港元</div>
+            </div>
+            <div class="calc-out-cell">
+              <div class="lab">佔股價比例</div>
+              <div class="val" id="tick-pct">0.0625%</div>
+            </div>
+            <div class="calc-out-cell">
+              <div class="lab">2025 年 8 月前一格</div>
+              <div class="val" id="tick-old">0.010 港元</div>
+            </div>
+            <div class="calc-out-cell">
+              <div class="lab">相對舊制</div>
+              <div class="val" id="tick-chg">−50%</div>
+            </div>
+          </div>
+          <p class="calc-hint" id="tick-hint">8.00 港元落在「超過 0.50 至 10.00 港元」。現行一格 0.005 港元，是 2026 年 8 月 3 日第二階段由 0.010 港元收窄而來（−50%）。</p>
+        </div>
+
+        <header class="sh" id="odd-lots">
+          <h2>三、碎股點賣<span>Odd lots</span></h2>
+        </header>
+        <div class="prose">
+          <p>香港的「一手」買賣單位由發行人自行決定，並非內地 A 股統一的 100 股。少於一個買賣單位的股份稱為碎股，最常見來源是以股代息、紅股、供股或合股之後的餘數。以股代息同除淨安排，見<a href="/blog/hk-stock-ex-dividend-tax-guide/">港股除淨日、過戶日與股息稅全解</a>。</p>
+          <p>港交所證券市場運作常見問題寫明：碎股<strong>不獲交易系統自動對盤</strong>，但系統設有特別買賣單位（碎股）市場；交易所參與者把碎股盤掛到指定畫面，再由其他參與者撮合。官方亦指出，由於流動性較低，碎股成交價<strong>一般略低於</strong>同一證券的整手市場。交易所沒有規定固定折讓——流動性高的藍籌，折讓往往只有幾個百分點；交投淡或波動大的細價股，實戰中可以見到 5% 至 10% 以上的折讓，這是市場觀察，不是官方數字。</p>
+          <p>兩個容易忽略的限制。第一，<a href="/blog/hk-auction-pos-cas-vcm-guide/">開市前競價與收市競價</a>只接受競價盤及競價限價盤，碎股盤及特別買賣單位盤會被拒絕；想處理碎股，要在持續交易時段走碎股板。第二，落盤價格不得偏離名義價格 5 倍或以上，也不得低於其五分之一（結構性產品為 9 倍／九分之一）。系統另有單筆訂單上限：<strong>每張訂單最多 3,000 手</strong>。</p>
+          <p>出碎股時，佣金佔比往往比整手更刺眼。券商通常對碎股同樣收取最低佣金，三、五十股的成交額可能還不夠覆蓋最低收費。法定交易徵費、印花稅與交收費的拆解，見<a href="/blog/hk-stock-trading-fees-guide/">港股交易費用全解</a>；實際最低佣金以你的券商收費表為準。盤中要對照成交異動，可用<a href="/movers/">港股異動</a>；開市前先看<a href="/news/">每日早報</a>有沒有供股除權或合股生效的裂口。</p>
+        </div>
+
+        <header class="sh" id="rights">
+          <h2>四、供股、公開發售與合股避坑<span>Rights, open offers, consolidation</span></h2>
+        </header>
+        <div class="prose">
+          <p>先分清兩種集資。主板規則 7.18 把<strong>供股</strong>定義為按現有持股比例向股東發售證券；不打算認購的股東，一般可以把<strong>未繳股款供股權</strong>在市場賣掉，收回部分價值。公開發售則是向現有股東發售、但<strong>不可按放棄性（renounceable）基準分配</strong>的證券，通常沒有供股權市場——不參與就直接承受股權攤薄。兩者除權後，正股理論價格都會向下面的 TERP 靠攏。</p>
+          <p>若每持有 <em>X</em> 股可供 <em>Y</em> 股，除權前股價為 <em>P</em>、供股價為 <em>R</em>，除權理論價為：</p>
+          <p><strong>TERP =（X × P + Y × R）÷（X + Y）</strong></p>
+          <p>每份用以認購一股新股的供股權，理論價值是 <strong>TERP − R</strong>（若為正）。假設每持有 2 股供 1 股、<em>P</em> 為 8.00 港元、<em>R</em> 為 4.50 港元：TERP =（16.00 + 4.50）÷ 3 ≈ <strong>6.83 港元</strong>，供股權理論價值約 <strong>2.33 港元</strong>。你若持有 2,000 股並全數認購，要額外投入 1,000 × 4.50 = 4,500 港元；若完全不認購而發行被足額認購，你的持股比例會被攤薄 <strong>1／3</strong>。實際除權開市價受供求影響，不必等於 TERP。</p>
+          <p>2018 年 5 月 4 日，港交所公布《上市發行人集資活動》諮詢總結，相關修訂於 <strong>2018 年 7 月 3 日</strong>生效。其中主板規則 <strong>7.27B</strong> 規定：發行人不得進行理論攤薄效應達 <strong>25% 或以上</strong>的供股、公開發售或特定授權配售——不論單一次，或與過去 12 個月內宣布（以及雖在 12 個月前宣布、但於這 12 個月內才開始買賣的股份）的同類活動合計，並須計入一併授予的紅股、權證或其他可換股證券（假設悉數轉換）——除非能證明有特殊情況，例如發行人正面對財務困難，而該發行是救援方案的一部分。理論攤薄是「理論攤薄價」相對「基準價」的折讓；基準價取協議日期收市價，與協議、公告或定價（以較早者為準）前 5 個交易日平均收市價的較高者。下面計算器以除權前股價作簡化參考，正式合規要以規則 7.27B 的基準價及 12 個月累計為準。另外，若供股會令已發行股數或市值增加超過 50%（同樣要滾動合計），規則 7.19A 還要求獲得少數股東批准。</p>
+          <p>合股是另一回事。規則 <strong>13.64</strong>（GEM 17.76）寫明：當證券市價接近 <strong>0.01 港元或 9,995.00 港元</strong>兩端，交易所可要求發行人改變交易方法，或進行合股／分拆。港交所《選定類別公司行動的交易安排指引》的核對清單，問的是合股後預期市價是否高於 <strong>0.10 港元</strong>。合股只把股數合併、每股價格按比例上調，公司沒有因此變得更值錢。持股若不能被合併比例整除，餘下的就是碎股，往往要以折讓賣出，或經發行人委任的碎股對盤安排處理。</p>
+          <p>指引還規定一套標準的<strong>平行交易</strong>，通常至少約三星期，分三個階段：生效日開設臨時櫃檯（臨時買賣單位 = 原有一手股數 ÷ 合併或分拆基準），原櫃檯暫停；10 個營業日後原櫃檯重開，兩個櫃檯並行；約三星期後關閉臨時櫃檯，只留下新買賣單位的原櫃檯。兩個櫃檯同時存在時，流動性會被拆開，落盤認錯買賣單位是常見錯誤。</p>
+          <p>經典「向下炒」訊號，往往不是單一事件，而是組合：股價先跌近低位，再宣布大折讓供股或公開發售，隨後用合股把每股價格「執返上去」，賣壓又把價格打回低位，期間製造一批只能折讓出貨的碎股。7.27B 的 25% 上限堵的是其中最極端的價值攤薄，但折扣較深、又在 12 個月內重複集資、再配上合股的發行人，仍然值得在認購前先算 TERP、攤薄比例和要額外拿多少錢出來。</p>
+        </div>
+
+        <header class="sh" id="terp-calc">
+          <h2>五、供股除權理論價與攤薄計算器<span>TERP calculator</span></h2>
+        </header>
+        <div class="prose">
+          <p>輸入除權前股價、供股比例、供股價與現有持股，計算 TERP、供股權理論價值、不認購時的股權攤薄，以及足額認購所需資金。持股若不能被「每持有 X 股」整除，可供股數按完整倍數向下取整，餘股沒有供股權。</p>
+        </div>
+        <div class="calc" data-calc="terp" id="terp-calc-box">
+          <p class="calc-k">供股除權理論價（TERP）與攤薄計算器</p>
+          <div class="calc-row">
+            <div class="field">
+              <label for="terp-price">除權前股價（港元）</label>
+              <input id="terp-price" type="number" inputmode="decimal" min="0" step="0.001" value="8.00">
+            </div>
+            <div class="field">
+              <label for="terp-x">每持有（股）</label>
+              <input id="terp-x" type="number" inputmode="numeric" min="1" step="1" value="2">
+            </div>
+            <div class="field">
+              <label for="terp-y">可供（股）</label>
+              <input id="terp-y" type="number" inputmode="numeric" min="1" step="1" value="1">
+            </div>
+            <div class="field">
+              <label for="terp-rights">供股價（港元）</label>
+              <input id="terp-rights" type="number" inputmode="decimal" min="0" step="0.001" value="4.50">
+            </div>
+            <div class="field">
+              <label for="terp-shares">現有持股數</label>
+              <input id="terp-shares" type="number" inputmode="numeric" min="1" step="1" value="2000">
+            </div>
+          </div>
+          <div class="calc-outs" aria-live="polite">
+            <div class="calc-out-cell">
+              <div class="lab">理論除權價 TERP</div>
+              <div class="val em" id="terp-out-terp">6.833 港元</div>
+            </div>
+            <div class="calc-out-cell">
+              <div class="lab">供股權理論價值</div>
+              <div class="val" id="terp-out-npr">2.333 港元</div>
+            </div>
+            <div class="calc-out-cell">
+              <div class="lab">不認購的股權攤薄</div>
+              <div class="val" id="terp-out-dil">33.33%</div>
+            </div>
+            <div class="calc-out-cell">
+              <div class="lab">需額外投入資金</div>
+              <div class="val" id="terp-out-cash">4,500.00 港元</div>
+            </div>
+          </div>
+          <p class="calc-hint" id="terp-hint">以除權前 8.00 港元、每持有 2 股可供 1 股、供股價 4.50 港元、持股 2,000 股計算。TERP ≈ 6.833 港元；可供 1,000 股，需額外投入 4,500.00 港元。以除權前股價作簡化參考，價值攤薄約 14.58%，低於規則 7.27B 的 25% 門檻；正式計算須用規則的基準價及 12 個月累計。</p>
+        </div>
+
+        <header class="sh" id="fun-facts">
+          <h2>六、冷知識<span>Fun facts</span></h2>
+        </header>
+        <div class="fact-grid">
+          <article class="fact-card">
+            <p class="fact-stat">0.001 港元</p>
+            <h3>主板自動對盤低至 0.01 港元，碎股板卻可以再下一格</h3>
+            <p>港交所常見問題寫明：低於 0.01 港元（整手市場的最低限價）的證券，即使數量等於一手，仍可在碎股市場買賣。當名義價為 0.01 港元時，碎股板訂單可低至系統下限 0.001 港元，但仍受 5 倍／五分一名義價格限制。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">9,995 港元</p>
+            <h3>A 部價位表在 9,995 港元封頂，一格已經是 5 港元</h3>
+            <p>第二附表 A 部最高一段是「超過 5,000.00 至 9,995.00」，一格 5.00 港元。上市規則 13.64 把 0.01 同 9,995.00 港元並列為價格兩端：接近上端時，交易所可要求分拆或改交易方法，邏輯與低價股被要求合股相反。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">3,000 手</p>
+            <h3>同一張訂單不能超過 3,000 個買賣單位</h3>
+            <p>這是港交所證券市場運作常見問題列明的系統上限，與股價高低無關。藍籌一手價值高，3,000 手已經是很大的名義金額；細價股一手股數可以很大，同樣會撞到這條上限，要拆成多張訂單。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">一手由公司自訂</p>
+            <h3>香港沒有統一的 100 股買賣單位，碎股因此特別常見</h3>
+            <p>內地 A 股一手固定 100 股；港股的買賣單位由發行人決定，常見 100、500、1,000 或 2,000 股。以股代息、供股、合股之後，持股很難剛剛好是整手，餘數就只能走折讓較深、又可能被最低佣金咬一口的碎股板。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">ETF 不在此列</p>
+            <h3>兩階段價位下調故意排除了交易所買賣產品</h3>
+            <p>2800 一類 ETF、槓桿及反向產品，以及牛熊證、窩輪，都不套用本頁的 A 部新表。ETF 走第二附表 D 部，部分價段本來已比正股更細。把 0.005 港元這格直接套到基金上，會算錯價位。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">0.10 港元</p>
+            <h3>規則寫「接近 0.01」，指引核對時卻先問合股後是否高於 0.10</h3>
+            <p>13.64 的觸發語是市價接近 0.01 港元這個極端。但《選定類別公司行動的交易安排指引》清單直接問：合股後預期市價是否高於 0.10 港元。股價跌穿 1 毫，已經要認真看待發行人會否被要求合股，不必等到 1 仙。</p>
+          </article>
+        </div>
+
+        <header class="sh" id="faq">
+          <h2>七、常見問題<span>FAQ</span></h2>
+        </header>
+        <div class="faq">
+          <details>
+            <summary>港股而家一格價位係幾多？2025 同 2026 年改咗啲乜？</summary>
+            <div class="ans">視乎股價落在《交易所規則》第二附表 A 部哪一段。現行表由 2026 年 8 月 3 日第二階段生效：0.01 至 0.25 港元（含兩端）一格 0.001 港元；超過 0.25 至 10.00 港元一格 0.005 港元；超過 10.00 至 20.00 港元一格 0.010 港元；超過 20.00 至 50.00 港元一格 0.020 港元；更高價段維持舊制，直至 9,995.00 港元一格 5.00 港元。第一階段於 2025 年 8 月 4 日把 10 至 20 港元由 0.020 收窄至 0.010、20 至 50 港元由 0.050 收窄至 0.020。此表適用於股票、房地產投資信託基金、股本權證及其他適用證券，但不包括交易所買賣產品、債券、交易所買賣期權、界內證及結構性產品。</div>
+          </details>
+          <details>
+            <summary>碎股點賣？開市前同收市競價可唔可以買賣碎股？</summary>
+            <div class="ans">少於一手（一個買賣單位）的股份稱為碎股，不獲港交所交易系統自動對盤，要經獨立的碎股／特別買賣單位市場，由交易所參與者在指定畫面掛盤，再由其他參與者手動撮合。開市前競價（POS）同收市競價（CAS）只接受競價盤及競價限價盤，碎股盤及特別買賣單位盤會被拒絕。想出貨，要在持續交易時段經碎股板進行。競價時段細節見〈港股開市前競價（POS）、收市競價（CAS）與 VCM 全解〉。</div>
+          </details>
+          <details>
+            <summary>碎股通常平幾多？佣金會唔會特別貴？</summary>
+            <div class="ans">港交所官方說法是，由於流動性較低，碎股成交價一般略低於同一證券的整手市場。交易所並無規定固定折讓；實戰中，流動性高的藍籌可能只差幾個百分點，交投淡或波動大的細價股可以見到 5% 至 10% 以上折讓。另外，券商通常對碎股同樣收取最低佣金，小注碎股的佣金佔比可以遠高於整手。法定交易徵費見〈港股交易費用全解〉，實際佣金以你的券商收費表為準。</div>
+          </details>
+          <details>
+            <summary>供股同公開發售有咩分別？唔供股係咪一定蝕？</summary>
+            <div class="ans">供股是按現有持股比例發售新股，而且未繳股款供股權可以在市場轉讓；不打算供股的股東，通常可以在供股權買賣期把權利賣掉，收回部分價值。公開發售一般不可轉讓，沒有供股權市場，不參與就直接承受股權攤薄。無論哪一種，除權後股價理論上會靠近除權理論價（TERP）；不參與又不賣出權利，現有股份的價值會向 TERP 靠攏。上市規則 7.27B 亦禁止（除非證明有特殊情況，例如作為財務困難救援方案的一部分）單獨或在滾動 12 個月內合計理論攤薄效應達 25% 或以上的供股、公開發售或特定授權配售。</div>
+          </details>
+          <details>
+            <summary>點計供股除權理論價（TERP）？</summary>
+            <div class="ans">若每持有 X 股可供 Y 股，除權前股價為 P、供股價為 R，則 TERP =（X × P + Y × R）÷（X + Y）。每份用以認購一股新股的供股權，理論價值為 TERP − R（若為正）。例如每持有 2 股供 1 股、P 為 8.00 港元、R 為 4.50 港元，TERP = 20.50 ÷ 3 ≈ 6.83 港元，供股權理論價值約 2.33 港元。實際除權開市價會受市場供求影響，不一定等於 TERP。</div>
+          </details>
+          <details>
+            <summary>合股之後股價會升？點解會「向下炒」？25% 攤薄上限係咩？</summary>
+            <div class="ans">合股只是把股份合併（例如每 10 股合 1 股），每股價格按比例上調，公司股權價值不會因此自動增加。上市規則 13.64 規定，當股價接近 0.01 港元或 9,995.00 港元兩端，交易所可要求發行人改變交易方法或進行合股／分拆；指引的核對清單要求合股後預期股價高於 0.10 港元。經典「向下炒」模式是：股價跌至低位後宣布大折讓供股或公開發售，再以合股把面價「執返上去」，隨後賣壓又把價格打回低位，期間還會製造碎股。2018 年 7 月 3 日起生效的主板規則 7.27B，原則上禁止理論攤薄效應達 25% 或以上的供股、公開發售或特定授權配售，除非發行人能證明有特殊情況。合股本身亦會進入至少約三星期、分三階段的平行交易，兩個櫃檯同時存在時，落盤要認清買賣單位。</div>
+          </details>
+        </div>
+
+        <header class="sh" id="sources">
+          <h2>八、資料來源<span>Sources</span></h2>
+        </header>
+        <div class="prose sources">
+          <p>以下資料於 2026 年 12 月 3 日（香港時間）按原文核對。價位表以港交所《交易所規則》第二附表現行文本為準。</p>
+          <div class="table-wrap no-xscroll">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th class="cell-wrap">來源</th>
+                  <th class="cell-wrap">核對重點與時效</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="cell-wrap"><a href="https://www.hkex.com.hk/Services/Trading/Securities/Overview/Trading-Mechanism/Reduction-of-Minimum-Spreads?sc_lang=zh-hk">港交所「下調最低上落價位」專頁</a></td>
+                  <td class="cell-wrap">最終方案：第一階段 2025 年 8 月 4 日、第二階段 2026 年 8 月 3 日；適用範圍與排除產品。專頁標示更新 2026 年 10 月 31 日；本頁 2026-12-03 核對。</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Rules-and-Forms-and-Fees/Rules/SEHK/Securities/Rules/Sch_2_eng.pdf">《交易所規則》第二附表（現行 A 至 E 部價位表）</a></td>
+                  <td class="cell-wrap">A 部現行完整價位：From 0.01 to 0.25 為 0.001；Over 0.25 to 10.00 為 0.005，其後直至 9,995.00。本頁 2026-12-03 下載核對。</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2025/030_25_SEHK_Reduction-of-minimum-spreads_e.pdf">LSD/030/2025（2025 年 7 月 21 日）</a></td>
+                  <td class="cell-wrap">證監會已批准相關規則修訂，第一階段於 2025 年 8 月 4 日（星期一）生效。</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2025/CT10925E.pdf">CT/109/25（2025 年 7 月 21 日）</a></td>
+                  <td class="cell-wrap">宣布第一階段目標於 2025 年 8 月 4 日推出，並安排 2025 年 8 月 2 日推出前測試。</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2026/046_26_SEHK_Minimum-Spreads-Reduction_e.pdf">LSD/046/2026（2026 年 7 月 31 日）</a></td>
+                  <td class="cell-wrap">把適用證券「超過 0.50 至 10.00」的最低上落價位由 0.010 修訂為 0.005，2026 年 8 月 3 日（星期一）生效；附修訂後 A 部價位表。</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2026/ReductionofMinimumSpreadsFAQP2_E.pdf">第二階段常見問題（2026 年 4 月 10 日版）</a></td>
+                  <td class="cell-wrap">說明 0.50–10.00 價段併入 0.25–0.50，統一為 0.005；並列出實施前後的 spread table code 01。專頁另註 FAQ 曾於 2026 年 5 月 8 日更新。</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap"><a href="https://www.hkex.com.hk/Global/Exchange/FAQ/Securities-Market/Trading/Securities-Market-Operations?sc_lang=en">港交所「證券市場運作」常見問題</a></td>
+                  <td class="cell-wrap">碎股不自動對盤、一般略低於整手、低於 0.01 港元仍可走碎股板至 0.001、5 倍／五分一價格限制、單筆訂單最多 3,000 手、買賣單位由發行人自訂。</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap"><a href="https://www.hkex.com.hk/Global/Exchange/FAQ/Securities-Market/Trading/CAS?sc_lang=en">收市競價（CAS）常見問題</a>；<a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Trading/Securities/Overview/Trading-Mechanism/Trading-Mechanism-of-CAS-in-the-Securities-Market_en.pdf">CAS 交易機制說明</a></td>
+                  <td class="cell-wrap">CAS 只接受競價盤及競價限價盤，碎股盤及特別買賣單位盤會被拒絕。POS 同樣只接受這兩類競價盤。</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap"><a href="https://en-rules.hkex.com.hk/rulebook/727b">主板上市規則 7.27B</a>；<a href="https://www.hkex.com.hk/News/Regulatory-Announcements/2018/180504news?sc_lang=en">2018 年 5 月 4 日諮詢總結公告</a></td>
+                  <td class="cell-wrap">禁止理論攤薄達 25% 或以上的供股、公開發售或特定授權配售（除非特殊情況）；修訂於 2018 年 7 月 3 日生效。供股定義見規則 7.18；超過 50% 須少數股東批准見 7.19A。</td>
+                </tr>
+                <tr>
+                  <td class="cell-wrap"><a href="https://en-rules.hkex.com.hk/rulebook/1364">主板上市規則 13.64</a>；<a href="https://www.hkex.com.hk/-/media/HKEX-Market/Listing/Rules-and-Guidance/Other-Resources/Listed-Issuers/Practices-and-Procedures-for-Handling-Listing-related-Matters/d_ta.pdf">《選定類別公司行動的交易安排指引》</a></td>
+                  <td class="cell-wrap">13.64 針對 0.01 及 9,995.00 港元兩端；指引第 5 節說明合股／分拆的三階段平行交易、臨時買賣單位公式，以及核對清單要求合股後預期股價高於 0.10 港元。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+      <aside class="toc-side">
+        <div class="toc-card">
+          <p class="toc-k">本文目錄</p>
+          <nav>
+            <a href="#tldr">重點摘要</a>
+            <a href="#timeline">兩階段價位新制</a>
+            <a href="#tick-calc">價位速查器</a>
+            <a href="#odd-lots">碎股點賣</a>
+            <a href="#rights">供股、公開發售與合股</a>
+            <a href="#terp-calc">除權理論價試算</a>
+            <a href="#fun-facts">冷知識</a>
+            <a href="#faq">常見問題</a>
+            <a href="#sources">資料來源</a>
+          </nav>
+        </div>
+      </aside>
+    </div>
+
+<div class="nl-slot">
+      <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
+        <div class="nl-card-in">
+          <p class="nl-eye">News Chart · NEWSLETTER</p>
+          <h2 id="nl-heading">每朝 9 點前，港美股早報直送信箱</h2>
+          <p class="nl-lead">News Chart — 隔夜美股、港股盤前、經濟數據與異動股，5 分鐘掌握開市前重點。</p>
+          <form class="nl-form" action="https://buttondown.com/api/emails/embed-subscribe/news-chart" method="post">
+            <label class="nl-sr" for="nl-email">Email</label>
+            <input id="nl-email" class="nl-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="200" placeholder="Email" spellcheck="false">
+            <input type="hidden" name="embed" value="1">
+            <button type="submit">免費訂閱</button>
+          </form>
+          <p class="nl-fine">免費 · 隨時取消 · 由 <a href="https://buttondown.com/news-chart">Buttondown</a> 寄送</p>
+          <p class="nl-disc">本報僅供參考，不構成投資建議</p>
+        </div>
+      </aside>
+    </div>
+</div>

@@ -1,0 +1,396 @@
+<div class="hk-playbook">
+    <nav aria-label="麵包屑" class="crumbs">
+      <a href="/">首頁</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="/blog/">Blog</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">港股沽空機制與沽空比率</span>
+    </nav>
+    <header class="hero">
+      <p class="kicker">Blog · 港股實戰機制 · 沽空／賣空／淡倉申報</p>
+      <h1>港股沽空（賣空）機制與沽空比率全解：可沽空名單、Tick Rule 與莊家對沖誤區</h1>
+      <p class="lede">港股唔可以隨便「無貨沽空」。聯交所只准在《可進行賣空的指定證券名單》上、以有貨（已借貨或具備即時可交付權利）的方式做受規管沽空，而且通常要守沽空價規則（Tick Rule）。更關鍵嘅係：盈富基金（2800）或一眾藍籌嘅每日沽空比率偏高，好多時反映 ETF 莊家同輪商對沖，而唔係市場一面倒睇淡。本文按港交所規則同證監會淡倉申報制度拆解，並附互動解讀檢核表。</p>
+      <p class="byline">News Chart · 2026 年 12 月 3 日整理 · 規則核對港交所《交易所規則》第十一附則、指定證券名單（生效日期 2026 年 12 月 2 日），以及證監會淡倉申報規則、2023 年 6 月指引與 2023 年 5 月 29 日 FAQ</p>
+    </header>
+    <div class="kpi-strip" role="group" aria-label="本篇重點數字">
+      <div class="kpi"><div class="kpi-val">$10<span class="u">萬</span>+2<span class="u">年</span></div><div class="kpi-lab">違反《證券及期貨條例》第 170 條無貨沽空，最高罰款 10 萬港元及監禁 2 年</div></div>
+      <div class="kpi"><div class="kpi-val">1,272<span class="u">隻</span></div><div class="kpi-lab">2026 年 12 月 2 日生效的指定可沽空證券：806 隻股票、466 隻集體投資計劃</div></div>
+      <div class="kpi"><div class="kpi-val">0.02<span class="u">%</span>或3千萬</div><div class="kpi-lab">普通股票每周淡倉申報門檻，以較低者為準；ETF 與 REIT 一律 3,000 萬港元</div></div>
+      <div class="kpi"><div class="kpi-val">427<span class="u">隻</span></div><div class="kpi-lab">名單上獲 Tick Rule 豁免的證券全部為集體投資計劃；普通股票無一獲此欄豁免</div></div>
+    </div>
+    <nav class="secnav" aria-label="本文章節">
+      <ul>
+        <li><a href="#tldr">摘要<span class="e">TL;DR</span></a></li>
+        <li><a href="#ban">無貨沽空<span class="e">s.170</span></a></li>
+        <li><a href="#list">可沽空名單<span class="e">List</span></a></li>
+        <li><a href="#tick">沽空價規則<span class="e">Tick</span></a></li>
+        <li><a href="#spr">淡倉申報<span class="e">SFC</span></a></li>
+        <li><a href="#diag">比率解讀<span class="e">Check</span></a></li>
+        <li><a href="#timeline">時間線<span class="e">Timeline</span></a></li>
+        <li><a href="#fun-facts">冷知識<span class="e">Facts</span></a></li>
+        <li><a href="#faq">常見問題<span class="e">FAQ</span></a></li>
+        <li><a href="#sources">資料來源<span class="e">Sources</span></a></li>
+      </ul>
+    </nav>
+
+    <section class="tldr" id="tldr">
+      <div class="tldr-in">
+        <p class="k">TL;DR</p>
+        <p>在聯交所賣空，先要過三關：必須是有貨沽空（通常先借定股票，或取得貸方確認有貨可借）、標的必須在港交所《可進行賣空的指定證券名單》上，以及除獲豁免者外要遵守 Tick Rule——持續交易時段不可低於當時最佳賣盤價，開市前及收市競價則不可低於相應參考價。</p>
+        <p>無貨沽空是刑事罪行。《證券及期貨條例》第 170 條規定，在認可證券市場出售證券時，賣方須具有（或有合理理由相信自己具有）即時可行使且無條件的交付權利；違反最高可罰 10 萬港元及監禁 2 年。註冊莊家及流通量提供者在履行造市（jobbing business）時，可按附屬法例獲豁免該條第(1)款，與一般投資者的規則不同。</p>
+        <p>看淡倉不要只盯每日「沽空比率」。那個數字是當日沽空成交佔總成交的流量；證監會每周公布的合計須申報淡倉，才較接近達到門檻的未平倉快照，而且會滯後約一周。2800 或藍籌比率偏高，往往先要問是不是 ETF 莊家、輪商對沖或指數套戥。可用下方檢核表練習拆解，並配合 <a href="/movers/">港股異動</a> 與 <a href="/news/">News Chart 晨報</a>（「港股美股早報，每朝 9 點前」）一齊看。</p>
+      </div>
+    </section>
+
+    <header class="sh" id="ban">
+      <h2>一、無貨沽空係刑事罪行<span>Naked short selling</span></h2>
+    </header>
+    <div class="prose">
+      <p>證監會 2023 年 6 月《賣空申報及證券借貸紀錄備存規定指引》寫得很直白：第 170(1) 條禁止「naked」或「uncovered」短倉。任何人在認可證券市場出售證券，必須在賣出當刻，自己（或若他是代理人，則其客戶）具有即時可行使且無條件的權利，把證券轉歸買方；或者相信且有合理理由相信自己（或其客戶）具有該權利。</p>
+      <p>指引舉的反面例子是：先故意賣空，然後才到市場買回或安排借貨去交收——這可以構成刑事罪行。第 170(1) 條的最高罰則是罰款 10 萬港元及監禁 2 年。條文只適用於在認可證券市場進行的賣盤，目前即香港聯合交易所有限公司（聯交所）；場外沽空不在這條刑事條文的範圍內。</p>
+      <p>「有貨」不一定等於股票已經躺在你的戶口。指引接受若干情況仍屬有即時可交付權利，例如：已先買入但尚未交收、在落盤前已取得借貨的 hold notice 或 blanket assurance、持有可轉換或可行使並能取得正股的工具。一般散戶路徑，仍是先向券商確認可借股票，再以短倉盤進入系統。</p>
+      <p>莊家並非完全置身事外，但有一條獨立豁免。為施行第 170(3)(e) 條，證監會訂立《證券及期貨（賣空以及證券借貸）（雜項）規則》；該規則第 3 條把第 170(1) 條不適用於金管局委任的若干莊家，以及在聯交所或期交所進行造市業務（jobbing business）的證券莊家、雙櫃台莊家、期貨莊家和流通量提供者。造市業務包括為履行莊家或提供流通量職能而出售證券，或為對沖其莊家／流通量倉位而出售。指引亦寫明，根據主板《上市規則》第 15A 章發行衍生權證等結構性產品的發行人及其關聯公司，同樣可符合這項豁免。這是刑事法層面的安排，與下文的 Tick Rule 交易所豁免不是同一件事。</p>
+    </div>
+
+    <header class="sh" id="list">
+      <h2>二、可進行賣空的指定證券名單<span>Designated list</span></h2>
+    </header>
+    <div class="prose">
+      <p>即使已經借定貨，一般投資者也只能沽空港交所公布的指定證券。名單按《交易所規則》第十一附則規例第 18 條篩選，原則上每季檢討；不符合任何類別者，可在檢討時被剔除。實際操作上，港交所會不時因新上市、名稱更改或刪除而在季度之間更新 CSV。截至 2026 年 12 月 3 日查閱，最新一輯生效日期為 2026 年 12 月 2 日（由 12 月 1 日名單更新證券簡稱），合共 1,272 隻：806 隻標示為 EQTY（股票），466 隻標示為 TRST（集體投資計劃，包括 ETF 與 REIT）。</p>
+      <p>只要符合以下任何一個類別，自動對盤證券便可以被指定。對散戶最常遇到的，是流通量門檻、指數／衍生品正股，以及獲批准的 ETF。</p>
+    </div>
+    <div class="table-wrap no-xscroll">
+      <table class="table" id="list-table">
+        <thead>
+          <tr>
+            <th class="cell-wrap">規例第 18 條類別</th>
+            <th class="cell-wrap">資格要點（官方原文要義）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cell-wrap">（a）（b）指數成份股</td>
+            <td class="cell-wrap">屬聯交所或期交所買賣的股指產品所掛鈎指數的成份股。恒生指數、恒生科技指數成份可分別見 <a href="/blog/hsi-constituents-weights/">恒指成份與權重</a> 及 <a href="/blog/hstech-constituents-weights/">恒生科技指數成份與權重</a>。</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap">（c）（d）期權／期貨正股</td>
+            <td class="cell-wrap">聯交所買賣股票期權的正股，或期交所買賣股票期貨合約的正股。</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap">（e）結構性產品正股</td>
+            <td class="cell-wrap">根據主板《上市規則》第 15A 章合資格發行結構性產品的股票，或已在聯交所買賣的結構性產品之正股。</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap">（f）流通量門檻</td>
+            <td class="cell-wrap">市值不少於 30 億港元，且過去 12 個月合計成交額對市值比率不少於 60%。</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap">（g）（h）（k）（l）ETF 及其他</td>
+            <td class="cell-wrap">經董事會諮詢證監會後批准的交易所買賣基金；Pilot Program 證券；經同樣程序批准的適用莊家證券；以及適用雙櫃台證券。</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap">（i）新股快速通道</td>
+            <td class="cell-wrap">上市不多於 60 個交易日；由上市翌日起計連續 20 個交易日，公眾持股市值不少於 200 億港元；且該段期間合計成交不少於 5 億港元。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-hint">第（j）款已廢除。若同一發行人的同一類股份以不同貨幣、不同代號在聯交所買賣，且櫃台之間可以轉倉，港交所可以把各櫃台合併計算公眾持股市值、市值及成交額。名單以港交所網站最新 CSV 為準，落盤前應再查一次。</p>
+
+    <header class="sh" id="tick">
+      <h2>三、沽空價規則（Tick Rule）同豁免<span>Tick rule</span></h2>
+    </header>
+    <div class="prose">
+      <p>受規管沽空必須經聯交所系統自動對盤，並在開市前競價（POS）、持續交易時段（CTS）及收市競價（CAS）輸入。第十一附則規例第 15 條是 Tick Rule 的核心：指定證券的沽空盤，不得低於該時段的參考價格——除非該證券是獲證監會批准豁免本條的莊家證券。</p>
+    </div>
+    <div class="table-wrap no-xscroll">
+      <table class="table" id="tick-table">
+        <thead>
+          <tr>
+            <th class="cell-wrap">時段</th>
+            <th class="cell-wrap">沽空盤不可低於</th>
+            <th class="cell-wrap">其他要點</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cell-wrap">開市前競價 POS</td>
+            <td class="cell-wrap">開市前參考價（通常為前收市價）</td>
+            <td class="cell-wrap">只可輸入競價限價盤，不可用競價盤沽空。若沒有前收市價，沽空盤會被拒絕。不可取消時段及隨機對盤時段，還要同時滿足第二階段下限，取「參考價」與「第二階段下限」的較高者。</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap">持續交易 CTS</td>
+            <td class="cell-wrap">當時最佳賣盤價（best current ask）</td>
+            <td class="cell-wrap">這是散戶最常碰到的限制：不能用低於現時賣一的價格去「砸」短倉。</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap">收市競價 CAS</td>
+            <td class="cell-wrap">收市競價參考價</td>
+            <td class="cell-wrap">同樣只可輸入競價限價盤作為沽空盤。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>第十一附則規例第 1 條把若干特定活動排除在該套「一般沽空規例」之外，港交所「受規管賣空」專頁亦列明相應 Tick Rule 豁免，包括：證券莊家沽空、雙櫃台莊家沽空、結構性產品流通量提供者沽空、指定指數套利沽空、股票期貨對沖沽空、結構性產品對沖沽空，以及期權對沖沽空。細節見規則第 14、15、18 及 19 附則。港交所 2026 年 10 月的開市前時段機制說明另指出：結構性產品本身不在 POS 買賣，因此結構性產品流通量提供者沽空及結構性產品對沖沽空在開市前時段並不適用。</p>
+      <p>另外，規例第 15 條本身設有「莊家證券」例外：獲證監會批准豁免本條的證券，不必遵守上述價格限制。港交所指定名單以「Exempt from Tick Rule」欄標示。按 2026 年 12 月 2 日生效的 CSV 統計，獲標示 YES 的有 427 隻，全部是 TRST（集體投資計劃），包括 2800 盈富基金、2828 恒生中國企業 ETF、3115 iShares 恒生指數 ETF、3034 CSOP 納斯達克 100 ETF 等；806 隻 EQTY（普通股票）無一在此欄獲豁免。部分集體投資計劃——例如領展（0823）等主要 REIT，以及若干名稱帶「A」字頭的產品——在名單上但未獲此欄豁免，Tick Rule 仍然適用。換言之，不是「所有 ETF 都可以任意低於賣盤沽空」，要以最新名單為準。</p>
+    </div>
+
+    <header class="sh" id="spr">
+      <h2>四、證監會每周淡倉申報<span>Short position reporting</span></h2>
+    </header>
+    <div class="prose">
+      <p>交易所的每日沽空成交，只告訴你「今日有幾多成交被標成沽空」。要估計有沒有人拿著未平倉淡倉，應該看證監會根據《證券及期貨（淡倉申報）規則》（第 571AJ 章）匯總的每周數字。規則由 2012 年 6 月 18 日起生效；2017 年 3 月 15 日起，申報範圍擴至所有指定證券，並為集體投資計劃另設門檻。</p>
+    </div>
+    <div class="table-wrap no-xscroll">
+      <table class="table" id="spr-table">
+        <thead>
+          <tr>
+            <th class="cell-wrap">項目</th>
+            <th class="cell-wrap">普通指定股票</th>
+            <th class="cell-wrap">集體投資計劃（包括 ETF、REIT）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cell-wrap">須申報門檻</td>
+            <td class="cell-wrap">該法團已發行指明股份總值的 0.02%，或 3,000 萬港元，以較低者為準。證監會公開說明為「上市發行人市值的 0.02% 或 3,000 萬港元，以較低者為準」。計算只用在聯交所上市並屬指明股份的股份，不包括例如 A 股。</td>
+            <td class="cell-wrap">劃一 3,000 萬港元，沒有 0.02% 這一道。</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap">計算時點</td>
+            <td class="cell-wrap" colspan="2">每周最後一個交易日收市（通常是周五；若周五休市，則取之前最近一個開市的周日）。按交易日而非交收日計算。衍生工具倉位不計入這套規則下的淡倉。</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap">申報期限</td>
+            <td class="cell-wrap" colspan="2">申報日後兩個營業日內。證監會 FAQ（2023 年 5 月 29 日）舉例：若持倉以周五計算，須於下周二午夜（香港時間）前提交。黑色暴雨或八號或以上熱帶氣旋警告的日子不計入營業日。</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap">向公眾公布</td>
+            <td class="cell-wrap" colspan="2">證監會以不記名方式，按股份公布合計須申報淡倉。FAQ 寫明通常在收到報告後三個營業日刊出，實務上多在再下一個周五左右見到。截至 2026 年 12 月 3 日查閱，網站最新一輯申報日為 2026 年 11 月 20 日；以這套節奏，11 月 27 日那一周的數字通常約在 12 月 4 日刊出。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-hint">達到門檻才要申報；其後跌穿門檻或歸零，規則並無法定義務再交「零申報」，但一旦重新達到或越過門檻便要再報。應急情況下證監會可以刊憲要求每日申報指定股份，期限改為下一個營業日。</p>
+
+    <header class="sh" id="diag">
+      <h2>五、高沽空比率唔等於睇淡<span>How to read the ratio</span></h2>
+    </header>
+    <div class="prose">
+      <p>港交所每日公布的沽空比率，是該股當日沽空成交金額（或股數，視數據商欄位而定）佔其總成交的比例。它回答「今日有幾多成交是短倉盤」，不回答「現在市場上還掛著幾多未平倉淡倉」。後者要靠證監會每周合計須申報淡倉去近似，而且只覆蓋達到門檻的持倉，又有約一周滯後。</p>
+      <p>這項分別，在 2800 盈富基金和流動性高的藍籌上特別容易被誤讀。當有人在二手市場買入 2800，莊家往往先沽出單位應付需求，再以恒指期貨或向基金經理申購一籃子股票來對沖。這類沽出在每日統計裡算沽空，又因為 2800 獲 Tick Rule 豁免，盤可以更靈活。結果是：比率可以顯得很高，卻不一定代表有一大群人在「賭恒指下跌」。相關指數權重見 <a href="/blog/hsi-constituents-weights/">恒指成份與權重</a>；ETF 結構、費率與免印花稅對比見同系列的 <a href="/blog/hk-etf-high-dividend-guide/">港股 ETF 與高息 ETF 實戰全解</a>。</p>
+      <p>另一個常見來源是輪商。投資者買入認沽窩輪或熊證時，發行人為保持 Delta 中性，通常要在正股市場沽空；這正是規則下的「結構性產品對沖沽空」。騰訊、阿里巴巴等輪證活躍正股，高沽空比率往往先要對照街貨，而不是直接當成大戶睇淡。機制見 <a href="/blog/hk-warrants-cbbc-guide/">港股窩輪與牛熊證入門避坑全解</a>。恒生科技指數成份的輪證活動，亦可對照 <a href="/blog/hstech-constituents-weights/">恒生科技指數成份與權重</a>。</p>
+      <p>下面的檢核表把證券類型、每日沽空比率、成交變化和證監會每周淡倉趨勢放在一起，輸出一份結構化解讀：較可能是方向性淡倉，還是莊家、輪商對沖或套戥，以及下一步應查什麼。比率分段只供教育使用，並非官方界線。</p>
+    </div>
+
+    <aside class="calc" id="short-diag">
+      <p class="calc-k">沽空比率解讀檢核表</p>
+      <p class="calc-hint" style="margin-top:0">預設例子是一隻港股 ETF、當日沽空比率 38%、成交放大，但證監會每周合計須申報淡倉變化不大——這正是 2800 一類產品最常被誤讀的組合。</p>
+      <div class="calc-row">
+        <div class="field">
+          <label for="diag-type">證券類型</label>
+          <select id="diag-type" class="select">
+            <option value="equity">藍籌／普通個股</option>
+            <option value="etf" selected>港股 ETF</option>
+            <option value="warrant">窩輪／牛熊證活躍正股</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="diag-ratio">每日沽空比率（%）</label>
+          <input id="diag-ratio" class="input num" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="38">
+        </div>
+        <div class="field">
+          <label for="diag-turnover">當日成交額變化</label>
+          <select id="diag-turnover" class="select">
+            <option value="down">明顯縮減</option>
+            <option value="flat">與近期相若</option>
+            <option value="up" selected>明顯放大</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="diag-sfc">證監會每周淡倉趨勢</label>
+          <select id="diag-sfc" class="select">
+            <option value="down">回落</option>
+            <option value="flat" selected>變化不大</option>
+            <option value="up">明顯上升</option>
+            <option value="na">尚未公布／低於門檻</option>
+          </select>
+        </div>
+      </div>
+      <div class="preset-row" role="group" aria-label="說明例子">
+        <button type="button" data-preset="etf2800" aria-pressed="true">ETF 高比率（對沖味濃）</button>
+        <button type="button" data-preset="warrant">輪證活躍正股</button>
+        <button type="button" data-preset="directional">個股偏方向性</button>
+        <button type="button" data-preset="quiet">低比率、訊號弱</button>
+      </div>
+      <div class="calc-out diag-out is-hedge" id="diag-out">
+        <div class="diag-block">
+          <h3>解讀</h3>
+          <p class="diag-verdict" id="diag-verdict">正在載入檢核結果。</p>
+        </div>
+        <div class="diag-block">
+          <h3>點解咁讀</h3>
+          <ul class="diag-list" id="diag-why"></ul>
+        </div>
+        <div class="diag-block">
+          <h3>下一步核對</h3>
+          <ul class="diag-list" id="diag-next"></ul>
+        </div>
+      </div>
+      <p class="calc-hint" id="diag-hint"></p>
+    </aside>
+
+    <header class="sh" id="timeline">
+      <h2>六、由試點到淡倉申報<span>Timeline</span></h2>
+    </header>
+    <div class="prose">
+      <p>港股賣空制度不是一開始就定型。以下節點按官方公報、交易所規則與證監會文書整理；1994 年試點規模則採用學界對早期制度的記載，並註明出處。</p>
+    </div>
+    <ol class="timeline">
+      <li><span class="yr">1994.01</span><span class="cap">受規管沽空試點啟動<br>學界記載最初 17 隻</span></li>
+      <li><span class="yr">1996.03</span><span class="cap">一度取消 Tick Rule<br>其後名單擴大</span></li>
+      <li><span class="yr">1998.09.07</span><span class="cap">恢復 Tick Rule<br>政府公報當日生效</span></li>
+      <li><span class="yr">1999</span><span class="cap">推出盈富基金 2800<br>消化 1998 年救市持股</span></li>
+      <li><span class="yr">2012.06.18</span><span class="cap">淡倉申報規則生效<br>每周向證監會申報</span></li>
+      <li><span class="yr">2017.03.15</span><span class="cap">範圍擴至全部指定證券<br>CIS 改劃一 3,000 萬門檻</span></li>
+    </ol>
+
+    <header class="sh" id="fun-facts">
+      <h2>七、冷知識<span>Fun facts</span></h2>
+    </header>
+    <div class="fact-grid">
+      <article class="fact-card">
+        <p class="fact-stat">1998.09.07</p>
+        <h3>Tick Rule 不是從未中斷過，它是金融風暴裡被「請回來」的</h3>
+        <p>學界對港股早期賣空的記載是：1994 年 1 月試點約 17 隻指定證券，並設有 Tick Rule；1996 年 3 月一度取消。1998 年 9 月 7 日，特區政府新聞公報確認聯交所當日恢復 uptick 規則，「以減輕沽空對股價的賣壓」，並已獲證監會批准。這項限制其後一直沿用，成為今天規例第 15 條的底色。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">2800 的出身</p>
+        <h3>今日最常被高沽空比率「嚇親」的 ETF，正是政府為賣出救市持股而成立</h3>
+        <p>1998 年 8 月，港府為穩定聯匯與股市買入大量恒指成份股。其後透過盈富基金（Tracker Fund of Hong Kong，2800）把這批持股逐步交還市場。今日 2800 既是追蹤恒指的工具，也是莊家、套戥盤最活躍的產品之一，每日沽空成交往往特別顯眼，卻不能直接等同有人在對恒指建立大淡倉。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">只限場內</p>
+        <h3>第 170 條的刑事網，只罩住在認可證券市場進行的賣盤</h3>
+        <p>證監會 2023 年 6 月指引特別澄清：第 170 條只適用於在認可證券市場（目前即聯交所）進行的短倉，並不延伸至場外沽空。這不表示場外活動沒有其他法規或合約約束，只表示「無貨沽空最高罰 10 萬及監禁兩年」這條刑事條文，範圍比很多投資者想像中更窄。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">流量 ≠ 存量</p>
+        <h3>每日沽空比率高，可以完全沒有「淡倉越積越多」</h3>
+        <p>每日比率是流量：莊家今日沽出、明日或即日買回，比率可以反覆偏高。證監會每周數字才是達到門檻的淨淡倉快照，又只統計在聯交所買賣的指明股份，衍生工具不計入，而且通常要等到再下一個周五左右才公開。兩組數據必須分開讀，尤其是看 2800 或藍籌的時候。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">427 隻 YES</p>
+        <h3>獲 Tick Rule 豁免的，目前全部是集體投資計劃，沒有普通股票</h3>
+        <p>在 2026 年 12 月 2 日生效的指定名單裡，427 隻標示「Exempt from Tick Rule = YES」的證券全部是 TRST；806 隻 EQTY 無一獲此欄豁免。換句話說，散戶在騰訊、匯豐這類正股上沽空，仍要守「不可低於當時最佳賣盤」；但不少 ETF 的莊家盤不受這條價格限制約束，這也是 ETF 沽空成交可以顯得特別「兇」的制度原因之一。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">REIT 要守規則</p>
+        <h3>不是所有集體投資計劃都獲 Tick Rule 豁免</h3>
+        <p>同樣在 12 月 2 日名單上，領展（0823）、置富（0778）、冠君（2778）等主要 REIT 都可以沽空，但並未標示獲 Tick Rule 豁免。部分較新或名稱帶「A」字頭的產品亦如是。看 ETF 或信託時，不要假設「TRST = 一定豁免」，必須核對名單上的該欄。</p>
+      </article>
+    </div>
+
+    <header class="sh" id="faq">
+      <h2>八、常見問題<span>FAQ</span></h2>
+    </header>
+    <div class="faq" id="faq-list">
+      <details open>
+        <summary>港股可以無貨沽空嗎？罰則是什麼？</summary>
+        <p>不可以，至少在聯交所不可以。第 170(1) 條規定，在認可證券市場出售證券時，賣方須具有（或有合理理由相信自己具有）即時可行使且無條件的交付權利。先賣空再去市場買貨或借貨交收，可以構成刑事罪行，最高罰款 10 萬港元及監禁 2 年。條文只涵蓋在認可證券市場（目前即聯交所）進行的賣盤。已向聯交所或期交所登記、進行造市業務的莊家及流通量提供者，以及若干結構性產品發行人，可按附屬法例獲豁免第 170(1) 條；一般投資者並無此項豁免，必須先有貨（通常是已借貨或取得可借確認）才可沽空。</p>
+      </details>
+      <details>
+        <summary>怎樣知道一隻股票可不可以沽空？資格是什麼？</summary>
+        <p>以港交所《可進行賣空的指定證券名單》為準，可在網站瀏覽或下載 CSV，名單原則上每季檢討，期間亦會因加入、刪除或改名而更新。截至 2026 年 12 月 2 日，名單有 1,272 隻證券。資格見《交易所規則》第十一附則規例第 18 條，符合任何一個類別即可，例如：相關指數成份股、股票期權或股票期貨正股、合資格結構性產品正股、市值不少於 30 億港元且過去 12 個月成交額對市值比率不少於 60%、獲批准的 ETF，以及符合公眾持股市值及成交條件的新股快速通道。</p>
+      </details>
+      <details>
+        <summary>Tick Rule 是什麼？哪些情況可以豁免？</summary>
+        <p>Tick Rule 規定指定證券的沽空盤不得低於：開市前競價的開市前參考價、持續交易時段的當時最佳賣盤價，或收市競價的收市競價參考價。開市前及收市競價只可用競價限價盤沽空。豁免主要分兩層：一是證券莊家、雙櫃台莊家、結構性產品流通量提供者、指定指數套利、股票期貨對沖、結構性產品對沖及期權對沖等特定活動；二是獲證監會批准豁免規例第 15 條的莊家證券，在名單「Exempt from Tick Rule」欄標示為 YES。2026 年 12 月 2 日名單上，427 隻獲此欄豁免的全部是集體投資計劃，普通股票無一獲豁免。</p>
+      </details>
+      <details>
+        <summary>淡倉申報門檻是 0.02% 還是 3,000 萬？ETF 和 REIT 一樣嗎？何時要申報、何時公布？</summary>
+        <p>普通指定股票是「已發行指明股份總值的 0.02%，或 3,000 萬港元，以較低者為準」；證監會公開說明為上市發行人市值的 0.02% 或 3,000 萬港元，以較低者為準，且只計聯交所指明股份，不包括 A 股。ETF 與 REIT 等集體投資計劃則劃一 3,000 萬港元，沒有 0.02% 這一道。持倉以每周最後一個交易日收市計算（通常是周五），須於其後兩個營業日內申報，FAQ 舉例為下周二午夜（香港時間）前。證監會其後以不記名方式公布各股合計須申報淡倉，通常在收到報告後三個營業日刊出，實務上多在再下一個周五左右見到。</p>
+      </details>
+      <details>
+        <summary>為什麼 2800 或藍籌沽空比率很高，不一定等於有人睇淡？</summary>
+        <p>每日沽空比率計算的是當日被標示為沽空的成交佔總成交的比例，是流量不是存量。ETF 莊家為應付二手市場買賣，會先沽出單位再以期貨或申購贖回對沖；2800、2828、3115 等更在名單上獲 Tick Rule 豁免。輪證活躍正股方面，投資者買入認沽窩輪或熊證時，發行人通常要在正股市場沽空以維持 Delta 中性。因此 2800 或騰訊、阿里巴巴出現高比率，往往先要核對莊家、輪商和指數套戥活動，以及證監會每周合計須申報淡倉有沒有同步上升，而不是直接當成市場一面倒睇淡。</p>
+      </details>
+      <details>
+        <summary>每日沽空比率和證監會每周淡倉有什麼分別？應該怎樣一起看？</summary>
+        <p>每日沽空比率是交易所成交統計裡的短倉流量，可以因為莊家或對沖盤反覆進出而持續偏高，即使未平倉淡倉並沒有增加。證監會每周數字是達到申報門檻的淨淡倉合計，較接近「有多少人拿著淡倉」，但只覆蓋越過門檻的持倉，衍生工具不計入，而且公布大約滯後一周。較穩妥的讀法是：先看證券類型（ETF、輪證活躍正股，還是普通個股），再把當日比率、成交變化和每周合計淡倉趨勢放在一起。若 ETF 或輪證正股出現高比率、但每周淡倉沒有上升，對沖或造市的解釋通常較強；若普通個股在高比率、成交放大的同時，每周淡倉明顯上升，才比較接近方向性淡倉正在累積。可用本文檢核表練習這套拆解。</p>
+      </details>
+    </div>
+
+    <header class="sh" id="sources">
+      <h2>資料來源與核對日期<span>Sources</span></h2>
+    </header>
+    <div class="table-wrap no-xscroll">
+      <table class="table" id="sources-table">
+        <thead>
+          <tr>
+            <th class="cell-wrap">來源</th>
+            <th class="cell-wrap">用到的事實</th>
+            <th class="cell-wrap">截至／查閱日期</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cell-wrap"><a href="https://www.hkex.com.hk/Services/Trading/Securities/Overview/Regulated-Short-Selling?sc_lang=en" rel="noopener">港交所：受規管賣空</a></td>
+            <td class="cell-wrap">必須有貨、只限指定證券、系統自動對盤，以及 POS／CTS／CAS 的 Tick Rule 表述；並列出莊家、流通量提供者、指數套利及對沖等豁免類別。</td>
+            <td class="cell-wrap">專頁標示 Updated 21 Jul 2017；2026-12-03 查閱</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Rules-and-Forms-and-Fees/Rules/SEHK/Securities/Rules/Sch_11_eng.pdf" rel="noopener">《交易所規則》第十一附則（現行官方 PDF）</a></td>
+            <td class="cell-wrap">規例第 1、5、15、18、19 條：POS／CTS／CAS 均可輸入沽空盤、Tick Rule 三時段參考價、指定證券類別（包括 30 億市值及 60% 周轉率、新股快速通道、ETF、雙櫃台）及檢討除名。</td>
+            <td class="cell-wrap">2026-12-03 下載現行文本</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap"><a href="https://www.hkex.com.hk/Services/Trading/Securities/Securities-Lists/Designated-Securities-Eligible-for-Short-Selling?sc_lang=zh-HK" rel="noopener">港交所：可進行賣空的指定證券名單</a>及 2026-12-02 CSV</td>
+            <td class="cell-wrap">名單生效日期 2026-12-02，共 1,272 隻（806 EQTY、466 TRST）；427 隻獲 Tick Rule 豁免且全部為 TRST；2800、2828、3115、3034 等標示 YES；主要 REIT 在列但未獲此欄豁免。</td>
+            <td class="cell-wrap">生效 2026-12-02；2026-12-03 下載</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Trading/Securities/Overview/Trading-Mechanism/POS-Enhancements-Initiative/Trading-Mechanism-of-POS-in-the-Securities-Market_en.pdf" rel="noopener">港交所：證券市場開市前時段交易機制</a></td>
+            <td class="cell-wrap">POS 只可以競價限價盤沽空、不可用競價盤；沒有前收市價則拒絕沽空盤；第二階段下限與參考價取較高者；部分參與者在 POS 獲 Tick Rule 豁免；結構性產品對沖及流通量提供者沽空不適用於 POS。</td>
+            <td class="cell-wrap">Version Date: 31 October 2026</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap"><a href="https://www.sfc.hk/-/media/EN/assets/components/codes/files-current/web/guidance-note-on-short-selling-reporting-and-st/Guidance-Note-on-short-selling-reporting-and-stock-lending-record-keeping-requirementJun-2023-Eng.pdf" rel="noopener">證監會：賣空申報及證券借貸紀錄備存規定指引</a></td>
+            <td class="cell-wrap">第 170 條禁止無貨沽空、最高罰則 10 萬港元及監禁 2 年、只適用於認可證券市場、合理相信抗辯，以及造市業務對第 170(1) 條的豁免（包括結構性產品發行人）。</td>
+            <td class="cell-wrap">2023 年 6 月；2026-12-03 查閱</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap"><a href="https://www.sfc.hk/-/media/EN/files/SOM/SPR/FAQ/FAQs_on_SPR_EN_29-May-2023.pdf" rel="noopener">證監會：淡倉申報常見問題</a>、<a href="https://www.sfc.hk/en/Regulatory-functions/Market/Short-position-reporting/Aggregated-reportable-short-positions-of-specified-shares" rel="noopener">合計須申報淡倉專頁</a></td>
+            <td class="cell-wrap">股票門檻為市值 0.02% 或 3,000 萬港元以較低者為準；CIS（ETF、REIT）劃一 3,000 萬港元；周五持倉、周二午夜申報；通常在收到報告後三個營業日公布；衍生工具不計入；只計聯交所指明股份。</td>
+            <td class="cell-wrap">FAQ：2023-05-29；專頁 2026-12-03 查閱，最新申報日 2026-11-20</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap"><a href="https://www.info.gov.hk/gia/general/199809/07/0907071.htm" rel="noopener">香港特區政府新聞公報（1998 年 9 月 7 日）</a></td>
+            <td class="cell-wrap">聯交所恢復 uptick 規則，已獲證監會批准，並於 1998 年 9 月 7 日生效。</td>
+            <td class="cell-wrap">公報當日；2026-12-03 查閱</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-hint">文內數字與規則均來自上表官方來源，並於 2026 年 12 月 3 日（香港時間）核對。指定名單、豁免欄及淡倉匯總會不時更新，落盤或申報前請再查最新版本。</p>
+
+
+    <div class="nl-slot">
+      <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
+        <div class="nl-card-in">
+          <p class="nl-eye">News Chart · NEWSLETTER</p>
+          <h2 id="nl-heading">每朝 9 點前，港美股早報直送信箱</h2>
+          <p class="nl-lead">News Chart — 隔夜美股、港股盤前、經濟數據與異動股，5 分鐘掌握開市前重點。</p>
+          <form class="nl-form" action="https://buttondown.com/api/emails/embed-subscribe/news-chart" method="post">
+            <label class="nl-sr" for="nl-email">Email</label>
+            <input id="nl-email" class="nl-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="200" placeholder="Email" spellcheck="false">
+            <input type="hidden" name="embed" value="1">
+            <button type="submit">免費訂閱</button>
+          </form>
+          <p class="nl-fine">免費 · 隨時取消 · 由 <a href="https://buttondown.com/news-chart">Buttondown</a> 寄送</p>
+          <p class="nl-disc">本報僅供參考，不構成投資建議</p>
+        </div>
+      </aside>
+    </div>
+</div>

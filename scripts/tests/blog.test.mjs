@@ -99,14 +99,14 @@ test('blog index lists the HSI article with Traditional Chinese meta and collect
   assert.match(html, /id="blog-q"/);
   assert.match(html, /重設篩選/);
   assert.match(html, /class="empty-state" data-empty hidden/);
-  assert.match(html, /共 <span class="num" data-result-n>20<\/span> 篇/);
+  assert.match(html, /共 <span class="num" data-result-n>25<\/span> 篇/);
   assert.match(html, /src="\/assets\/js\/blog\.js"/);
-  assert.match(html, /class="topic-pill" data-topic="" aria-pressed="true">全部 <span class="pill-n">20<\/span>/);
-  for (const [topic, n] of [['指數拆解', 15], ['美股', 6], ['ETF', 10], ['道瓊斯指數', 1], ['標普500', 1], ['港股', 8], ['權重與調整', 4], ['恒生指數', 1], ['恒生科技指數', 1], ['納斯達克100', 1], ['A股', 2], ['滬深300', 1], ['恒生國企指數', 1], ['日股', 1], ['日經225', 1], ['羅素2000', 1], ['費城半導體', 1], ['富時中國A50', 1], ['波動率', 1], ['VIX', 1], ['台股', 1], ['台灣加權指數', 1], ['韓股', 1], ['KOSPI', 1], ['全球', 1], ['MSCI世界', 1], ['港股實戰', 5], ['港股通', 1], ['ADR', 1], ['除淨收息', 1], ['交易費用', 1], ['窩輪', 1]]) {
+  assert.match(html, /class="topic-pill" data-topic="" aria-pressed="true">全部 <span class="pill-n">25<\/span>/);
+  for (const [topic, n] of [['指數拆解', 15], ['美股', 6], ['ETF', 11], ['道瓊斯指數', 1], ['標普500', 1], ['港股', 13], ['權重與調整', 4], ['恒生指數', 1], ['恒生科技指數', 1], ['納斯達克100', 1], ['A股', 2], ['滬深300', 1], ['恒生國企指數', 1], ['日股', 1], ['日經225', 1], ['羅素2000', 1], ['費城半導體', 1], ['富時中國A50', 1], ['波動率', 1], ['VIX', 1], ['台股', 1], ['台灣加權指數', 1], ['韓股', 1], ['KOSPI', 1], ['全球', 1], ['MSCI世界', 1], ['港股實戰', 10], ['港股通', 1], ['ADR', 1], ['除淨收息', 1], ['交易費用', 1], ['窩輪', 1], ['競價時段', 1], ['IPO', 1], ['沽空', 1], ['價位', 1], ['高息ETF', 1]]) {
     assert.match(html, new RegExp(`data-topic="${topic}" aria-pressed="false">${topic} <span class="pill-n">${n}</span>`));
   }
   const items = [...html.matchAll(/<li class="post-item"[\s\S]*?<\/li>/g)].map((m) => m[0]);
-  assert.equal(items.length, 20);
+  assert.equal(items.length, 25);
   const card = (slug) => items.find((item) => item.includes(`/blog/${slug}/`));
   assert.match(card('dow-jones-djia-constituents-weights'), /data-topic="道瓊斯指數"/);
   assert.match(card('sp500-constituents-weights'), /data-topic="標普500"/);
@@ -435,7 +435,7 @@ function assertArticleNav(html, { older, newer }) {
 
 test('prev/next follows the blog index order on a middle post and both edges', () => {
   const posts = loadPosts(join(root, 'blog/posts'));
-  assert.equal(posts.length, 20);
+  assert.equal(posts.length, 25);
   const middleIndex = Math.floor(posts.length / 2);
   const middle = posts[middleIndex];
   assertArticleNav(read(`blog/${middle.slug}/index.html`), {
@@ -519,6 +519,11 @@ test('posts 16–20 keep their descriptions, calculators, and FAQ schema', () =>
   assert.match(read('blog/posts/hk-stock-ex-dividend-tax-guide/body.html'), /id="calc-dps"/);
   assert.match(read('blog/posts/hk-stock-trading-fees-guide/body.html'), /id="fee-breakdown"/);
   assert.match(read('blog/posts/hk-warrants-cbbc-guide/body.html'), /id="cbbc-calc"/);
+  assert.match(read('blog/posts/hk-auction-pos-cas-vcm-guide/body.html'), /id="slot-tool"/);
+  assert.match(read('blog/posts/hk-ipo-grey-market-fini-guide/body.html'), /id="calc-box"/);
+  assert.match(read('blog/posts/hk-short-selling-ratio-guide/body.html'), /id="short-diag"/);
+  assert.match(read('blog/posts/hk-tick-size-odd-lots-rights-issue-guide/body.html'), /id="tick-calc"/);
+  assert.match(read('blog/posts/hk-etf-high-dividend-guide/body.html'), /id="etf-table"/);
   assert.match(read('blog/index.html'), /港股實戰/);
   assert.match(read('blog/index.html'), /<h1>Blog<\/h1>/);
 });
@@ -549,7 +554,7 @@ test('sitemap lists both blog URLs and seo-meta leaves their JSON-LD untouched',
   assert.ok(built.includes('https://news-chart.com/blog/sp500-constituents-weights/'));
   assert.ok(locs.includes('https://news-chart.com/blog/dow-jones-djia-constituents-weights/'));
   assert.ok(built.includes('https://news-chart.com/blog/dow-jones-djia-constituents-weights/'));
-  for (const slug of ['hscei-constituents-weights', 'sox-semiconductor-constituents-weights', 'russell-2000-iwm-constituents-weights', 'nikkei-225-constituents-weights', 'csi-300-constituents-weights', 'ftse-china-a50-constituents-weights', 'vix-volatility-index-guide', 'taiex-constituents-weights', 'kospi-constituents-weights', 'msci-world-constituents-weights', 'hk-stock-connect-southbound-guide', 'hk-adr-black-futures-guide', 'hk-stock-ex-dividend-tax-guide', 'hk-stock-trading-fees-guide', 'hk-warrants-cbbc-guide']) {
+  for (const slug of ['hscei-constituents-weights', 'sox-semiconductor-constituents-weights', 'russell-2000-iwm-constituents-weights', 'nikkei-225-constituents-weights', 'csi-300-constituents-weights', 'ftse-china-a50-constituents-weights', 'vix-volatility-index-guide', 'taiex-constituents-weights', 'kospi-constituents-weights', 'msci-world-constituents-weights', 'hk-stock-connect-southbound-guide', 'hk-adr-black-futures-guide', 'hk-stock-ex-dividend-tax-guide', 'hk-stock-trading-fees-guide', 'hk-warrants-cbbc-guide', 'hk-auction-pos-cas-vcm-guide', 'hk-ipo-grey-market-fini-guide', 'hk-short-selling-ratio-guide', 'hk-tick-size-odd-lots-rights-issue-guide', 'hk-etf-high-dividend-guide']) {
     assert.ok(locs.includes(`https://news-chart.com/blog/${slug}/`), slug);
     assert.ok(built.includes(`https://news-chart.com/blog/${slug}/`), slug);
   }
@@ -628,6 +633,11 @@ test('assemble-deploy copies blog pages without rewriting their approved meta', 
     assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hk-stock-ex-dividend-tax-guide\/<\/loc>/);
     assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hk-stock-trading-fees-guide\/<\/loc>/);
     assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hk-warrants-cbbc-guide\/<\/loc>/);
+    assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hk-auction-pos-cas-vcm-guide\/<\/loc>/);
+    assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hk-ipo-grey-market-fini-guide\/<\/loc>/);
+    assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hk-short-selling-ratio-guide\/<\/loc>/);
+    assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hk-tick-size-odd-lots-rights-issue-guide\/<\/loc>/);
+    assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hk-etf-high-dividend-guide\/<\/loc>/);
     assert.doesNotMatch(pages, /blog\/posts/);
     const techOut = await readFile(join(out, 'blog/hstech-constituents-weights/index.html'), 'utf8');
     assert.equal(techOut, read('blog/hstech-constituents-weights/index.html'));
@@ -1075,7 +1085,7 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
         returnByValue: true,
       })).result.value;
       assert.equal(filter.ready, '1', `${path} ${width} index script`);
-      assert.equal(filter.domCards, 20, `${path} ${width} static cards stay in the DOM`);
+      assert.equal(filter.domCards, 25, `${path} ${width} static cards stay in the DOM`);
       assert.ok(filter.box.scroll <= filter.box.client + 1, `${path} ${width} overflow after filter ${filter.box.scroll} > ${filter.box.client}`);
       if (filter.mode === 'url') {
         assert.deepEqual(filter.visible, ['/blog/hstech-constituents-weights/'], `${width} url restore`);
@@ -1098,12 +1108,12 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
         assert.equal(filter.stacked.params.q, 'HSTECH');
         assert.equal(filter.stacked.pressed, 'true');
         assert.equal(filter.submitPrevented, true);
-        assert.equal(filter.reset.count, '20');
+        assert.equal(filter.reset.count, '25');
         assert.equal(filter.reset.q, '');
         assert.deepEqual(filter.reset.params, { topic: '', q: '' });
         assert.equal(filter.reset.allPressed, 'true');
         assert.equal(filter.reset.emptyHidden, true);
-        assert.deepEqual(filter.reset.visible, ['/blog/csi-300-constituents-weights/', '/blog/dow-jones-djia-constituents-weights/', '/blog/ftse-china-a50-constituents-weights/', '/blog/hk-adr-black-futures-guide/', '/blog/hk-stock-connect-southbound-guide/', '/blog/hk-stock-ex-dividend-tax-guide/', '/blog/hk-stock-trading-fees-guide/', '/blog/hk-warrants-cbbc-guide/', '/blog/hscei-constituents-weights/', '/blog/kospi-constituents-weights/', '/blog/msci-world-constituents-weights/', '/blog/nikkei-225-constituents-weights/', '/blog/russell-2000-iwm-constituents-weights/', '/blog/sox-semiconductor-constituents-weights/', '/blog/sp500-constituents-weights/', '/blog/taiex-constituents-weights/', '/blog/vix-volatility-index-guide/', '/blog/hsi-constituents-weights/', '/blog/hstech-constituents-weights/', '/blog/qqq-nasdaq-100-constituents-weights/']);
+        assert.deepEqual(filter.reset.visible, ['/blog/hk-auction-pos-cas-vcm-guide/', '/blog/hk-etf-high-dividend-guide/', '/blog/hk-ipo-grey-market-fini-guide/', '/blog/hk-short-selling-ratio-guide/', '/blog/hk-tick-size-odd-lots-rights-issue-guide/', '/blog/csi-300-constituents-weights/', '/blog/dow-jones-djia-constituents-weights/', '/blog/ftse-china-a50-constituents-weights/', '/blog/hk-adr-black-futures-guide/', '/blog/hk-stock-connect-southbound-guide/', '/blog/hk-stock-ex-dividend-tax-guide/', '/blog/hk-stock-trading-fees-guide/', '/blog/hk-warrants-cbbc-guide/', '/blog/hscei-constituents-weights/', '/blog/kospi-constituents-weights/', '/blog/msci-world-constituents-weights/', '/blog/nikkei-225-constituents-weights/', '/blog/russell-2000-iwm-constituents-weights/', '/blog/sox-semiconductor-constituents-weights/', '/blog/sp500-constituents-weights/', '/blog/taiex-constituents-weights/', '/blog/vix-volatility-index-guide/', '/blog/hsi-constituents-weights/', '/blog/hstech-constituents-weights/', '/blog/qqq-nasdaq-100-constituents-weights/']);
         assert.equal(filter.reset.path, '/blog/');
         assert.deepEqual(filter.badge.visible, ['/blog/hstech-constituents-weights/']);
         assert.equal(filter.badge.pressed, 'true');

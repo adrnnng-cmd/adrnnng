@@ -1,0 +1,505 @@
+<div class="hk-playbook">
+    <nav class="crumbs" aria-label="麵包屑">
+      <a href="/">首頁</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog/">Blog</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">港股 IPO 抽新股與暗盤全解</span>
+    </nav>
+
+    <header class="hero">
+      <p class="kicker">Blog · 港股實戰機制 Part 2</p>
+      <h1>港股 IPO 抽新股與暗盤全解：FINI T+2、回撥機制、甲乙組與孖展打和計法</h1>
+      <p class="lede">抽新股唔只係「睇暗盤、估中籤率」。2023 年 11 月，港交所 FINI 平台把定價至上市由五個營業日縮至 T+2，預付款改喺指定銀行鎖定，鎖資同孖展計息日數都短咗。2025 年 8 月 4 日起，公開發售改由發行人喺機制 A（初訂 5%，最高回撥 35%）同機制 B（預先鎖定 10% 至 60%，不設回撥）之間二揀一。下面按官方規則拆解甲組乙組、1.0085% 法定認購費，以及輝立、富途、耀才暗盤嘅獨立盤池，並附孖展利息與打和升幅計算器。</p>
+      <p class="byline">News Chart · 2026 年 12 月 3 日整理 · 規則核對截至港交所上市規則、《第 18 項應用指引》、FINI 資料及交易收費頁（香港時間）</p>
+    </header>
+    <div class="kpi-strip" role="group" aria-label="本篇重點數字">
+      <div class="kpi"><div class="kpi-val">T+2</div><div class="kpi-lab">FINI：T 是定價日，上市為兩個營業日後（舊制約 T+5）</div></div>
+      <div class="kpi"><div class="kpi-val">5<span class="u">%</span>→35<span class="u">%</span></div><div class="kpi-lab">機制 A：公開發售初訂 5%，超購 100 倍回撥上限 35%</div></div>
+      <div class="kpi"><div class="kpi-val">500<span class="u">萬</span></div><div class="kpi-lab">甲組／乙組分界：申請股份價值 500 萬港元或以下屬甲組</div></div>
+      <div class="kpi"><div class="kpi-val">1.0085<span class="u">%</span></div><div class="kpi-lab">中籤法定認購費：1% 經紀佣金 + 交易費及徵費；認購階段毋須繳印花稅</div></div>
+    </div>
+    <nav class="secnav" aria-label="本文章節">
+      <ul>
+        <li><a href="#tldr">摘要<span class="e">TL;DR</span></a></li>
+        <li><a href="#fini">FINI T+2<span class="e">FINI</span></a></li>
+        <li><a href="#clawback">回撥機制<span class="e">A / B</span></a></li>
+        <li><a href="#pools">甲組乙組<span class="e">Pools</span></a></li>
+        <li><a href="#calc">打和試算<span class="e">Calc</span></a></li>
+        <li><a href="#grey">暗盤時段<span class="e">Grey</span></a></li>
+        <li><a href="#timeline">時間軸與冷知識<span class="e">Facts</span></a></li>
+        <li><a href="#faq">常見問題<span class="e">FAQ</span></a></li>
+        <li><a href="#sources">資料來源<span class="e">Sources</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="ed-wrap">
+      <div>
+        <section class="tldr" id="tldr">
+          <h2>先看重點</h2>
+          <ul>
+            <li><strong>FINI</strong>（Fast Interface for New Issuance）於 <strong>2023 年 11 月 22 日</strong>上線：定價日稱為 T，股份於 <strong>T+2</strong> 開始買賣。公開發售預付款改為喺結算參與者自己嘅指定銀行鎖定，中籤後先過數到收款銀行；可選用壓縮預先撥資（PFR），上限為該參與者申請總額與公開發售（計及最高回撥）兩者較低者。</li>
+            <li><strong>2025 年 8 月 4 日</strong>或之後刊發上市文件的新申請人，公開發售須選機制 A 或機制 B。機制 A 初訂 5%，超購 15 倍回撥至 15%、50 倍至 25%、100 倍至 35%。機制 B 由發行人事先選定 10% 至 60%，<strong>不設回撥</strong>。兩者都要將至少 <strong>40%</strong> 發售股份分配予建簿配售部分（不包括基石投資者）。</li>
+            <li>公開發售（已計回撥）會分成甲組、乙組，各佔一半。申請股份價值 <strong>500 萬港元或以下</strong>入甲組，超過 500 萬入乙組。重複申請會被拒絕。「一手黨」係在甲組極度超購時，用一手認購博抽籤的常見策略，並不保證中籤率較高。</li>
+            <li>中籤須付名義 <strong>1.0085%</strong> 法定認購費：1% 經紀佣金（主板《上市規則》附錄八訂明）+ 證監會交易徵費 0.0027% + 會財局交易徵費 0.00015% + 交易所交易費 0.00565%。舊材料常見的 <strong>1.0077%</strong>，是交易費仍為 0.005%、尚未開徵會財局徵費時的算法。認購新股毋須繳印花稅；上市後喺市場賣出，先按一般港股計印花稅同交收費，細節見 <a href="/blog/hk-stock-trading-fees-guide/">港股買賣交易費用全拆解</a>。</li>
+            <li><strong>港股暗盤</strong>是場外交易，並非經港交所系統撮合。標準時段為正式上市前一個交易日 <strong>16:15–18:30</strong>（半日市 <strong>14:15–16:30</strong>）。輝立 PhillipMart、富途、耀才各自配對，價格同流動性可以明顯不同。</li>
+          </ul>
+        </section>
+
+        <header class="sh" id="fini">
+          <h2>一、FINI T+2：定價後兩日上市，鎖資點樣改咗<span>Settlement and pre-funding</span></h2>
+        </header>
+        <p>港交所 2023 年 11 月 15 日通告宣布，FINI 平台於 <strong>2023 年 11 月 22 日</strong>正式啟用。當日或之後刊發上市文件的新上市，改由 FINI 處理，首個可上市日期為 <strong>2023 年 12 月 5 日</strong>。核心變化有兩項：結算周期由定價後約五個營業日（T+5）縮至 <strong>T+2</strong>；以及公開發售預付款的鎖定方式改寫，減少以往大型新股把銀行同業流動性「鎖死」的情況。</p>
+        <p>按港交所 FINI 資料冊（FAQ 最近一次標明更新為 2025 年 9 月 12 日），一隻典型同時有公開發售及國際配售的新股，時間表如下。所有時間均為香港時間，T 是<strong>定價日</strong>，並非認購截止日：</p>
+        <div class="table-wrap">
+          <table class="table review-table" id="fini-table">
+            <thead>
+              <tr>
+                <th class="cell-wrap" scope="col">步驟</th>
+                <th class="cell-wrap" scope="col">時點</th>
+                <th class="cell-wrap" scope="col">做甚麼</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="cell-wrap" scope="row">公開發售認購</th>
+                <td class="cell-wrap">T−4 09:00 至 T−1 中午 12:00</td>
+                <td class="cell-wrap">接受公眾認購。舊制往往更長，FINI 把公開發售窗口壓縮到約三個半營業日。</td>
+              </tr>
+              <tr>
+                <th class="cell-wrap" scope="row">預付款確認</th>
+                <td class="cell-wrap">T−1 中午 12:00 至 17:30</td>
+                <td class="cell-wrap">結算參與者嘅指定銀行，確認已有足夠資金滿足預先撥資要求（PFR），款項鎖在自己銀行，而唔係先過數到發行人收款銀行。</td>
+              </tr>
+              <tr>
+                <th class="cell-wrap" scope="row">定價與抽籤</th>
+                <td class="cell-wrap">T 中午 12:00 前後至 17:30</td>
+                <td class="cell-wrap">定價截止為 T 中午 12:00；抽籤同樣以中午為節點。之後只把實際中籤所需金額，由指定銀行交予收款銀行。</td>
+              </tr>
+              <tr>
+                <th class="cell-wrap" scope="row">公布配發結果</th>
+                <td class="cell-wrap">T+1，官方截止 23:00</td>
+                <td class="cell-wrap">23:00 是截止時間，不是典型公布時間。實務上多數會較早見報，當日下午先有暗盤可沽。</td>
+              </tr>
+              <tr>
+                <th class="cell-wrap" scope="row">正式上市買賣</th>
+                <td class="cell-wrap">T+2 09:00</td>
+                <td class="cell-wrap">股份開始在聯交所買賣。暗盤則在 T+1 收市後進行，見下文暗盤一節。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>對散戶最直接的體感，是<strong>鎖資日數短咗，孖展利息亦通常少咗</strong>。舊制要等上市前數日先退回未中籤資金，熱門新股可以鎖超過一星期；FINI 之下，未用預付款在抽籤後釋放，計息日數多數只需數日。金管局 2026 年研究備忘錄亦指出，FINI 把資金鎖定集中在預付款確認日（T−1），並讓券商可選用壓縮預先撥資，以申請總額或發行人公開發售最高可配發額（計及最高回撥）兩者較低者為限。</p>
+        <p>要分清兩個層次。壓縮 PFR 係<strong>結算參與者同其指定銀行</strong>之間的安排，避免「成個市場所有孖展認購額」都要在銀行體系鎖定；佢唔等於你個人借款自動按中籤上限計息。你向券商借嘅孖展，利息仍以該券商結單為準，無論中唔中籤通常都要付。FINI 之後部分券商能夠提供更高倍數、甚至限期免息，正正係因為鎖資同銀行同業壓力減輕——但條款因券商、因新股而異，唔能夠當成制度保證。</p>
+
+        <header class="sh" id="clawback">
+          <h2>二、機制 A 與機制 B：2025 年 8 月公開發售回撥新制<span>Mechanism A and B</span></h2>
+        </header>
+        <p>港交所 2025 年 8 月 1 日刊發《優化首次公開招股市場定價及公開市場規定》諮詢總結，相關《上市規則》修訂於 <strong>2025 年 8 月 4 日</strong>生效，適用於所有在該日或之後刊發上市文件的新上市申請人。改革重點是加強建簿投資者在定價中的角色，減少公開發售超購本身把發行價推向區間上端的扭曲。</p>
+        <p>發行人必須將首次公開招股初步擬發售股份的至少 <strong>40%</strong>，分配至建簿配售部分（原建議是 50%，總結下調至 40%；基石投資者認購的部分不計入這 40%）。公開發售則改為二選一：</p>
+        <div class="table-wrap">
+          <table class="table review-table" id="clawback-table">
+            <thead>
+              <tr>
+                <th class="cell-wrap" scope="col">公開發售佔比</th>
+                <th class="cell-wrap" scope="col">舊制</th>
+                <th class="cell-wrap" scope="col">機制 A</th>
+                <th class="cell-wrap" scope="col">機制 B</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="cell-wrap" scope="row">初訂分配</th>
+                <td class="cell-wrap"><strong>10%</strong></td>
+                <td class="cell-wrap"><strong>5%</strong></td>
+                <td class="cell-wrap">預先鎖定 <strong>10%–60%</strong></td>
+              </tr>
+              <tr>
+                <th class="cell-wrap" scope="row">15 倍至不足 50 倍</th>
+                <td>30%</td>
+                <td>15%</td>
+                <td class="cell-wrap">不設回撥</td>
+              </tr>
+              <tr>
+                <th class="cell-wrap" scope="row">50 倍至不足 100 倍</th>
+                <td>40%</td>
+                <td>25%</td>
+                <td class="cell-wrap">不設回撥</td>
+              </tr>
+              <tr>
+                <th class="cell-wrap" scope="row">100 倍或以上</th>
+                <td>50%</td>
+                <td>35%（上限）</td>
+                <td class="cell-wrap">不設回撥</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>舊制適用於 2025 年 8 月 4 日前刊發上市文件的新股，公開發售初訂 10%，並按超購倍數回撥。機制 A 有回撥；機制 B 由發行人事先鎖定 10% 至 60%，之後不設回撥。機制 A 在 100 倍或以上的 35% 上限，高於諮詢原建議的 20%；機制 B 的 60% 上限則高於原建議的 50%。</p>
+        <p>機制 A 的觸發倍數（15 倍、50 倍、100 倍）沿用舊制，但每一級分給公眾的比例都明顯下降：即使超購 100 倍或以上，公開發售最多只去到 35%，不再去到舊制的 50%。機制 B 則讓發行人在開打前鎖定一個公開發售比例，超購再多也不會從配售部分再撥股份過來。諮詢總結亦寫明：聯交所可按個別情況，向發售規模顯著的新申請人授予偏離指定百分比的豁免；基石投資者六個月禁售期維持不變；建議中的「向上定價彈性」則不獲採納。</p>
+        <p>對抽新股的人，實際意義係：同一隻極度超購的新股，機制 A 之下公開發售「蛋糕」細過舊制，甲組可分配的一手數目或會更少；機制 B 則要先睇招股書鎖定咗幾多百分比——選了 10% 同選了 40%，中籤率完全唔同。認購前應先確認該次發售用邊套機制，而唔好再用舊制 10%／30%／40%／50% 去推算回撥後的公開發售規模。</p>
+
+        <header class="sh" id="pools">
+          <h2>三、甲組、乙組與「一手黨」：500 萬港元點樣切開<span>Group A and Group B</span></h2>
+        </header>
+        <p>無論發行人用機制 A 定機制 B，公開發售獲得的股份（已計回撥，如適用）仍須按主板《上市規則》《第 18 項應用指引》第 3.1 段，<strong>平均分成兩個組別</strong>：</p>
+        <ul>
+          <li><strong>甲組（Pool A）</strong>：分配予申請股份價值 <strong>500 萬港元或以下</strong>的申請人，並按公平基準分配。</li>
+          <li><strong>乙組（Pool B）</strong>：分配予申請價值 <strong>超過 500 萬港元</strong>、且不超過乙組可分配價值的申請人，同樣按公平基準分配。</li>
+        </ul>
+        <p>若其中一組認購不足，剩餘股份會撥往另一組。申請股數不得超過該組原先獲分配的股份總數；同一組之內或兩組之間的<strong>重複申請須被拒絕</strong>。500 萬港元係規則寫明的固定界線，並非券商自行設定。應用指引只寫「申請證券的價值」；招股書通常按<strong>最高發售價 × 申請股數</strong>計算，一般<strong>不含</strong> 1.0085% 認購費，所以甲組最高一檔的應付金額可以略高於 500 萬。以該次招股書為準。</p>
+        <p>超購嚴重時，兩組往往都會先盡量讓更多申請人獲發<strong>一手</strong>，再以抽籤決定誰中、誰不中。這就是「一手黨」的制度背景：在甲組用現金認購一手，博的是抽籤資格，而不是按比例分貨。孖展把認購放大到接近 500 萬，仍然留在甲組，但會同其他大額甲組申請競爭；若只中一手，利息卻要按全部借款計算——打和升幅可以變得非常高。跨過 500 萬進入乙組，並不自動等於「較易中」或「較多貨」，只是換了一個對手盤：乙組是其他大額申請。</p>
+        <p>中籤率從來不是一個全市場統一的數字，而要分開看公開發售有多大、用哪套回撥、兩組各有多少申請，以及該次配發是「多數人一手」還是「大額申請按比例」。公布配發結果後，先核對自己屬哪一組、獲發多少手，再決定暗盤或上市首日如何處理。</p>
+
+        <header class="sh" id="calc">
+          <h2>四、1.0085% 法定認購費，以及孖展利息與打和升幅計算器<span>Fees and breakeven</span></h2>
+        </header>
+        <p>港交所交易收費頁把「申購公開新上市招股須付款項」拆成五項，並註明計算方法曾徵詢交易所、證監會及香港銀行公會：申請款項（發售價 × 股數）、經紀佣金 1%、證監會交易徵費 0.0027%、會財局交易徵費 0.00015%，以及交易所交易費 0.00565%。四項費用合計名義比率是 <strong>1.0085%</strong>。每項須獨立計算，徵費及交易費四捨五入至最接近的 1 仙，再加總；因此實付金額或會與「中籤金額 × 1.0085%」相差 1 仙。1% 經紀佣金由主板《上市規則》附錄八第 7 條訂明，並不是二手市場可以自由議價的那種佣金。</p>
+        <p>舊材料、部分券商頁面仍會寫 <strong>1.0077%</strong>。那個數字對應的是「1% + 證監會 0.0027% + 當時 0.005% 交易費」，尚未計入 2022 年 1 月 1 日起開徵的會財局徵費，亦未反映 2023 年 1 月 1 日起交易費由 0.005% 調整至 0.00565%。2026 年抽新股，應以 <strong>1.0085%</strong> 為現行官方算法。認購手續費（例如每宗幾十元）由券商自訂，無論中籤與否通常都要收；孖展利息同樣如此。法定認購費則只按<strong>中籤金額</strong>收取。</p>
+        <p>預設例子是招股價 10 港元、每手 1,000 股、認購 50 手（申請額 50 萬港元，屬甲組）、九成孖展、年利率 4.5%、計息 4 日、手續費 0、只中 1 手。這正是「認購很多、只中一手」時，利息會把打和升幅推高的典型情況。可改用現金認購一手，或把認購放大到剛好 500 萬港元的甲組頂額，對照差別。打和預設會計入上市首日賣出的法定成本（印花稅、交易費、徵費及 0.0042% 交收費，假設全數轉嫁），但<strong>未計賣出佣金或平台費</strong>；賣出摩擦的完整拆解見 <a href="/blog/hk-stock-trading-fees-guide/">港股買賣交易費用全拆解</a>。</p>
+        <aside class="calc calc-fees" id="calc-box" aria-labelledby="calc-heading">
+          <p class="calc-k" id="calc-heading">抽新股孖展利息與打和升幅</p>
+          <div class="calc-row">
+            <div class="field">
+              <label for="calc-price">招股價（港元）</label>
+              <input class="input num" id="calc-price" type="number" inputmode="decimal" min="0.01" step="0.01" value="10">
+            </div>
+            <div class="field">
+              <label for="calc-lot">每手股數</label>
+              <input class="input num" id="calc-lot" type="number" inputmode="numeric" min="1" step="1" value="1000">
+            </div>
+            <div class="field">
+              <label for="calc-apply">認購手數</label>
+              <input class="input num" id="calc-apply" type="number" inputmode="numeric" min="0" step="1" value="50">
+            </div>
+            <div class="field">
+              <label for="calc-allotted">中籤手數</label>
+              <input class="input num" id="calc-allotted" type="number" inputmode="numeric" min="0" step="1" value="1">
+            </div>
+          </div>
+          <div class="calc-row">
+            <div class="field">
+              <label for="calc-margin">孖展成數（%）</label>
+              <input class="input num" id="calc-margin" type="number" inputmode="decimal" min="0" max="100" step="1" value="90">
+            </div>
+            <div class="field">
+              <label for="calc-rate">孖展年利率（%）</label>
+              <input class="input num" id="calc-rate" type="number" inputmode="decimal" min="0" step="0.01" value="4.5">
+            </div>
+            <div class="field">
+              <label for="calc-days">計息日數</label>
+              <input class="input num" id="calc-days" type="number" inputmode="numeric" min="0" step="1" value="4">
+            </div>
+            <div class="field">
+              <label for="calc-fee">認購手續費（港元）</label>
+              <input class="input num" id="calc-fee" type="number" inputmode="decimal" min="0" step="1" value="0">
+            </div>
+          </div>
+          <div class="preset-row" id="ipo-presets" role="group" aria-label="認購情境預設">
+            <button type="button" data-preset="margin1" aria-pressed="true">孖展 50 手、中 1 手</button>
+            <button type="button" data-preset="cash1" aria-pressed="false">現金認購 1 手</button>
+            <button type="button" data-preset="poolA" aria-pressed="false">甲組頂額 500 萬、中 1 手</button>
+          </div>
+          <div class="preset-row" role="group" aria-label="打和是否計入賣出法定成本">
+            <button type="button" id="toggle-sell" aria-pressed="true">計埋上市首日賣出法定成本</button>
+          </div>
+          <p class="calc-hint" id="calc-notional">認購總額 HK$500,000.00（HK$10.0000 × 1000 股 × 50 手）· 中籤 1 手 · 甲組（Pool A）</p>
+          <div class="fee-breakdown-wrap">
+            <table class="fee-breakdown" id="ipo-breakdown">
+              <thead>
+                <tr>
+                  <th class="cell-wrap" scope="col">項目</th>
+                  <th class="num" scope="col">金額</th>
+                </tr>
+              </thead>
+              <tbody id="ipo-breakdown-body">
+                <tr><th class="cell-wrap" scope="row">認購總額（未中籤亦鎖定）</th><td class="num">HK$500,000.00</td></tr>
+                <tr><th class="cell-wrap" scope="row">借貸金額</th><td class="num">HK$450,000.00</td></tr>
+                <tr><th class="cell-wrap" scope="row">孖展利息（無論是否中籤）</th><td class="num">HK$221.92</td></tr>
+                <tr><th class="cell-wrap" scope="row">認購手續費（無論是否中籤）</th><td class="num">HK$0.00</td></tr>
+                <tr><th class="cell-wrap" scope="row">經紀佣金 1%</th><td class="num">HK$100.00</td></tr>
+                <tr><th class="cell-wrap" scope="row">證監會交易徵費 0.0027%</th><td class="num">HK$0.27</td></tr>
+                <tr><th class="cell-wrap" scope="row">會財局交易徵費 0.00015%</th><td class="num">HK$0.02</td></tr>
+                <tr><th class="cell-wrap" scope="row">交易所交易費 0.00565%</th><td class="num">HK$0.57</td></tr>
+                <tr class="sub"><th class="cell-wrap" scope="row">法定認購費合計（名義 1.0085%）</th><td class="num">HK$100.86</td></tr>
+                <tr><th class="cell-wrap" scope="row">認購階段總成本</th><td class="num">HK$322.78</td></tr>
+                <tr><th class="cell-wrap" scope="row">賣出印花稅 0.1%（不足 1 元作 1 元計）</th><td class="num">HK$11.00</td></tr>
+                <tr><th class="cell-wrap" scope="row">賣出交易費、徵費及交收費</th><td class="num">HK$1.31</td></tr>
+                <tr class="sub"><th class="cell-wrap" scope="row">賣出法定成本合計</th><td class="num">HK$12.31</td></tr>
+                <tr><th class="cell-wrap" scope="row">打和所需賣出總值</th><td class="num">HK$10,335.09</td></tr>
+                <tr class="total"><th class="cell-wrap" scope="row">用以打和的總成本</th><td class="num">HK$335.09</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="be-grid" id="be-grid">
+            <div class="pair">
+              <p class="lbl">認購總額</p>
+              <p class="big" id="out-notional">HK$500,000.00</p>
+              <p class="sub" id="out-notional-sub">50 手 × 1000 股 × HK$10.0000</p>
+            </div>
+            <div class="pair">
+              <p class="lbl">借貸金額</p>
+              <p class="big" id="out-loan">HK$450,000.00</p>
+              <p class="sub" id="out-loan-sub">孖展成數 90.00%</p>
+            </div>
+            <div class="pair">
+              <p class="lbl">孖展利息</p>
+              <p class="big" id="out-interest">HK$221.92</p>
+              <p class="sub" id="out-interest-sub">年利率 4.50% × 4 日 ÷ 365</p>
+            </div>
+            <div class="pair">
+              <p class="lbl">法定認購費</p>
+              <p class="big" id="out-statutory">HK$100.86</p>
+              <p class="sub" id="out-statutory-sub">只按中籤金額 HK$10,000.00 計</p>
+            </div>
+            <div class="pair">
+              <p class="lbl">總成本</p>
+              <p class="big" id="out-cost">HK$335.09</p>
+              <p class="sub" id="out-cost-sub">含上市首日賣出法定成本，未計賣出佣金</p>
+            </div>
+            <div class="pair">
+              <p class="lbl">打和升幅</p>
+              <p class="big" id="out-be">3.3509%</p>
+              <p class="sub" id="out-be-sub">打和價 HK$10.3351（相對招股價）</p>
+            </div>
+          </div>
+          <p class="calc-hint" id="calc-hint">甲乙組判斷：甲組（Pool A）。以申請股份價值 HK$500,000.00 計，屬甲組（500 萬港元或以下）。價值一般按招股價 × 股數，不含認購費；請以該招股書為準。 打和升幅已計入上市首日賣出嘅印花稅、交易費、證監會及會財局徵費，以及 0.0042% 股份交收費（假設全數轉嫁），但未計賣出佣金或平台費，亦未對齊最小價位。各項徵費按官方方法獨立四捨五入至 1 仙，合計或會與 1.0085% 相差 1 仙。利息按 365 日計。</p>
+        </aside>
+        <p>同一個預設例子，如果改為現金認購一手、同樣中一手，利息變零，打和升幅大約只剩法定認購費加賣出摩擦，約 1.13%。若把 50 手放大到甲組頂額 500 手、仍然只中一手，單是四日孖展利息已超過 2,200 港元，打和要升超過兩成。數字說明的是機制，不是勸你認購或放棄某一隻新股；實際利率、計息日數同手續費，一律以券商結單為準。</p>
+        <p>若要把打和後的買賣放回日常交易，可到 <a href="/movers/">港股異動</a> 對照上市首日的成交與價格；開市前要掌握隔夜同新股日程，可用 <a href="/news/">每日早報</a>——口號是「港股美股早報，每朝 9 點前」。新股上市後，若獲納入滬深港通南向，內地投資者才可以經港股通買賣；公開發售認購本身並不是經港股通進行，規則見 <a href="/blog/hk-stock-connect-southbound-guide/">港股通南向交易指南</a>。</p>
+
+        <header class="sh" id="grey">
+          <h2>五、港股暗盤：16:15–18:30，輝立、富途、耀才各有各池<span>Grey market</span></h2>
+        </header>
+        <p>港股暗盤（亦稱上市前交易、pre-IPO trading）是<strong>場外交易</strong>：在正式上市前一個交易日、港股收市之後，由個別券商以自家系統配對已獲配發、或願意買入即將上市股份的訂單。它<strong>不經過港交所自動對盤</strong>，所以亦沒有一個人人看到的「官方暗盤價」。</p>
+        <div class="table-wrap">
+          <table class="table review-table" id="grey-table">
+            <thead>
+              <tr>
+                <th class="cell-wrap" scope="col">項目</th>
+                <th class="cell-wrap" scope="col">安排</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="cell-wrap" scope="row">標準時段</th>
+                <td class="cell-wrap">正式上市前一個交易日 <strong>16:15–18:30</strong>（香港時間）。在 FINI 時間表上，通常是 T+1 下午。</td>
+              </tr>
+              <tr>
+                <th class="cell-wrap" scope="row">半日市</th>
+                <td class="cell-wrap"><strong>14:15–16:30</strong>。輝立、富途、耀才及部分其他提供暗盤的券商，均沿用同一套時段。</td>
+              </tr>
+              <tr>
+                <th class="cell-wrap" scope="row">主要盤池</th>
+                <td class="cell-wrap">輝立證券 PhillipMart（並為多家合作券商提供通道）、富途證券（以內部品池為主）、耀才證券。三個盤池獨立撮合，價、差價同可成交量可以同時出現明顯分歧。</td>
+              </tr>
+              <tr>
+                <th class="cell-wrap" scope="row">惡劣天氣</th>
+                <td class="cell-wrap">富途註明：八號或以上熱帶氣旋、黑色暴雨或政府公布「極端情況」時，仍會維持暗盤服務。輝立 PhillipMart 亦寫明在八號風球或黑色暴雨期間，暗盤仍於 16:15–18:30 開放，並與港交所相關安排對齊。個別券商或會不時修訂，應再查當天公布。</td>
+              </tr>
+              <tr>
+                <th class="cell-wrap" scope="row">收費</th>
+                <td class="cell-wrap">暗盤收費往往與普通港股套餐分開。例如富途另訂暗盤佣金、平台使用費，並仍收取印花稅及法定徵費。以你所屬券商當日收費表為準。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>因為盤池互不相通，同一分鐘在富途看到的暗盤價，不一定能夠在輝立或耀才成交，反向亦然。流動性淺的新股，買賣差可以拉得很闊；延期或取消上市時，各券商對已成交、未成交訂單的處理亦不盡相同，應先讀該平台說明。暗盤只是上市前一個短暫的場外窗口，並不是「已經上市」；正式價格發現，仍然要等到 T+2 開市。</p>
+
+        <header class="sh" id="timeline">
+          <h2>六、抽新股機制演變時間軸與冷知識<span>Timeline and fun facts</span></h2>
+        </header>
+        <p>今日呢套 FINI T+2、機制 A／B 同 1.0085% 認購費，係二十多年規則疊加後的結果。下面只記改變抽新股體驗的關鍵節點。</p>
+        <ol class="timeline">
+          <li><span class="yr">1998.06.26</span><span class="cap">PN18 訂甲乙組</span></li>
+          <li><span class="yr">2018.03</span><span class="cap">毛記葵涌超購 6,289 倍</span></li>
+          <li><span class="yr">2022.01.01</span><span class="cap">開徵會財局徵費</span></li>
+          <li><span class="yr">2023.01.01</span><span class="cap">交易費改 0.00565%</span></li>
+          <li><span class="yr">2023.11.22</span><span class="cap">FINI 上線改 T+2</span></li>
+          <li><span class="yr">2025.02</span><span class="cap">蜜雪集團認購創新高</span></li>
+          <li><span class="yr">2025.08.04</span><span class="cap">機制 A／B 生效</span></li>
+        </ol>
+
+        <div class="fact-grid" id="fun-facts">
+          <article class="fact-card">
+            <p class="fact-stat">1.77 萬億</p>
+            <h3>蜜雪集團把零售孖展認購推到新高，背後是 FINI 之後的鎖資邏輯</h3>
+            <p>第一財經 2025 年 2 月 26 日引述《證券時報》：蜜雪集團（2097）公開發售超購逾 5,125 倍，個人投資者孖展認購約 1.77 萬億港元，打破快手 2021 年約 1.28 萬億港元的紀錄。富途一家錄得約 1.06 萬億港元，佔約 59%；輝立約 3,060 億港元。其後亦有行情統計把認購額更新至約 1.78 至 1.79 萬億港元。能夠出現如此規模，離不開 FINI 把未中籤資金更快釋放，以及壓縮預先撥資減輕銀行體系鎖定——部分券商因而可以提供更高倍數融資。紀錄反映的是認購金額，不是上市公司實際集資額。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">6,289 倍</p>
+            <h3>極度超購不必是巨型科技股：毛記葵涌至今仍是倍數標尺</h3>
+            <p>2018 年 3 月，諷刺刊物《100 毛》出版商毛記葵涌（1716）公開發售超購約 6,289 倍，南華早報當時形容為港股歷史性的零售超購。倍數高，往往因為公開發售股份本來就少，再加上甲組傾向先派一手，令大量「一手黨」湧入抽籤。超購倍數本身不是上市後表現的保證，只說明公開發售這層蛋糕相對於申請有多不夠分。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">T+5 → T+2</p>
+            <h3>FINI 不是改了「過戶日」，而是改了定價到掛牌的距離</h3>
+            <p>港交所 2023 年 11 月 15 日通告寫明：FINI 於 11 月 22 日啟用，所有在該日或之後刊發上市文件的新上市改走 T+2，首個可上市日期為 12 月 5 日。T 是定價日。舊制從定價到掛牌約五個營業日，資金同借貸利息要多付好幾日。縮短之後，發行人、包銷商同認購人之間的市場風險窗口亦收窄了。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">1.0077% → 1.0085%</p>
+            <h3>舊認購費率不是寫錯，而是費率改過兩次之後未更新</h3>
+            <p>1.0077% 對應「1% 佣金 + 0.0027% 證監會徵費 + 0.005% 交易費」。2022 年 1 月 1 日起加會財局徵費 0.00015%，2023 年 1 月 1 日起交易費改為 0.00565%，合計變成 1.0085%。港交所收費頁的官方例子，用發售價 5.23 港元認購 2,000 股，獨立四捨五入後應付 10,565.49 港元，而不是把 1.0085% 直接乘上去再四捨五入一次。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">3 個盤池</p>
+            <h3>暗盤不是一個市場：輝立、富途、耀才價可以同時唔同</h3>
+            <p>PhillipMart、富途同耀才都用 16:15–18:30（半日市 14:15–16:30）呢段時間，但訂單在各自系統內配對，並非經港交所傳送到同一個中央限價盤。同一個新股，三個平台可以同時出現不同成交價同不同差價。比較「暗盤表現」時，要註明來源，否則只是在比較三個互不相通的場外窗口。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">40%</p>
+            <h3>改革把最低建簿配售訂在 40%，公開發售不再自動食到一半</h3>
+            <p>諮詢原建議要求至少 50% 分配予建簿配售，總結下調至 40%，並把機制 A 的回撥上限由建議的 20% 提高至 35%，機制 B 的公開發售上限由 50% 提高至 60%。方向仍然清楚：定價權更傾斜向參與建簿的機構，公開發售即使超購 100 倍，在機制 A 之下最多只去到 35%。抽新股前先睇招股書用機制 A 定 B，比背舊回撥表更重要。</p>
+          </article>
+        </div>
+
+        <header class="sh" id="faq">
+          <h2>七、常見問題<span>FAQ</span></h2>
+        </header>
+        <div class="faq">
+        <details>
+          <summary>FINI T+2 是甚麼？鎖資同孖展利息有沒有減少？</summary>
+          <p>FINI 是港交所為新股結算開發的電子平台，2023 年 11 月 22 日上線。T 是定價日，股份於 T+2 開始在聯交所買賣，取代舊制約 T+5。公開發售預付款改為鎖在結算參與者的指定銀行，抽籤後只過實際中籤所需金額；未中籤資金較快釋放，計息日數通常由超過一星期縮至數日。壓縮預先撥資是結算參與者層面的上限，不是你個人借款自動按中籤額計息。實際利率、起息和止息日以券商結單為準。</p>
+        </details>
+        <details>
+          <summary>機制 A 同機制 B 有甚麼分別？回撥最多幾多？</summary>
+          <p>2025 年 8 月 4 日或之後刊發上市文件的新申請人，須在兩套機制中擇一。機制 A：公開發售初訂 5%，超購 15 倍回撥至 15%、50 倍至 25%、100 倍或以上至 35%。機制 B：發行人事先選定公開發售佔 10% 至 60%，之後不設回撥。兩者都要將至少 40% 發售股份分配予建簿配售部分（不包括基石投資者）。舊制 10%／30%／40%／50% 的回撥表，只適用於該日之前刊發上市文件的新股。</p>
+        </details>
+        <details>
+          <summary>甲組乙組點分？認購超過 500 萬是不是一定較易中？</summary>
+          <p>公開發售股份（已計回撥）平均分成兩組。申請股份價值 500 萬港元或以下入甲組，超過 500 萬入乙組。價值一般按最高發售價乘以股數，不含認購費，以招股書為準。進入乙組只代表你與其他大額申請分配，並不保證中籤率更高或獲發更多。重複申請會被拒絕。超購嚴重時，兩組都可能以抽籤方式多數只派一手，「一手黨」是這個分配習慣下的策略，不是穩中的方法。</p>
+        </details>
+        <details>
+          <summary>抽新股中籤要付幾多法定費用？究竟是 1.0077% 還是 1.0085%？</summary>
+          <p>現行官方算法是名義 1.0085%：經紀佣金 1%（《上市規則》附錄八訂明）+ 證監會交易徵費 0.0027% + 會財局交易徵費 0.00015% + 交易所交易費 0.00565%。每項獨立計算並四捨五入至 1 仙後再加總，實付或會相差 1 仙。1.0077% 是交易費仍為 0.005%、尚未開徵會財局徵費時的舊合計。法定認購費只按中籤金額收取；認購手續費和孖展利息則通常無論中籤與否都要付。認購階段毋須繳印花稅。</p>
+        </details>
+        <details>
+          <summary>暗盤時間是幾時？輝立、富途、耀才的價格會不會不同？</summary>
+          <p>標準時段是正式上市前一個交易日 16:15 至 18:30（香港時間）；若當天是半日市，則為 14:15 至 16:30。輝立 PhillipMart、富途和耀才都採用這套時段，但訂單在各自系統內配對，並不經過港交所，因此同一時間可以出現不同成交價和不同差價。暗盤收費亦往往與普通港股套餐分開。惡劣天氣下，富途和輝立均表示會維持暗盤服務，但仍應以當天公布為準。</p>
+        </details>
+        <details>
+          <summary>孖展打和點怎樣計？為甚麼認購很多手、只中一手會很難打和？</summary>
+          <p>打和要先加總三類認購成本：按全部借款計算的孖展利息、認購手續費，以及只按中籤金額計算的 1.0085% 法定認購費。若計劃上市首日賣出，還要加上印花稅、交易費、徵費和交收費。利息和手續費是按「你認購了多少」而不是「你中了多少」來算，所以 50 手孖展只中 1 手時，一手要承受全部利息，升幅會明显高于現金認購一手。上面的計算器可用預設例子對照；實際數字以券商結單為準，打和價亦尚未對齊該股最小價位。</p>
+        </details>
+        </div>
+
+        <header class="sh" id="sources">
+          <h2>八、資料來源與截至日期<span>Sources</span></h2>
+        </header>
+        <div class="table-wrap">
+          <table class="table sources-table review-table">
+            <thead>
+              <tr>
+                <th class="cell-wrap" scope="col">來源</th>
+                <th class="cell-wrap" scope="col">用到的資料</th>
+                <th class="cell-wrap" scope="col">截至日期</th>
+                <th class="cell-wrap" scope="col">連結</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="cell-wrap">香港交易所監管公告</span></td>
+                <td><span class="cell-wrap">諮詢總結：機制 A（5%／15%／25%／35%）與機制 B（10%–60%、無回撥）、最低建簿配售 40%，規則於 2025 年 8 月 4 日生效</span></td>
+                <td><span class="cell-wrap">公布 2025-08-01；生效 2025-08-04；查閱 2026-12-03</span></td>
+                <td><span class="cell-wrap"><a href="https://www.hkex.com.hk/News/Regulatory-Announcements/2025/2508012news?sc_lang=zh-HK">監管公告（中文）</a></span></td>
+              </tr>
+              <tr>
+                <td><span class="cell-wrap">香港交易所諮詢總結 PDF</span></td>
+                <td><span class="cell-wrap">《Proposals to Optimise IPO Price Discovery and Open Market Requirements》結論全文，含機制 A／B 修訂說明</span></td>
+                <td><span class="cell-wrap">2025 年 8 月；2026-12-03 查閱</span></td>
+                <td><span class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/News/Market-Consultations/2016-Present/December-2024-Optimise-IPO-Price/Conclusions-Aug-2025/cp202412cc.pdf">諮詢總結 PDF</a></span></td>
+              </tr>
+              <tr>
+                <td><span class="cell-wrap">主板《上市規則》《第 18 項應用指引》</span></td>
+                <td><span class="cell-wrap">第 3.1 段：公開發售平均分成甲組、乙組，以 500 萬港元為界；重複申請須拒絕。2025 年 8 月 4 日修訂機制 A／B</span></td>
+                <td><span class="cell-wrap">2025-08-04 修訂；2026-12-03 查閱</span></td>
+                <td><span class="cell-wrap"><a href="https://en-rules.hkex.com.hk/rulebook/initial-public-offer-securities">PN18 條文</a></span></td>
+              </tr>
+              <tr>
+                <td><span class="cell-wrap">香港交易所交易收費頁</span></td>
+                <td><span class="cell-wrap">申購公開發售須付款項：1% 經紀佣金、證監會 0.0027%、會財局 0.00015%、交易費 0.00565%；各項獨立四捨五入後加總。附錄八訂明新股經紀佣金為 1%</span></td>
+                <td><span class="cell-wrap">2026-12-03 查閱</span></td>
+                <td><span class="cell-wrap"><a href="https://www.hkex.com.hk/Services/Rules-and-Forms-and-Fees/Fees/Securities-(Hong-Kong)/Trading/Transaction?sc_lang=zh-HK">交易收費頁</a></span></td>
+              </tr>
+              <tr>
+                <td><span class="cell-wrap">香港結算通告（FINI 啟用）</span></td>
+                <td><span class="cell-wrap">FINI 於 2023 年 11 月 22 日啟用，由 T+5 改為 T+2；首個可上市日期 2023 年 12 月 5 日</span></td>
+                <td><span class="cell-wrap">2023-11-15 通告，2023-11-22 啟用</span></td>
+                <td><span class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/HKSCC/2023/ce_HKSCC_SKA_286_2023.pdf">FINI 啟用通告</a></span></td>
+              </tr>
+              <tr>
+                <td><span class="cell-wrap">港交所 FINI 資料冊</span></td>
+                <td><span class="cell-wrap">典型 T+2 時間表（公開發售、預付款確認、定價、抽籤、配發公布、上市）；指定銀行鎖定及壓縮 PFR 說明</span></td>
+                <td><span class="cell-wrap">FAQ 更新 2025-09-12；2026-12-03 查閱</span></td>
+                <td><span class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Next-Generation-Post-Trade-Programme/Fini/FINI-Information-Pack-EN.pdf">FINI 資料冊</a></span></td>
+              </tr>
+              <tr>
+                <td><span class="cell-wrap">香港金融管理局研究備忘錄 RM04-2026</span></td>
+                <td><span class="cell-wrap">FINI 實施前後鎖資安排比較，以及壓縮預先撥資取申請額與最高可配發額較低者</span></td>
+                <td><span class="cell-wrap">2026 年刊發；2026-12-03 查閱</span></td>
+                <td><span class="cell-wrap"><a href="https://www.hkma.gov.hk/media/eng/publication-and-research/research/research-memorandums/2026/RM04.pdf">金管局 RM04</a></span></td>
+              </tr>
+              <tr>
+                <td><span class="cell-wrap">富途證券幫助中心</span></td>
+                <td><span class="cell-wrap">暗盤定義、時段 16:15–18:30（半日市 14:15–16:30），以及八號風球、黑色暴雨或極端情況下仍維持服務</span></td>
+                <td><span class="cell-wrap">2026-12-03 查閱</span></td>
+                <td><span class="cell-wrap"><a href="https://www.futuhk.com/en/support/topic2_303">富途暗盤說明</a>；<a href="https://www.futuhk.com/en/support/topic2_308">下單教學</a></span></td>
+              </tr>
+              <tr>
+                <td><span class="cell-wrap">輝立證券 PhillipMart、耀才證券</span></td>
+                <td><span class="cell-wrap">PhillipMart 時段 16:15–18:30（半日市 14:15–16:30），惡劣天氣下仍開放；耀才暗盤採用同一套標準及半日市時段</span></td>
+                <td><span class="cell-wrap">2026-12-03 查閱</span></td>
+                <td><span class="cell-wrap"><a href="https://www.poems.com.hk/en-us/product-and-service/initial-public-offerings/phillipmart/">輝立 PhillipMart</a>；<a href="https://bsgroup.com.hk/ipo/greymarket/">耀才暗盤</a></span></td>
+              </tr>
+              <tr>
+                <td><span class="cell-wrap">第一財經（引述《證券時報》）</span></td>
+                <td><span class="cell-wrap">蜜雪集團（2097）公開發售超購逾 5,125 倍，孖展認購約 1.77 萬億港元；富途約 1.06 萬億港元（約 59%），輝立約 3,060 億港元</span></td>
+                <td><span class="cell-wrap">報道日期 2025-02-26</span></td>
+                <td><span class="cell-wrap"><a href="https://www.yicaiglobal.com/news/mixues-hong-kong-ipo-smashes-records-as-share-sale-is-oversubscribed-more-than-5125-fold">第一財經報道</a></span></td>
+              </tr>
+              <tr>
+                <td><span class="cell-wrap">南華早報</span></td>
+                <td><span class="cell-wrap">毛記葵涌（1716）2018 年公開發售錄得歷史性零售超購（約 6,000 倍；配發公告及當時報道具體倍數約 6,289 倍）</span></td>
+                <td><span class="cell-wrap">報道日期 2018-03；2026-12-03 查閱摘要</span></td>
+                <td><span class="cell-wrap"><a href="https://www.scmp.com/business/companies/article/2139125/satirical-magazine-publisher-most-kwai-chung-makes-hong-kong-ipo">南華早報報道</a></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>文內數字與規則均來自上表官方或一手報道來源，並於 2026 年 12 月 3 日（香港時間）核對。個別新股的機制選擇、回撥、甲乙組計算及收費，仍以該次招股書、配發公告和券商結單為準。</p>
+      </div>
+      <aside class="rail">
+        <div class="rail-in">
+          <p class="rail-k">本篇目錄</p>
+          <nav class="rail-nav">
+            <a href="#tldr">先看重點</a>
+            <a href="#fini">FINI T+2</a>
+            <a href="#clawback">回撥機制 A／B</a>
+            <a href="#pools">甲組乙組</a>
+            <a href="#calc">打和試算</a>
+            <a href="#grey">暗盤時段</a>
+            <a href="#timeline">時間軸與冷知識</a>
+            <a href="#faq">常見問題</a>
+            <a href="#sources">資料來源</a>
+          </nav>
+        </div>
+      </aside>
+    </div>
+<div class="nl-slot">
+      <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
+        <div class="nl-card-in">
+          <p class="nl-eye">News Chart · NEWSLETTER</p>
+          <h2 id="nl-heading">每朝 9 點前，港美股早報直送信箱</h2>
+          <p class="nl-lead">News Chart — 隔夜美股、港股盤前、經濟數據與異動股，5 分鐘掌握開市前重點。</p>
+          <form class="nl-form" action="https://buttondown.com/api/emails/embed-subscribe/news-chart" method="post">
+            <label class="nl-sr" for="nl-email">Email</label>
+            <input id="nl-email" class="nl-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="200" placeholder="Email" spellcheck="false">
+            <input type="hidden" name="embed" value="1">
+            <button type="submit">免費訂閱</button>
+          </form>
+          <p class="nl-fine">免費 · 隨時取消 · 由 <a href="https://buttondown.com/news-chart">Buttondown</a> 寄送</p>
+          <p class="nl-disc">本報僅供參考，不構成投資建議</p>
+        </div>
+      </aside>
+    </div>
+</div>
