@@ -69,7 +69,12 @@ class FakeClock:
         return self._mono
 
     def _write(self):
-        self.stamp_file.write_text("%d" % self._wall)
+        # The collector reads this file while sleep() updates it. write_text truncates
+        # first, so cat can see an empty stamp, touch exits 1, and a good publish is
+        # reported as failed. Replace the finished stamp in one step.
+        tmp = self.stamp_file.with_name(self.stamp_file.name + ".tmp")
+        tmp.write_text("%d" % self._wall)
+        os.replace(tmp, self.stamp_file)
 
     def sleep(self, seconds):
         self.ticks += 1
