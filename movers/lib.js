@@ -206,7 +206,7 @@ export const SESSION_HOURS = {
   closing_auction: '16:00–16:10',
 };
 
-/** Minutes a snapshot may age before it is called stale. The collector writes about every 6 minutes. */
+/** Minutes a snapshot may age before it is called stale. The collector writes about every 5 to 6 minutes. */
 export const STALE_AFTER_MIN = { trading: 10 };
 export const STALE_AFTER_CLOSED_MIN = 4 * 24 * 60;
 

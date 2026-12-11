@@ -34,6 +34,15 @@ HORIZONS = ("d5", "m1", "ytd")
 RETURN_KEYS = {"d5": "ret_5d", "m1": "ret_1m", "ytd": "ret_ytd"}
 CACHE_VERSION = 1
 KEEP_FROM_MMDD = "12-01"  # bars are kept from 1 December of the previous year
+QUOTA_MARK = "Insufficient historical K-line quota"
+
+
+class HistoryQuotaError(Exception):
+    """The gateway refused history because the k-line quota is used up.
+
+    Further codes in the same run fail the same way, so the batch stops and the
+    quote snapshot can still be published.
+    """
 
 
 def _day(text: str) -> date:
@@ -165,30 +174,40 @@ def history_window(today: date) -> tuple[str, str]:
     return f"{today.year - 1}-{KEEP_FROM_MMDD}", today.isoformat()
 
 
+def _quota_exhausted(exc: BaseException) -> bool:
+    return isinstance(exc, HistoryQuotaError) or QUOTA_MARK in str(exc)
+
+
 def refresh_history(codes: list[str], cache: HistoryCache, *, today: str, fetch, budget: int,
-                    delay: float = 0.0, sleep=time.sleep) -> dict:
+                    delay: float = 0.0, sleep=time.sleep, stop=None) -> dict:
     """Fetch bars for the codes whose cache is not from today, at most `budget` codes per call.
 
-    `fetch(code, start, end)` returns [(date, close)] or raises. A failure (quota, unknown code) is recorded
-    and the loop moves on, so one bad code never blocks the rest. Codes never fetched go first, then the
-    oldest cache entries.
+    `fetch(code, start, end)` returns [(date, close)] or raises. A failure (unknown code) is recorded
+    and the loop moves on. A k-line quota error stops the batch: every later code would fail the same
+    way and would only delay the quote snapshot. `stop()` does the same when the attempt must publish
+    now. Codes never fetched go first, then the oldest cache entries.
     """
     start, end = history_window(_day(today))
     due = [c for c in dict.fromkeys(codes) if cache.needs_refresh(c, today)]
     due.sort(key=lambda c: (cache.fetched_on(c) or "", c))
     stats = {"due": len(due), "fetched": 0, "failed": [], "deferred": 0}
+    halted = False
     for code in due:
-        if stats["fetched"] + len(stats["failed"]) >= budget:
+        if not halted and stop is not None and stop():
+            halted = True
+        if halted or stats["fetched"] + len(stats["failed"]) >= budget:
             stats["deferred"] += 1
             continue
         try:
             bars = fetch(code, start, end)
         except Exception as exc:  # noqa: BLE001 - the gateway raises plain RuntimeError for quota and lookups
             stats["failed"].append({"code": code, "error": str(exc)[:120]})
+            if _quota_exhausted(exc):
+                halted = True
         else:
             cache.put(code, bars, today)
             stats["fetched"] += 1
-        if delay:
+        if delay and not halted:
             sleep(delay)
     return stats
 
