@@ -144,6 +144,33 @@ class Cache(unittest.TestCase):
         ret.refresh_history(codes, cache, today="2026-11-24", fetch=fetch, budget=10)
         self.assertEqual(len(calls), 5, "a new HK day refreshes everything once")
 
+    def test_kline_quota_stops_the_batch_and_does_not_keep_calling(self):
+        cache = ret.HistoryCache(None)
+        calls = []
+
+        def fetch(code, start, end):
+            calls.append(code)
+            raise ret.HistoryQuotaError("OpenD request_history_kline failed: Insufficient historical K-line quota.")
+
+        stats = ret.refresh_history(
+            ["HK.A", "HK.B", "HK.C"], cache, today="2026-11-23", fetch=fetch, budget=10, delay=5,
+            sleep=lambda _s: calls.append("slept"))
+        self.assertEqual(calls, ["HK.A"], "the remaining codes are not requested and the delay is not slept")
+        self.assertEqual(stats["fetched"], 0)
+        self.assertEqual([item["code"] for item in stats["failed"]], ["HK.A"])
+        self.assertEqual(stats["deferred"], 2)
+
+    def test_stop_defers_codes_not_yet_fetched(self):
+        cache = ret.HistoryCache(None)
+        calls = []
+        stats = ret.refresh_history(
+            ["HK.A", "HK.B", "HK.C"], cache, today="2026-11-23",
+            fetch=lambda code, start, end: calls.append(code) or bars_for(DAYS),
+            budget=10, stop=lambda: len(calls) >= 1)
+        self.assertEqual(calls, ["HK.A"])
+        self.assertEqual(stats["fetched"], 1)
+        self.assertEqual(stats["deferred"], 2)
+
     def test_stale_entries_refresh_oldest_first(self):
         cache = ret.HistoryCache(None)
         cache.put("HK.OLD", bars_for(DAYS), "2026-11-10")

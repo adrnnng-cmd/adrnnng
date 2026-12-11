@@ -539,6 +539,85 @@ def _ok(result, what: str):
     return data
 
 
+# The installed SDK (futu-api 10.12.7208) returns a sync query within about 20s, or
+# closes the connection after 33s without a packet. These fragments are that failure,
+# including the gateway's own spelling of "Cancel".
+_TRANSIENT_MARKERS = ("ByDisConn", "TimeOut", "Timeout", "timeout", "Network interruption", "Connect timeout", "KeepAlive")
+# Stop optional history and news this long before the supervisor's publish deadline,
+# so the quotes already in memory are written and uploaded before the attempt is killed.
+_PUBLISH_SLACK_S = 15
+# A live stamp older than this during a collect is already near the 10-minute stale line.
+_QUOTES_ONLY_AFTER_S = 8 * 60
+
+
+def _transient(exc: BaseException) -> bool:
+    text = str(exc)
+    return any(marker in text for marker in _TRANSIENT_MARKERS)
+
+
+class QuoteSession:
+    """One OpenD quote connection. A dropped call reconnects and tries once more.
+
+    After a host pause the gateway's keepalive is already dead. The first snapshot
+    then fails with ByDisConn or a timeout. Raising on that first failure used to
+    discard the attempt; the quotes were only fetched on a later process, often
+    after another pause.
+    """
+
+    def __init__(self, host, port, opener, attempts=2, pause=1.5, sleep=time.sleep):
+        self.host = host
+        self.port = port
+        self.opener = opener
+        self.attempts = max(1, attempts)
+        self.pause = pause
+        self.sleep = sleep
+        self.ctx = opener(host, port)
+
+    def close(self):
+        ctx = getattr(self, "ctx", None)
+        if ctx is None:
+            return
+        try:
+            ctx.close()
+        except Exception:
+            pass
+
+    def reconnect(self):
+        self.close()
+        self.ctx = self.opener(self.host, self.port)
+
+    def call(self, what, fn):
+        """Return the raw SDK tuple. Transient failures reconnect and try again."""
+        last = None
+        for attempt in range(self.attempts):
+            try:
+                result = fn(self.ctx)
+                _ok(result, what)
+                return result
+            except RuntimeError as exc:
+                last = exc
+                if attempt + 1 >= self.attempts or not _transient(exc):
+                    raise
+                print(f"note: OpenD {what} failed ({exc}); reconnecting", file=sys.stderr)
+                self.reconnect()
+                if self.pause:
+                    self.sleep(self.pause)
+        raise last
+
+
+def _checked(ctx, what, fn):
+    result = fn(ctx)
+    _ok(result, what)
+    return result
+
+
+def _invoke(ctx, what, fn):
+    """Call `fn(connection)`. A QuoteSession retries a transient failure; a bare context does not."""
+    if isinstance(ctx, QuoteSession):
+        return ctx.call(what, fn)
+    return _checked(ctx, what, fn)
+
+
 def _records(df) -> list[dict]:
     return df.to_dict("records") if hasattr(df, "to_dict") else list(df)
 
@@ -557,7 +636,8 @@ def _code_of(row: dict) -> str | None:
 
 
 def fetch_hsi_codes(ctx) -> list[str]:
-    return [r["code"] for r in _records(_ok(ctx.get_plate_stock(HSI_PLATE), "get_plate_stock"))]
+    result = _invoke(ctx, "get_plate_stock", lambda c: c.get_plate_stock(HSI_PLATE))
+    return [r["code"] for r in _records(_ok(result, "get_plate_stock"))]
 
 
 def fetch_history_bars(ctx, code: str, start: str, end: str) -> list[tuple[str, float]]:
@@ -571,8 +651,16 @@ def fetch_history_bars(ctx, code: str, start: str, end: str) -> list[tuple[str, 
     rows: list[dict] = []
     page_key = None
     while True:
-        result = ctx.request_history_kline(code, start=start, end=end, ktype=KLType.K_DAY, autype=AuType.QFQ,
-                                           max_count=1000, page_req_key=page_key)
+        try:
+            result = _invoke(
+                ctx, "request_history_kline",
+                lambda c, key=page_key: c.request_history_kline(
+                    code, start=start, end=end, ktype=KLType.K_DAY, autype=AuType.QFQ,
+                    max_count=1000, page_req_key=key))
+        except RuntimeError as exc:
+            if returns_mod.QUOTA_MARK in str(exc):
+                raise returns_mod.HistoryQuotaError(str(exc)) from exc
+            raise
         rows.extend(_records(_ok(result, "request_history_kline")))
         page_key = result[2] if len(result) > 2 else None
         if page_key is None:
@@ -585,18 +673,21 @@ def fetch_snapshots(ctx, codes: list[str]) -> list[dict]:
     unique = list(dict.fromkeys(codes))
     for i in range(0, len(unique), SNAPSHOT_CHUNK):
         chunk = unique[i:i + SNAPSHOT_CHUNK]
-        rows.extend(_records(_ok(ctx.get_market_snapshot(chunk), "get_market_snapshot")))
+        result = _invoke(ctx, "get_market_snapshot", lambda c, codes=chunk: c.get_market_snapshot(codes))
+        rows.extend(_records(_ok(result, "get_market_snapshot")))
     return rows
 
 
 def fetch_hk_stock_codes(ctx, market, security_type) -> set[str]:
     """Short codes of every listed HK share (no ETFs, warrants or structured products)."""
-    data = _ok(ctx.get_stock_basicinfo(market, security_type), "get_stock_basicinfo")
+    result = _invoke(ctx, "get_stock_basicinfo", lambda c: c.get_stock_basicinfo(market, security_type))
+    data = _ok(result, "get_stock_basicinfo")
     return {names_mod.short_code(c) for c in (_code_of(r) for r in _records(_frame(data))) if c}
 
 
 def fetch_heatmap(ctx, market, count: int = 200) -> list[dict]:
-    data = _frame(_ok(ctx.get_heat_map_data(market, count=count), "get_heat_map_data"))
+    result = _invoke(ctx, "get_heat_map_data", lambda c: c.get_heat_map_data(market, count=count))
+    data = _frame(_ok(result, "get_heat_map_data"))
     rows = [normalize_heatmap_row(r) for r in _records(data)]
     return [r for r in rows if r]
 
@@ -605,7 +696,8 @@ def fetch_top_movers(ctx, market, limit: int, sort_dirs) -> list[str]:
     """Candidate codes: the biggest gainers (descending) and losers (ascending), in rank order."""
     codes: list[str] = []
     for sort_dir in sort_dirs:
-        data = _frame(_ok(ctx.get_top_movers_rank(market, sort_dir=sort_dir, count=limit), "get_top_movers_rank"))
+        result = _invoke(ctx, "get_top_movers_rank", lambda c, direction=sort_dir: c.get_top_movers_rank(market, sort_dir=direction, count=limit))
+        data = _frame(_ok(result, "get_top_movers_rank"))
         codes.extend(c for c in (_code_of(r) for r in _records(data)) if c)
     return list(dict.fromkeys(codes))
 
@@ -625,7 +717,8 @@ def _owner_plate_rows(ctx, codes: list[str]) -> list[dict]:
     if not codes:
         return []
     try:
-        return _records(_ok(ctx.get_owner_plate(codes), "get_owner_plate"))
+        result = _invoke(ctx, "get_owner_plate", lambda c, batch=codes: c.get_owner_plate(batch))
+        return _records(_ok(result, "get_owner_plate"))
     except RuntimeError:
         if len(codes) == 1:
             return []
@@ -660,7 +753,8 @@ def fetch_news_backup(ctx, code: str, name: str) -> dict | None:
     """Gateway news search, used only when the RSS lookup finds nothing. Must be Chinese and vendor-free."""
     for query in (names_mod.short_code(code).lstrip("0") or code, name):
         try:
-            data = _ok(ctx.get_search_news(query), "get_search_news")
+            result = _invoke(ctx, "get_search_news", lambda c, q=query: c.get_search_news(q))
+            data = _ok(result, "get_search_news")
         except RuntimeError:
             continue
         for row in _records(_frame(data)):
@@ -695,6 +789,85 @@ def apply_tc_names(snap_rows: list[dict], names: dict[str, dict]) -> None:
             raw["name_tc"] = entry["name"]
 
 
+def live_snapshot_path(args) -> Path | None:
+    """The published latest.json, if this run knows where it is.
+
+    The supervisor sets HK_MOVERS_DIR. A one-off `--out latest.json` (or the
+    temp file run_sync.sh uses beside it) points at the same directory.
+    """
+    env_dir = os.environ.get("HK_MOVERS_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir) / "latest.json"
+    out = getattr(args, "out", None)
+    if not out:
+        return None
+    path = Path(out)
+    if path.name == "latest.json" or path.name.startswith("latest.json."):
+        return path.parent / "latest.json"
+    return None
+
+
+def _stamp_epoch(value) -> float | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.strptime(value, "%Y-%m-%d %H:%M:%S").replace(tzinfo=HKT).timestamp()
+    except ValueError:
+        return None
+
+
+def live_snapshot_age(args, now_epoch: float | None = None) -> float | None:
+    """Seconds since the published collector start, or None when it cannot be read."""
+    path = live_snapshot_path(args)
+    if path is None or not path.is_file():
+        return None
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    stamp = _stamp_epoch(doc.get("updated_at_hkt") if isinstance(doc, dict) else None)
+    if stamp is None:
+        return None
+    return (time.time() if now_epoch is None else now_epoch) - stamp
+
+
+def publish_due_soon(reserve: float = _PUBLISH_SLACK_S) -> bool:
+    """True when optional history or news would land after the supervisor's publish deadline."""
+    raw = os.environ.get("HK_MOVERS_PUBLISH_BY_EPOCH", "").strip()
+    if not raw:
+        return False
+    try:
+        deadline = float(raw)
+    except ValueError:
+        return False
+    return time.time() >= deadline - reserve
+
+
+def quotes_only_requested(args, now_epoch: float | None = None) -> bool:
+    """Skip history and news so the quotes can be published before the page goes stale.
+
+    The supervisor sets HK_MOVERS_QUOTES_ONLY when the live stamp is already old.
+    The same rule is applied here, so a collector update works before the supervisor
+    is restarted. A missing snapshot is not quotes-only: the first collect is a full one.
+    """
+    if os.environ.get("HK_MOVERS_QUOTES_ONLY") == "1":
+        return True
+    age = live_snapshot_age(args, now_epoch)
+    return age is not None and age >= _QUOTES_ONLY_AFTER_S
+
+
+def previous_news(args) -> dict:
+    path = live_snapshot_path(args)
+    if path is None or not path.is_file():
+        return {}
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    news = doc.get("news") if isinstance(doc, dict) else None
+    return news if isinstance(news, dict) else {}
+
+
 def collect_live(args, now: datetime | None = None) -> dict:
     from futu import Market, OpenQuoteContext, RankSortDir, SecurityType  # lazy: tests need no SDK
 
@@ -703,7 +876,7 @@ def collect_live(args, now: datetime | None = None) -> dict:
     names = names_mod.load_names(Path(args.names_cache))
     if not names:
         print("warning: no Traditional Chinese name list; names stay as the gateway returns them", file=sys.stderr)
-    ctx = OpenQuoteContext(host=args.host, port=args.port)
+    ctx = QuoteSession(args.host, args.port, OpenQuoteContext)
     try:
         rosters = rosters_mod.load_rosters(Path(args.rosters))
         today = now.date()
@@ -757,15 +930,20 @@ def collect_live(args, now: datetime | None = None) -> dict:
         if args.history_batch > 0:
             cache = returns_mod.HistoryCache(Path(args.history_cache))
             member_codes = list(dict.fromkeys(hsi_codes + hstech_codes))
-            stats = returns_mod.refresh_history(
-                [HSI_PLATE, *member_codes], cache, today=today.isoformat(),
-                fetch=lambda code, start, end: fetch_history_bars(ctx, code, start, end),
-                budget=args.history_batch, delay=args.history_delay)
-            cache.save()
-            if stats["failed"]:
-                print(f"history: {len(stats['failed'])} codes failed (quota or lookup), first: {stats['failed'][0]}", file=sys.stderr)
-            if stats["deferred"]:
-                print(f"history: {stats['deferred']} codes deferred to the next runs", file=sys.stderr)
+            # Quotes are already in memory. History is optional: a quota wall or a
+            # deadline must not throw those quotes away.
+            if quotes_only_requested(args) or publish_due_soon():
+                print("history: skipped so the quote snapshot can publish", file=sys.stderr)
+            else:
+                stats = returns_mod.refresh_history(
+                    [HSI_PLATE, *member_codes], cache, today=today.isoformat(),
+                    fetch=lambda code, start, end: fetch_history_bars(ctx, code, start, end),
+                    budget=args.history_batch, delay=args.history_delay, stop=publish_due_soon)
+                cache.save()
+                if stats["failed"]:
+                    print(f"history: {len(stats['failed'])} codes failed (quota or lookup), first: {stats['failed'][0]}", file=sys.stderr)
+                if stats["deferred"]:
+                    print(f"history: {stats['deferred']} codes deferred to the next runs", file=sys.stderr)
             refs = returns_mod.reference_dates(returns_mod.trading_days_for(cache, HSI_PLATE, member_codes))
             if refs:
                 returns_ref = {"basis": "adjusted_close", **refs}
@@ -781,11 +959,23 @@ def collect_live(args, now: datetime | None = None) -> dict:
                 for row in rank(pool, direction, args.news_top):
                     shortlist[row["code"]] = row
         news = {}
+        attempted: set[str] = set()
         for code, row in shortlist.items():
+            if quotes_only_requested(args) or publish_due_soon():
+                break
+            attempted.add(code)
             item = news_mod.fetch_news(code, row["name"]) or fetch_news_backup(ctx, code, row["name"])
             if item:
                 news[code] = item
-            time.sleep(args.news_delay)
+            if args.news_delay:
+                time.sleep(args.news_delay)
+        if len(attempted) < len(shortlist):
+            # Headlines already on the page stay until a full run replaces them.
+            carried = news_mod.keep_fresh(previous_news(args))
+            for code in shortlist:
+                if code not in attempted and code in carried:
+                    news[code] = carried[code]
+            print(f"news: looked up {len(attempted)} of {len(shortlist)}; kept headlines already on the page", file=sys.stderr)
         news = news_mod.keep_fresh(news)
 
         quotes = {}

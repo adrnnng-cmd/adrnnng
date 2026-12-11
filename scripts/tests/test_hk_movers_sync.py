@@ -4,6 +4,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 import types
 import unittest
 import zipfile
@@ -1262,6 +1263,73 @@ class CollectLive(unittest.TestCase):
         fake, _ = self.make_sdk()
         ctx = fake.OpenQuoteContext("127.0.0.1", 11111)
         self.assertIsNone(sync.fetch_news_backup(ctx, "HK.00700", "騰訊控股"))
+
+    def test_quotes_only_skips_history_and_keeps_a_fresh_headline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stamp = datetime.now(HKT).strftime("%Y-%m-%d %H:%M")
+            (Path(tmp) / "latest.json").write_text(json.dumps({
+                "updated_at_hkt": "2020-01-02 10:00:00",
+                "news": {"00700": {"title": "騰訊控股仍在頁上", "source": "某報", "published_at_hkt": stamp, "url": "https://example.com/kept"}},
+            }), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"HK_MOVERS_DIR": tmp, "HK_MOVERS_QUOTES_ONLY": "1"}):
+                doc, calls, fetched = self.run_collect(extra=("--history-batch", "50", "--history-cache", str(Path(tmp) / "h.json"), "--history-delay", "0"))
+        self.assertEqual(calls["kline"], [], "history waits for a later run")
+        self.assertEqual(fetched, [], "news lookups wait for a later run")
+        self.assertEqual(doc["news"]["00700"]["title"], "騰訊控股仍在頁上")
+        self.assertEqual(doc["hsi"]["index"]["last"], 23200.0)
+        self.assertTrue(doc["hk_market"]["stocks"])
+
+    def test_a_passed_publish_deadline_still_returns_quotes(self):
+        with mock.patch.dict(os.environ, {"HK_MOVERS_PUBLISH_BY_EPOCH": str(time.time() - 5)}):
+            doc, calls, fetched = self.run_collect(extra=("--history-batch", "50", "--history-delay", "0"))
+        self.assertEqual(calls["kline"], [])
+        self.assertEqual(fetched, [])
+        self.assertEqual(doc["hsi"]["index"]["last"], 23200.0)
+        self.assertTrue(doc["hk_market"]["stocks"])
+
+
+class QuoteSessionTests(unittest.TestCase):
+    def test_transient_failure_reconnects_once(self):
+        calls = {"n": 0, "opened": 0}
+
+        class Ctx:
+            def __init__(self, host, port):
+                calls["opened"] += 1
+
+            def close(self):
+                pass
+
+            def get_market_snapshot(self, codes):
+                calls["n"] += 1
+                if calls["n"] == 1:
+                    return -1, "NN_ProtoRet_ByDisConnOrCacnel"
+                return 0, [{"code": "HK.00700"}]
+
+        session = sync.QuoteSession("127.0.0.1", 11111, Ctx, pause=0, sleep=lambda _s: None)
+        result = session.call("get_market_snapshot", lambda c: c.get_market_snapshot(["HK.00700"]))
+        self.assertEqual(result[0], 0)
+        self.assertEqual((calls["opened"], calls["n"]), (2, 2))
+        session.close()
+
+    def test_permanent_failure_is_not_retried(self):
+        calls = {"n": 0, "opened": 0}
+
+        class Ctx:
+            def __init__(self, host, port):
+                calls["opened"] += 1
+
+            def close(self):
+                pass
+
+            def get_owner_plate(self, codes):
+                calls["n"] += 1
+                return -1, "Get Stock's Sector interface does not support ETFs type."
+
+        session = sync.QuoteSession("127.0.0.1", 11111, Ctx, pause=0)
+        with self.assertRaises(RuntimeError):
+            session.call("get_owner_plate", lambda c: c.get_owner_plate(["HK.00823"]))
+        self.assertEqual((calls["opened"], calls["n"]), (1, 1))
+        session.close()
 
 
 if __name__ == "__main__":
