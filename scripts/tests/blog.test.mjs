@@ -99,15 +99,18 @@ test('blog index lists the HSI article with Traditional Chinese meta and collect
   assert.match(html, /id="blog-q"/);
   assert.match(html, /重設篩選/);
   assert.match(html, /class="empty-state" data-empty hidden/);
-  assert.match(html, /共 <span class="num" data-result-n>25<\/span> 篇/);
+  assert.match(html, /共 <span class="num" data-result-n>26<\/span> 篇/);
   assert.match(html, /src="\/assets\/js\/blog\.js"/);
-  assert.match(html, /class="topic-pill" data-topic="" aria-pressed="true">全部 <span class="pill-n">25<\/span>/);
-  for (const [topic, n] of [['指數拆解', 15], ['美股', 6], ['ETF', 11], ['道瓊斯指數', 1], ['標普500', 1], ['港股', 13], ['權重與調整', 4], ['恒生指數', 1], ['恒生科技指數', 1], ['納斯達克100', 1], ['A股', 2], ['滬深300', 1], ['恒生國企指數', 1], ['日股', 1], ['日經225', 1], ['羅素2000', 1], ['費城半導體', 1], ['富時中國A50', 1], ['波動率', 1], ['VIX', 1], ['台股', 1], ['台灣加權指數', 1], ['韓股', 1], ['KOSPI', 1], ['全球', 1], ['MSCI世界', 1], ['港股實戰', 10], ['港股通', 1], ['ADR', 1], ['除淨收息', 1], ['交易費用', 1], ['窩輪', 1], ['競價時段', 1], ['IPO', 1], ['沽空', 1], ['價位', 1], ['高息ETF', 1]]) {
+  assert.match(html, /class="topic-pill" data-topic="" aria-pressed="true">全部 <span class="pill-n">26<\/span>/);
+  for (const [topic, n] of [['指數拆解', 15], ['美股', 6], ['ETF', 11], ['道瓊斯指數', 1], ['標普500', 1], ['港股', 14], ['權重與調整', 4], ['恒生指數', 1], ['恒生科技指數', 2], ['納斯達克100', 1], ['A股', 2], ['滬深300', 1], ['恒生國企指數', 1], ['日股', 1], ['日經225', 1], ['羅素2000', 1], ['費城半導體', 1], ['富時中國A50', 1], ['波動率', 1], ['VIX', 1], ['台股', 1], ['台灣加權指數', 1], ['韓股', 1], ['KOSPI', 1], ['全球', 1], ['MSCI世界', 1], ['港股實戰', 10], ['港股通', 1], ['ADR', 1], ['除淨收息', 1], ['交易費用', 1], ['窩輪', 1], ['競價時段', 1], ['IPO', 1], ['沽空', 1], ['價位', 1], ['高息ETF', 1], ['市場評論', 1]]) {
     assert.match(html, new RegExp(`data-topic="${topic}" aria-pressed="false">${topic} <span class="pill-n">${n}</span>`));
   }
   const items = [...html.matchAll(/<li class="post-item"[\s\S]*?<\/li>/g)].map((m) => m[0]);
-  assert.equal(items.length, 25);
+  assert.equal(items.length, 26);
+  assert.ok(html.indexOf('/blog/hstech-michael-burry-commentary/') < html.indexOf('/blog/hk-auction-pos-cas-vcm-guide/'));
   const card = (slug) => items.find((item) => item.includes(`/blog/${slug}/`));
+  assert.match(card('hstech-michael-burry-commentary'), /data-topic="市場評論"/);
+  assert.match(card('hstech-michael-burry-commentary'), /data-topic="恒生科技指數"/);
   assert.match(card('dow-jones-djia-constituents-weights'), /data-topic="道瓊斯指數"/);
   assert.match(card('sp500-constituents-weights'), /data-topic="標普500"/);
   assert.match(card('hsi-constituents-weights'), /data-topic="恒生指數"/);
@@ -435,7 +438,7 @@ function assertArticleNav(html, { older, newer }) {
 
 test('prev/next follows the blog index order on a middle post and both edges', () => {
   const posts = loadPosts(join(root, 'blog/posts'));
-  assert.equal(posts.length, 25);
+  assert.equal(posts.length, 26);
   const middleIndex = Math.floor(posts.length / 2);
   const middle = posts[middleIndex];
   assertArticleNav(read(`blog/${middle.slug}/index.html`), {
@@ -528,6 +531,36 @@ test('posts 16–20 keep their descriptions, calculators, and FAQ schema', () =>
   assert.match(read('blog/index.html'), /<h1>Blog<\/h1>/);
 });
 
+const BURRY_PARAGRAPHS = [
+  '《The Big Short》主角 Michael Burry 早前做空美國科技股大賺一筆後，日前在其社交媒體和 Substack 大舉唱好恆生科技指數。指數成份股內，點名最看好京東 (9618 HK)、京東物流 (2618 HK) 及美團 (3690 HK)。',
+  '年中AI 硬件股爆升後，近期從高位回落不少，資金短期內未必會急於再「接飛刀」。股票不景卻不防礙AI 繼續融入大眾日常生活，無論是工作、生活瑣事，甚至臨睡前跟 Gemini 談心，已經無人會懷疑 AI 的威力。',
+  '當 AI 普及到街頭巷尾，海量生成圖片同短片充斥著大家的日常，甚至有人笑言每半小時就有一款新的記帳或卡路里追蹤 App 誕生——老實說，世界真的需要多一個幫你計今日食了幾多卡路里的 App 嗎？',
+  '市場開始醒覺，AI 的價值未必在於無限量製造重複的「應用」，而是幫現有業務提質增效。沿著這個邏輯，傳統科技股反而有機會接力，繼 AI 硬件產業鏈之後，成為下一個真正靠 AI 賺錢的板塊。',
+  '恒生科指雲集的，正正是這批手握龐大流量的平台型科技股。年初市場亢奮時，這批「舊派」科網股自然不夠性感；但經歷過幾個月的市場洗禮，加上加息步伐加快，資金由「聽故事」回歸到睇「當下變現能力」，其實再合理不過——畢竟在息口高企的年代，現金流永遠比願景實際。',
+];
+
+test('the Burry HSTECH column keeps the approved copy, self canonical, and no FAQ', () => {
+  const slug = 'hstech-michael-burry-commentary';
+  const html = read(`blog/${slug}/index.html`);
+  const title = 'Michael Burry 唱好恒生科技指數｜點名京東、京東物流與美團 — News Chart';
+  const canonical = `https://news-chart.com/blog/${slug}/`;
+  assert.match(html, new RegExp(`<title>${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</title>`));
+  assert.match(html, new RegExp(`<link rel="canonical" href="${canonical}">`));
+  assert.match(html, new RegExp(`property="og:url" content="${canonical}"`));
+  assert.doesNotMatch(html, /FAQPage|預覽|草稿|草案|尚未上線|preview|draft/i);
+  const published = [...html.matchAll(/<div class="prose" id="column">([\s\S]*?)<\/div>/g)][0][1];
+  const paragraphs = [...published.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((match) => match[1]);
+  assert.deepEqual(paragraphs, BURRY_PARAGRAPHS);
+  const source = [...read(`blog/posts/${slug}/body.html`).matchAll(/<div class="prose" id="column">([\s\S]*?)<\/div>/g)][0][1];
+  assert.deepEqual([...source.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((match) => match[1]), BURRY_PARAGRAPHS);
+  assert.equal(JSON.parse(read(`blog/posts/${slug}/post.json`)).faq.length, 0);
+  assert.equal(jsonLdBlocks(html)[0]['@graph'].some((node) => node['@type'] === 'FAQPage'), false);
+  assert.match(read('blog/index.html'), new RegExp(`/blog/${slug}/`));
+  assert.match(read('sitemap-pages.xml'), new RegExp(`<loc>${canonical}</loc>`));
+  assert.doesNotMatch(read('blog/hstech-constituents-weights/index.html'), new RegExp(`/blog/${slug}/`));
+  assert.doesNotMatch(read('blog/posts/hstech-constituents-weights/body.html'), new RegExp(`/blog/${slug}/`));
+});
+
 test('nikkei description drops the stray Dow Jones source sentence', () => {
   const html = read('blog/nikkei-225-constituents-weights/index.html');
   assert.equal((html.match(/<meta name="description" content="([^"]*)">/) || [])[1], NIKKEI_DESC);
@@ -554,7 +587,7 @@ test('sitemap lists both blog URLs and seo-meta leaves their JSON-LD untouched',
   assert.ok(built.includes('https://news-chart.com/blog/sp500-constituents-weights/'));
   assert.ok(locs.includes('https://news-chart.com/blog/dow-jones-djia-constituents-weights/'));
   assert.ok(built.includes('https://news-chart.com/blog/dow-jones-djia-constituents-weights/'));
-  for (const slug of ['hscei-constituents-weights', 'sox-semiconductor-constituents-weights', 'russell-2000-iwm-constituents-weights', 'nikkei-225-constituents-weights', 'csi-300-constituents-weights', 'ftse-china-a50-constituents-weights', 'vix-volatility-index-guide', 'taiex-constituents-weights', 'kospi-constituents-weights', 'msci-world-constituents-weights', 'hk-stock-connect-southbound-guide', 'hk-adr-black-futures-guide', 'hk-stock-ex-dividend-tax-guide', 'hk-stock-trading-fees-guide', 'hk-warrants-cbbc-guide', 'hk-auction-pos-cas-vcm-guide', 'hk-ipo-grey-market-fini-guide', 'hk-short-selling-ratio-guide', 'hk-tick-size-odd-lots-rights-issue-guide', 'hk-etf-high-dividend-guide']) {
+  for (const slug of ['hscei-constituents-weights', 'sox-semiconductor-constituents-weights', 'russell-2000-iwm-constituents-weights', 'nikkei-225-constituents-weights', 'csi-300-constituents-weights', 'ftse-china-a50-constituents-weights', 'vix-volatility-index-guide', 'taiex-constituents-weights', 'kospi-constituents-weights', 'msci-world-constituents-weights', 'hk-stock-connect-southbound-guide', 'hk-adr-black-futures-guide', 'hk-stock-ex-dividend-tax-guide', 'hk-stock-trading-fees-guide', 'hk-warrants-cbbc-guide', 'hk-auction-pos-cas-vcm-guide', 'hk-ipo-grey-market-fini-guide', 'hk-short-selling-ratio-guide', 'hk-tick-size-odd-lots-rights-issue-guide', 'hk-etf-high-dividend-guide', 'hstech-michael-burry-commentary']) {
     assert.ok(locs.includes(`https://news-chart.com/blog/${slug}/`), slug);
     assert.ok(built.includes(`https://news-chart.com/blog/${slug}/`), slug);
   }
@@ -638,6 +671,7 @@ test('assemble-deploy copies blog pages without rewriting their approved meta', 
     assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hk-short-selling-ratio-guide\/<\/loc>/);
     assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hk-tick-size-odd-lots-rights-issue-guide\/<\/loc>/);
     assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hk-etf-high-dividend-guide\/<\/loc>/);
+    assert.match(pages, /<loc>https:\/\/news-chart\.com\/blog\/hstech-michael-burry-commentary\/<\/loc>/);
     assert.doesNotMatch(pages, /blog\/posts/);
     const techOut = await readFile(join(out, 'blog/hstech-constituents-weights/index.html'), 'utf8');
     assert.equal(techOut, read('blog/hstech-constituents-weights/index.html'));
@@ -1085,7 +1119,7 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
         returnByValue: true,
       })).result.value;
       assert.equal(filter.ready, '1', `${path} ${width} index script`);
-      assert.equal(filter.domCards, 25, `${path} ${width} static cards stay in the DOM`);
+      assert.equal(filter.domCards, 26, `${path} ${width} static cards stay in the DOM`);
       assert.ok(filter.box.scroll <= filter.box.client + 1, `${path} ${width} overflow after filter ${filter.box.scroll} > ${filter.box.client}`);
       if (filter.mode === 'url') {
         assert.deepEqual(filter.visible, ['/blog/hstech-constituents-weights/'], `${width} url restore`);
@@ -1108,14 +1142,14 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
         assert.equal(filter.stacked.params.q, 'HSTECH');
         assert.equal(filter.stacked.pressed, 'true');
         assert.equal(filter.submitPrevented, true);
-        assert.equal(filter.reset.count, '25');
+        assert.equal(filter.reset.count, '26');
         assert.equal(filter.reset.q, '');
         assert.deepEqual(filter.reset.params, { topic: '', q: '' });
         assert.equal(filter.reset.allPressed, 'true');
         assert.equal(filter.reset.emptyHidden, true);
-        assert.deepEqual(filter.reset.visible, ['/blog/hk-auction-pos-cas-vcm-guide/', '/blog/hk-etf-high-dividend-guide/', '/blog/hk-ipo-grey-market-fini-guide/', '/blog/hk-short-selling-ratio-guide/', '/blog/hk-tick-size-odd-lots-rights-issue-guide/', '/blog/csi-300-constituents-weights/', '/blog/dow-jones-djia-constituents-weights/', '/blog/ftse-china-a50-constituents-weights/', '/blog/hk-adr-black-futures-guide/', '/blog/hk-stock-connect-southbound-guide/', '/blog/hk-stock-ex-dividend-tax-guide/', '/blog/hk-stock-trading-fees-guide/', '/blog/hk-warrants-cbbc-guide/', '/blog/hscei-constituents-weights/', '/blog/kospi-constituents-weights/', '/blog/msci-world-constituents-weights/', '/blog/nikkei-225-constituents-weights/', '/blog/russell-2000-iwm-constituents-weights/', '/blog/sox-semiconductor-constituents-weights/', '/blog/sp500-constituents-weights/', '/blog/taiex-constituents-weights/', '/blog/vix-volatility-index-guide/', '/blog/hsi-constituents-weights/', '/blog/hstech-constituents-weights/', '/blog/qqq-nasdaq-100-constituents-weights/']);
+        assert.deepEqual(filter.reset.visible, ['/blog/hstech-michael-burry-commentary/', '/blog/hk-auction-pos-cas-vcm-guide/', '/blog/hk-etf-high-dividend-guide/', '/blog/hk-ipo-grey-market-fini-guide/', '/blog/hk-short-selling-ratio-guide/', '/blog/hk-tick-size-odd-lots-rights-issue-guide/', '/blog/csi-300-constituents-weights/', '/blog/dow-jones-djia-constituents-weights/', '/blog/ftse-china-a50-constituents-weights/', '/blog/hk-adr-black-futures-guide/', '/blog/hk-stock-connect-southbound-guide/', '/blog/hk-stock-ex-dividend-tax-guide/', '/blog/hk-stock-trading-fees-guide/', '/blog/hk-warrants-cbbc-guide/', '/blog/hscei-constituents-weights/', '/blog/kospi-constituents-weights/', '/blog/msci-world-constituents-weights/', '/blog/nikkei-225-constituents-weights/', '/blog/russell-2000-iwm-constituents-weights/', '/blog/sox-semiconductor-constituents-weights/', '/blog/sp500-constituents-weights/', '/blog/taiex-constituents-weights/', '/blog/vix-volatility-index-guide/', '/blog/hsi-constituents-weights/', '/blog/hstech-constituents-weights/', '/blog/qqq-nasdaq-100-constituents-weights/']);
         assert.equal(filter.reset.path, '/blog/');
-        assert.deepEqual(filter.badge.visible, ['/blog/hstech-constituents-weights/']);
+        assert.deepEqual(filter.badge.visible, ['/blog/hstech-michael-burry-commentary/', '/blog/hstech-constituents-weights/']);
         assert.equal(filter.badge.pressed, 'true');
         assert.equal(filter.badge.params.topic, '恒生科技指數');
         assert.equal(filter.badge.params.q, '');
