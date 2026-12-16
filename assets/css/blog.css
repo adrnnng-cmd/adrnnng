@@ -1656,3 +1656,12 @@ p.calc-out {
   .hk-playbook #terp-calc-box .calc-outs { grid-template-columns: 1fr; }
 }
 
+/* Short opinion column: no KPI strip, charts, or tables. */
+.column-body { max-width: var(--measure); padding: 18px 0 6px; }
+.column-body .prose p { font-size: 18.5px; line-height: 1.85; }
+.column-body .prose p + p { margin-top: 1.15em; }
+.column-byline { margin: 16px 0 0; font-size: 13px; color: var(--muted); }
+.related-list { list-style: none; margin: 0 0 8px; padding: 0; max-width: var(--measure); border-top: 1px solid var(--line); }
+.related-list li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+.related-list a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+

@@ -1,6 +1,7 @@
 // Content-driven static blog. One post is a folder under blog/posts/<slug>/:
 //   post.json   metadata (title, description, dates, category, tags, topics, faq, scripts)
 //   body.html   the article <main> contents (copy, charts, table, FAQ markup)
+// An empty faq array is published as-is: no FAQ block and no FAQPage JSON-LD.
 //   *.js        post-only data and behaviour listed in post.scripts
 // blog/blog.json is the collection page. `node scripts/build-blog.mjs` writes
 // blog/index.html and blog/<slug>/index.html from that source. A second post
@@ -185,43 +186,46 @@ ${JSON.stringify(jsonLd, null, 2)}
 
 function articleJsonLd(post) {
   const url = `${SITE_ORIGIN}/blog/${post.slug}/`;
+  const graph = [
+    {
+      '@type': 'Article',
+      '@id': `${url}#article`,
+      headline: post.headline,
+      name: post.headline,
+      description: post.description,
+      inLanguage: 'zh-Hant-HK',
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+      url,
+      isAccessibleForFree: true,
+      author: { '@type': 'Organization', name: 'News Chart', url: `${SITE_ORIGIN}/` },
+      publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首頁', item: `${SITE_ORIGIN}/` },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_ORIGIN}/blog/` },
+        { '@type': 'ListItem', position: 3, name: post.breadcrumb, item: url },
+      ],
+    },
+  ];
+  if (post.faq.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${url}#faq`,
+      mainEntity: post.faq.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    });
+  }
   return {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Article',
-        '@id': `${url}#article`,
-        headline: post.headline,
-        name: post.headline,
-        description: post.description,
-        inLanguage: 'zh-Hant-HK',
-        datePublished: post.publishedAt,
-        dateModified: post.updatedAt,
-        mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-        url,
-        isAccessibleForFree: true,
-        author: { '@type': 'Organization', name: 'News Chart', url: `${SITE_ORIGIN}/` },
-        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
-      },
-      {
-        '@type': 'BreadcrumbList',
-        '@id': `${url}#breadcrumb`,
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: '首頁', item: `${SITE_ORIGIN}/` },
-          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_ORIGIN}/blog/` },
-          { '@type': 'ListItem', position: 3, name: post.breadcrumb, item: url },
-        ],
-      },
-      {
-        '@type': 'FAQPage',
-        '@id': `${url}#faq`,
-        mainEntity: post.faq.map((item) => ({
-          '@type': 'Question',
-          name: item.q,
-          acceptedAnswer: { '@type': 'Answer', text: item.a },
-        })),
-      },
-    ],
+    '@graph': graph,
   };
 }
 

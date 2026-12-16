@@ -37,11 +37,12 @@ const PUBLISHED = [
   'hk-short-selling-ratio-guide',
   'hk-tick-size-odd-lots-rights-issue-guide',
   'hk-etf-high-dividend-guide',
+  'hstech-michael-burry-commentary',
 ];
 
-test('all 25 published articles pass description, draft-word, and link preflight', () => {
+test('all 26 published articles pass description, draft-word, and link preflight', () => {
   const posts = loadPosts(join(root, 'blog/posts'));
-  assert.equal(posts.length, 25);
+  assert.equal(posts.length, 26);
   assert.deepEqual(posts.map((post) => post.slug).sort(), [...PUBLISHED].sort());
   assert.deepEqual(blogPreflight(root), []);
   assert.doesNotMatch(read('blog/nikkei-225-constituents-weights/index.html'), /State Street|道瓊斯|DJIA|Dow Jones/);
