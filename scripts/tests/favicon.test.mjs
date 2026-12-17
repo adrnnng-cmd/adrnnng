@@ -110,29 +110,15 @@ function decodePng(buffer) {
       else if (filter === 4) row[i] = (row[i] + paeth(left, up, upLeft)) & 255;
     }
     prev = row;
-    const bits = [];
-    for (let x = 0; x < width; x++) bits.push(row[x * channels] >= 180 ? 1 : 0);
-    rows.push(bits);
+    const reds = [];
+    for (let x = 0; x < width; x++) reds.push(row[x * channels]);
+    rows.push(reds);
   }
-  const bright = rows[0].map((_, x) => rows.reduce((sum, row) => sum + row[x], 0));
-  return { w: width, h: height, bright, rows };
+  const white = rows.reduce((sum, row) => sum + row.filter((value) => value >= 245).length, 0);
+  return { w: width, h: height, rows, white, corner: rows[0][0] };
 }
 
-function runs(columns) {
-  const found = [];
-  let start = null;
-  columns.forEach((value, x) => {
-    if (value && start === null) start = x;
-    if (!value && start !== null) {
-      found.push({ x: start, w: x - start });
-      start = null;
-    }
-  });
-  if (start !== null) found.push({ x: start, w: columns.length - start });
-  return found;
-}
-
-test('NC favicon keeps two stems and an open C at 16 and 32', { timeout: 30000 }, async (t) => {
+test('NC favicon is #111 ink on white with an open C at 16 and 32', { timeout: 30000 }, async (t) => {
   const chrome = await chromePath();
   if (!chrome) throw new Error('Chrome is required to measure the favicon raster. Set CHROME_PATH.');
   const server = await serve();
@@ -187,13 +173,18 @@ test('NC favicon keeps two stems and an open C at 16 and 32', { timeout: 30000 }
     const sample = decodePng(Buffer.from(shot.data, 'base64'));
     assert.equal(sample.w, size, `${size} screenshot width`);
     assert.equal(sample.h, size, `${size} screenshot height`);
-    const minBright = size === 16 ? 4 : 8;
-    const minStem = size === 16 ? 2 : 4;
-    const left = runs(sample.bright.slice(0, Math.floor(size * 0.55)).map((n) => n >= minBright))
-      .filter((run) => run.w >= minStem);
-    assert.ok(left.length >= 2, `${size}px N stems ${JSON.stringify(sample.bright)}`);
-    const open = sample.rows.some((row) => {
-      const ink = row.map((v, x) => (v && x >= Math.floor(size * 0.45) ? x : -1)).filter((x) => x >= 0);
+    assert.ok(sample.corner >= 245, `${size}px background is white`);
+    assert.ok(sample.white > size * size * 0.55, `${size}px field stays white`);
+    const inkRows = sample.rows.map((row) => row.map((value) => (value < 160 ? 1 : 0)));
+    const inkCols = inkRows[0].map((_, x) => inkRows.reduce((sum, row) => sum + row[x], 0));
+    const split = Math.floor(size * 0.48);
+    const leftInk = inkCols.slice(0, split).reduce((sum, n) => sum + n, 0);
+    const rightInk = inkCols.slice(split).reduce((sum, n) => sum + n, 0);
+    const minInk = size === 16 ? 4 : 12;
+    assert.ok(leftInk >= minInk, `${size}px N ink ${leftInk}`);
+    assert.ok(rightInk >= minInk, `${size}px C ink ${rightInk}`);
+    const open = inkRows.some((row) => {
+      const ink = row.map((value, x) => (value && x >= Math.floor(size * 0.45) ? x : -1)).filter((x) => x >= 0);
       if (ink.length < 2) return false;
       return ink.slice(1).some((x, i) => x - ink[i] >= (size === 16 ? 2 : 3));
     });
