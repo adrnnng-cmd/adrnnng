@@ -118,7 +118,8 @@ class SystemClock:
 class Config:
     def __init__(self, directory=DEFAULT_DIR, run_sync=None, interval=300, poll=15, tick=1.0, timeout=180,
                  term_grace=15, jump=20, publish_reserve=25, backoff_base=30, backoff_max=120, settle=5,
-                 log_lines=400, always_run=False, fast_after=8 * 60, fast_timeout=75, inhibit_sleep=False):
+                 log_lines=400, always_run=False, fast_after=8 * 60, fast_timeout=75, inhibit_sleep=False,
+                 resume_window=180, resume_retry=10):
         self.dir = Path(directory)
         self.run_sync = Path(run_sync) if run_sync else self.dir / "run_sync.sh"
         self.interval = interval
@@ -136,6 +137,8 @@ class Config:
         self.fast_after = fast_after
         self.fast_timeout = fast_timeout
         self.inhibit_sleep = inhibit_sleep
+        self.resume_window = resume_window
+        self.resume_retry = resume_retry
 
     @property
     def latest(self):
@@ -264,6 +267,7 @@ class Supervisor:
         self._last_wall = self.clock.wall()
         self._last_mono = self.clock.mono()
         self._busy_logged = False
+        self._resumed_mono = None
         self.outcomes = []
         self.guard = SleepGuard()
 
@@ -294,7 +298,15 @@ class Supervisor:
         wall, mono = self.clock.wall(), self.clock.mono()
         gap = (wall - self._last_wall) - (mono - self._last_mono)
         self._last_wall, self._last_mono = wall, mono
+        if gap >= self.cfg.jump:
+            self._resumed_mono = mono
         return gap
+
+    def recently_resumed(self):
+        """True for `resume_window` seconds after a host pause or clock step was seen."""
+        if self._resumed_mono is None:
+            return False
+        return self.clock.mono() - self._resumed_mono < self.cfg.resume_window
 
     def file_age(self, now):
         try:
@@ -389,6 +401,10 @@ class Supervisor:
         else:
             self.fails += 1
             delay = backoff_delay(self.cfg, self.fails)
+            if self.fails == 1 and self.recently_resumed():
+                # The first collect after a resume often meets an OpenD that is still reconnecting upstream.
+                # That clears in seconds, so the first retry does not wait out the ordinary 30 s.
+                delay = min(delay, self.cfg.resume_retry)
             self.next_allowed = now + delay
             self.log("retry in %ds (consecutive failures: %d)" % (delay, self.fails))
         self.remove_stale_tmp()

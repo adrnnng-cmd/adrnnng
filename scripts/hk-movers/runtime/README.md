@@ -50,6 +50,19 @@ does not follow the wall clock predicts; it was not reproduced on the box, which
   `no-publish`.
 * Log lines keep the old shapes (`syncing (file_age=Ns)...`, `sync OK`, `sync WARN exit=N`) with the reason added.
 
+## After a host pause (2026-12-18 logs)
+
+* The first collect after a resume met an OpenD that was still reconnecting upstream ("Network interruption", 20-30 s).
+  The first call, an optional HSI plate drift check, timed out, and the collect died after 22-30 s. In a quotes-only
+  attempt the plate check is now skipped, `QuoteSession` retries up to 4 times with growing pauses (1.5, 3, 6 s), and
+  the first retry within 180 s of a resume waits 10 s instead of 30 s (`Config.resume_retry`).
+* A full collect took 120-225 s, nearly all of it sequential headline lookups (RSS, then the gateway), so it hit the
+  180 s deadline or the publish gate's overdue check. Lookups now stop after `--news-budget` seconds
+  (`HK_MOVERS_NEWS_BUDGET`, default 45, 0 = unlimited); stocks without a headline are looked up first and the rest keep
+  the headline already on the page.
+* The history K-line quota is at 100/100 (`Insufficient historical K-line quota`); the collector already stops after the
+  first quota error, so it costs one request per run. It clears as 30-day entries age out.
+
 ## Nothing stale is published
 
 The supervisor exports `HK_MOVERS_ATTEMPT_START_EPOCH`, `HK_MOVERS_ATTEMPT_DEADLINE_EPOCH` and

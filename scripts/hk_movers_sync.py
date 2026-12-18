@@ -548,6 +548,10 @@ _TRANSIENT_MARKERS = ("ByDisConn", "TimeOut", "Timeout", "timeout", "Network int
 _PUBLISH_SLACK_S = 15
 # A live stamp older than this during a collect is already near the 10-minute stale line.
 _QUOTES_ONLY_AFTER_S = 8 * 60
+# Headlines are optional and looked up one stock at a time (an RSS fetch, then the gateway). Unbounded they
+# were the longest part of a full collect (70-140 lookups, 2-3 minutes) and pushed it past the supervisor's
+# deadline and the publish gate. Past this budget the rest keeps the headline already on the page.
+NEWS_BUDGET_S = 45.0
 
 
 def _transient(exc: BaseException) -> bool:
@@ -561,10 +565,14 @@ class QuoteSession:
     After a host pause the gateway's keepalive is already dead. The first snapshot
     then fails with ByDisConn or a timeout. Raising on that first failure used to
     discard the attempt; the quotes were only fetched on a later process, often
-    after another pause.
+    after another pause. OpenD itself then needs 20-30 s to reach the quote servers
+    again ("Network interruption"), so the pause between reconnects grows
+    (1.5 s, 3 s, 6 s) and a ride-through costs about 40 s instead of a failed attempt,
+    a 30 s backoff and a second process.
     """
 
-    def __init__(self, host, port, opener, attempts=2, pause=1.5, sleep=time.sleep):
+    def __init__(self, host, port, opener, attempts=4, pause=1.5, sleep=time.sleep, growth=2.0):
+        self.growth = growth
         self.host = host
         self.port = port
         self.opener = opener
@@ -601,7 +609,7 @@ class QuoteSession:
                 print(f"note: OpenD {what} failed ({exc}); reconnecting", file=sys.stderr)
                 self.reconnect()
                 if self.pause:
-                    self.sleep(self.pause)
+                    self.sleep(self.pause * self.growth ** attempt)
         raise last
 
 
@@ -888,13 +896,18 @@ def collect_live(args, now: datetime | None = None) -> dict:
                 "meta": rosters_mod.roster_meta(version, upcoming, rosters["source"]),
             }
         roster_codes = {key: [f"HK.{m['code']}" for m in c["members"]] for key, c in chosen.items()}
-        try:
-            plate = fetch_hsi_codes(ctx)
-            gap = rosters_mod.drift(roster_codes["hsi"], plate)
-            if gap["missing_from_gateway"] or gap["extra_in_gateway"]:
-                print(f"note: gateway HSI plate differs from the official roster (the roster is used): {gap}", file=sys.stderr)
-        except RuntimeError as exc:
-            print(f"note: gateway HSI plate unavailable ({exc}); the official roster is used", file=sys.stderr)
+        if quotes_only_requested(args):
+            # The plate is only a drift check against the official roster. It was the first call after a host
+            # pause and cost one 10 s timeout and a reconnect before the quotes were even asked for.
+            print("note: gateway HSI plate check skipped so the quote snapshot can publish", file=sys.stderr)
+        else:
+            try:
+                plate = fetch_hsi_codes(ctx)
+                gap = rosters_mod.drift(roster_codes["hsi"], plate)
+                if gap["missing_from_gateway"] or gap["extra_in_gateway"]:
+                    print(f"note: gateway HSI plate differs from the official roster (the roster is used): {gap}", file=sys.stderr)
+            except RuntimeError as exc:
+                print(f"note: gateway HSI plate unavailable ({exc}); the official roster is used", file=sys.stderr)
         hsi_codes = roster_codes["hsi"]
         hstech_codes = roster_codes["hstech"]
         index_snap = fetch_snapshots(ctx, [HSI_PLATE, HSTECH_PLATE])
@@ -960,8 +973,15 @@ def collect_live(args, now: datetime | None = None) -> dict:
                     shortlist[row["code"]] = row
         news = {}
         attempted: set[str] = set()
-        for code, row in shortlist.items():
+        carried = news_mod.keep_fresh(previous_news(args))
+        # Stocks with no headline on the page are looked up first; when the budget runs out the ones that keep a headline are the ones that already had one.
+        order = sorted(shortlist, key=lambda c: c in carried)
+        news_started = time.monotonic()
+        for code in order:
+            row = shortlist[code]
             if quotes_only_requested(args) or publish_due_soon():
+                break
+            if args.news_budget and attempted and time.monotonic() - news_started >= args.news_budget:
                 break
             attempted.add(code)
             item = news_mod.fetch_news(code, row["name"]) or fetch_news_backup(ctx, code, row["name"])
@@ -971,7 +991,6 @@ def collect_live(args, now: datetime | None = None) -> dict:
                 time.sleep(args.news_delay)
         if len(attempted) < len(shortlist):
             # Headlines already on the page stay until a full run replaces them.
-            carried = news_mod.keep_fresh(previous_news(args))
             for code in shortlist:
                 if code not in attempted and code in carried:
                     news[code] = carried[code]
@@ -1071,6 +1090,8 @@ def parse_args(argv=None):
     p.add_argument("--candidates", type=int, default=100, help="fallback only: candidates per direction from the rank endpoint when the share list is empty")
     p.add_argument("--news-top", type=int, default=30, help="stocks per direction and universe that get a news lookup")
     p.add_argument("--news-delay", type=float, default=0.3, help="seconds between news requests")
+    p.add_argument("--news-budget", type=float, default=float(os.environ.get("HK_MOVERS_NEWS_BUDGET", str(NEWS_BUDGET_S))),
+                   help="most seconds one run spends on headline lookups; the rest keep the headline already on the page (0 = no limit)")
     return p.parse_args(argv)
 
 

@@ -213,7 +213,7 @@ class ScheduleTests(unittest.TestCase):
 
     def test_collector_and_data_files_are_untouched(self):
         want = {
-            "scripts/hk_movers_sync.py": "1585d7084bedd3ff140c15054df109a5630fefb9c7f2345a3042afa3203eb8d2",
+            "scripts/hk_movers_sync.py": "587e327cbda6500183713c179a247d11945c33c9aa6586bb5c293ad2b07f96aa",
             "scripts/hk_movers_returns.py": "2331e592ba1dc4bd1c8cee5df9c5a402cc6a82d4cfe83bea0459268526da46d3",
             "scripts/hk_movers_rosters.py": "ee26a12b488cb838c71cdd7821d6a3a4361272f9ca3fc4307303235d879ac28b",
             "scripts/hk-movers/index-rosters.json": "ea559eb2f05bfd15476f3239c2d1cf803b6799f743c031dde9a4021946761e14",
@@ -455,6 +455,28 @@ class RetryTests(unittest.TestCase):
         self.assertIn("retry in 30s", waits[0])
         self.assertIn("retry in 60s", waits[1])
         self.assertIn("retry in 120s", waits[2])
+
+    def test_first_retry_after_a_resume_is_fast_and_later_ones_are_not(self):
+        rig = Rig(self, QUICK_FAIL)
+        rig.age_latest(400)
+        rig.clock.freeze(600)
+        rig.age_latest(900)
+        rig.sup.cycle()
+        self.assertIn("clock jumped", rig.log())
+        self.assertIn("retry in 10s", rig.log())
+        rig.clock.sleep(11)
+        rig.sup.cycle()
+        self.assertIn("retry in 60s", rig.log())
+
+    def test_failure_long_after_a_resume_uses_the_ordinary_backoff(self):
+        rig = Rig(self, QUICK_FAIL)
+        rig.age_latest(400)
+        rig.clock.freeze(600)
+        rig.sup.observe()
+        rig.clock.sleep(rig.cfg.resume_window + 5)
+        rig.age_latest(400)
+        rig.sup.cycle()
+        self.assertIn("retry in 30s", rig.log())
 
     def test_success_clears_the_backoff(self):
         rig = Rig(self, QUICK_FAIL)
