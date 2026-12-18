@@ -352,10 +352,16 @@ class Executable(unittest.TestCase):
             ))
             self.assertIn("action=alert_stale_while_supervisor_running", stale.stdout)
             self.assertIn("freshness=stale_trading", stale.stdout)
+            self.assertIn("notify=0", stale.stdout)
+            self.assertFalse((Path(tmp) / "recover-events.log").exists())
             again = run_script(tmp, self.observation(
-                qot_logined=True, qot_reason="qot_logined", supervisor_running=True,
+                now="2026-11-25 14:45:00", qot_logined=True, qot_reason="qot_logined", supervisor_running=True,
             ))
-            self.assertIn("duplicate=true", again.stdout)
+            self.assertIn("notify=1", again.stdout)
+            third = run_script(tmp, self.observation(
+                now="2026-11-25 14:50:00", qot_logined=True, qot_reason="qot_logined", supervisor_running=True,
+            ))
+            self.assertIn("notify=0", third.stdout)
             self.assertEqual(1, (Path(tmp) / "recover-events.log").read_text().count("alert_stale"))
 
     def test_qot_true_records_one_daemon_start(self):

@@ -1279,6 +1279,45 @@ class CollectLive(unittest.TestCase):
         self.assertEqual(doc["hsi"]["index"]["last"], 23200.0)
         self.assertTrue(doc["hk_market"]["stocks"])
 
+    def test_quotes_only_skips_the_optional_plate_check(self):
+        fake, calls = self.make_sdk()
+        plate_calls = []
+        real = fake.OpenQuoteContext.get_plate_stock
+        fake.OpenQuoteContext.get_plate_stock = lambda self_, plate: plate_calls.append(plate) or real(self_, plate)
+        roster_path = self.roster_file()
+        self.addCleanup(os.unlink, roster_path)
+        args = sync.parse_args(["--out", "x.json", "--news-delay", "0", "--names-cache", "/nonexistent/names.json",
+                                "--rosters", roster_path, "--history-batch", "0"])
+        with mock.patch.dict(sys.modules, {"futu": fake}), \
+                mock.patch.object(names_mod, "load_names", return_value=self.NAMES), \
+                mock.patch.object(news_mod, "fetch_news", return_value=None), \
+                mock.patch.dict(os.environ, {"HK_MOVERS_QUOTES_ONLY": "1"}):
+            doc = sync.collect_live(args, now=datetime(2026, 11, 23, 15, 0, tzinfo=HKT))
+        self.assertEqual(plate_calls, [])
+        self.assertEqual(doc["hsi"]["index"]["last"], 23200.0)
+        full, _calls, _fetched = self.run_collect()
+        self.assertEqual(full["hsi"]["index"]["last"], 23200.0)
+
+    def test_news_lookups_stop_at_the_budget_and_keep_headlines_already_on_the_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stamp = datetime.now(HKT).strftime("%Y-%m-%d %H:%M")
+            (Path(tmp) / "latest.json").write_text(json.dumps({
+                "updated_at_hkt": datetime.now(HKT).strftime("%Y-%m-%d %H:%M:%S"),
+                "news": {"00700": {"title": "騰訊控股仍在頁上", "source": "某報", "published_at_hkt": stamp, "url": "https://example.com/kept"}},
+            }), encoding="utf-8")
+            ticks = iter(range(0, 1000, 20))
+            with mock.patch.dict(os.environ, {"HK_MOVERS_DIR": tmp}), \
+                    mock.patch.object(sync.time, "monotonic", side_effect=lambda: float(next(ticks))):
+                doc, _calls, fetched = self.run_collect(extra=("--news-budget", "30"))
+        looked_up = {code for code, _name in fetched}
+        self.assertGreaterEqual(len(looked_up), 1)
+        self.assertNotIn("HK.00700", looked_up, "the stock that already has a headline waits when the budget runs out")
+        self.assertEqual(doc["news"]["00700"]["title"], "騰訊控股仍在頁上")
+
+    def test_news_budget_zero_is_unlimited(self):
+        doc, _calls, fetched = self.run_collect(extra=("--news-budget", "0"))
+        self.assertGreaterEqual(len(fetched), 4)
+
     def test_a_passed_publish_deadline_still_returns_quotes(self):
         with mock.patch.dict(os.environ, {"HK_MOVERS_PUBLISH_BY_EPOCH": str(time.time() - 5)}):
             doc, calls, fetched = self.run_collect(extra=("--history-batch", "50", "--history-delay", "0"))
@@ -1309,6 +1348,46 @@ class QuoteSessionTests(unittest.TestCase):
         result = session.call("get_market_snapshot", lambda c: c.get_market_snapshot(["HK.00700"]))
         self.assertEqual(result[0], 0)
         self.assertEqual((calls["opened"], calls["n"]), (2, 2))
+        session.close()
+
+    def test_a_resumed_host_is_ridden_through_with_growing_pauses(self):
+        calls = {"n": 0, "opened": 0}
+        sleeps = []
+
+        class Ctx:
+            def __init__(self, host, port):
+                calls["opened"] += 1
+
+            def close(self):
+                pass
+
+            def get_market_snapshot(self, codes):
+                calls["n"] += 1
+                if calls["n"] <= 3:
+                    return -1, "Network interruption."
+                return 0, [{"code": "HK.00700"}]
+
+        session = sync.QuoteSession("127.0.0.1", 11111, Ctx, sleep=sleeps.append)
+        result = session.call("get_market_snapshot", lambda c: c.get_market_snapshot(["HK.00700"]))
+        self.assertEqual(result[0], 0)
+        self.assertEqual(sleeps, [1.5, 3.0, 6.0])
+        self.assertEqual(calls["n"], 4)
+        session.close()
+
+    def test_a_gateway_that_stays_down_still_fails_after_the_attempts(self):
+        class Ctx:
+            def __init__(self, host, port):
+                pass
+
+            def close(self):
+                pass
+
+            def get_market_snapshot(self, codes):
+                return -1, "Network interruption."
+
+        session = sync.QuoteSession("127.0.0.1", 11111, Ctx, sleep=lambda _s: None)
+        with self.assertRaises(RuntimeError):
+            session.call("get_market_snapshot", lambda c: c.get_market_snapshot(["HK.00700"]))
         session.close()
 
     def test_permanent_failure_is_not_retried(self):

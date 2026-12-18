@@ -54,6 +54,25 @@ start. `quote_as_of` is unknown. This pass starts `daemon.sh` only when
    missing. Each line says `quote_as_of=unknown`,
    `collected_at=collector_start`, and `notify=1` only for those events.
 
+## When a pass may notify (debounce)
+
+`recover-events.log` is what wakes the outside routine, so a line with `notify=1` is only written for trouble that
+needs a person or that has lasted. Logs of 2026-12-17/18 showed a dozen wake-ups a day for OpenD reconnects of
+2-4 s (`qotLogined` false then true, console still at `>>>`) and for the first pass after a host pause.
+
+* Before accepting a transient result the pass looks again (`SETTLE_RETRIES` x `SETTLE_DELAY_S`, 2 x 15 s).
+* A transient alert (`alert_account_prompt_missing`, `alert_qot_unconfirmed`, `alert_opend_stuck`,
+  `alert_port_busy`, `alert_stale_while_supervisor_running`) is written only when it was seen on 2 consecutive
+  passes that span 240 s inside the collect window, or 1800 s outside it (lunch, closed). It is written once per
+  outage. Passes more than 450 s apart are not consecutive, so a host pause restarts the count.
+* A stale snapshot younger than 600 s is `noop_stale_grace`, not an alert.
+* Immediate, never debounced: `alert_auth_failed`, `alert_auth_challenge`, `alert_login_stopped`,
+  `alert_authmaterialmissing`, `alert_missing_deps`, `alert_opend_binary_missing`, login protocol stops, and any
+  alert while `sticky` is set. The login rules above are unchanged; nothing here adds a login or a restart.
+* `alert_recovered` is written once, and only to close an outage that was notified (`outage_notified` in
+  `recover-state.json`). A blip that never notified has no recovery line either.
+* A suppressed pass prints `notify=0` and `debounce pass=N/2 held=Ns/Ns` in the timer log.
+
 ## External routine
 
 Adrian creates this after approval. This tree does not create it. A host

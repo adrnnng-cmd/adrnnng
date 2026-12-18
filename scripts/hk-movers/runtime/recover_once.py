@@ -30,6 +30,7 @@ import os
 import socket
 import subprocess
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -45,6 +46,29 @@ ACCOUNT_PROMPT = "Please enter account"
 PIN = "futu-api==10.12.7208"
 SYSTEM_PYTHON = "/usr/bin/python3"
 LOGIN_BLOCK = ("auth_failed", "auth_challenge", "login_stopped", "authmaterialmissing")
+
+# Alerts that can be nothing more than OpenD reconnecting or the host resuming from a pause. They wake
+# the webhook only after the same trouble is seen on consecutive passes (see ``debounce``). Everything else
+# that starts with ``alert_`` (sticky auth stops, missing SDK or binary, protocol stops) needs a person
+# and notifies at once, so the login safety rules are unchanged.
+TRANSIENT_ACTIONS = (
+    "alert_account_prompt_missing",
+    "alert_qot_unconfirmed",
+    "alert_opend_stuck",
+    "alert_port_busy",
+    "alert_stale_while_supervisor_running",
+)
+# A snapshot younger than this is not a stale alert yet: the page itself only flags 10 minutes. One slow or
+# retried collect, or the first pass after a host pause, must not look like an outage.
+STALE_ALERT_AGE = 600
+DEBOUNCE_PASSES = 2
+DEBOUNCE_IN_WINDOW_S = 240
+DEBOUNCE_OUT_OF_WINDOW_S = 1800
+# Passes further apart than this are not consecutive: the host was paused or the timer did not run.
+STREAK_MAX_GAP_S = 450
+# Before a pass settles on a transient alert it looks again, so a 2-4 s OpenD reconnect is gone by then.
+SETTLE_RETRIES = 2
+SETTLE_DELAY_S = 15
 
 
 def opend_pty_command(runtime_dir, opend_dir=OPEND_DIR):
@@ -194,6 +218,8 @@ def plan(world):
         return stop("alert_opend_stuck", "process_without_port")
     if qot is True and world.get("supervisor_running"):
         if fresh["state"] == "stale_trading":
+            if (fresh.get("age_s") or 0) < STALE_ALERT_AGE:
+                return stop("noop_stale_grace", "supervisor_already_running")
             return stop("alert_stale_while_supervisor_running", "supervisor_already_running")
         return stop("noop_supervisor_running", "qot_logined")
     if qot is True:
@@ -282,7 +308,50 @@ def state_payload(state):
         "freshness_state": state.get("freshness_state") or "",
         "collected_at": state.get("collected_at") or "",
         "last_attempt_at": last or "",
+        "streak": state.get("streak") or {},
+        "outage_notified": bool(state.get("outage_notified")),
     }
+
+
+HEALTHY_ACTIONS = ("noop_supervisor_running", "start_supervisor_once", "noop_stale_grace")
+
+
+def _fmt(moment):
+    return moment.astimezone(recover.HKT).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def debounce(decision, world, previous_streak):
+    """Decide whether this pass may notify, and carry the streak to the next pass.
+
+    Returns ``(notify, streak, detail)``. Only ``TRANSIENT_ACTIONS`` wait: the same trouble must be seen
+    on ``DEBOUNCE_PASSES`` consecutive passes that span the debounce time, and a streak notifies once. A
+    healthy pass clears the streak. A pass that is not consecutive (the host was paused, the timer
+    skipped) starts it again, so the first pass after a resume can never be the second one.
+    """
+    now = world["now"]
+    action = decision["action"]
+    streak = dict(previous_streak or {})
+    last = _parse_hkt(streak.get("last_at")) if streak.get("last_at") else None
+    if last is not None and not 0 <= (now - last).total_seconds() <= STREAK_MAX_GAP_S:
+        streak = {}
+    if action not in TRANSIENT_ACTIONS or world.get("sticky"):
+        if action in HEALTHY_ACTIONS:
+            return False, {}, ""
+        if action.startswith("alert_"):
+            return True, streak, "immediate"
+        return False, streak, ""
+    if not streak:
+        streak = {"count": 0, "first_at": _fmt(now), "notified": False}
+    streak["count"] = int(streak.get("count") or 0) + 1
+    streak["last_at"] = _fmt(now)
+    first = _parse_hkt(streak.get("first_at")) or now
+    need = DEBOUNCE_IN_WINDOW_S if decision["freshness"]["collect_window"] else DEBOUNCE_OUT_OF_WINDOW_S
+    elapsed = (now - first).total_seconds()
+    detail = "debounce pass=%d/%d held=%ds/%ds" % (streak["count"], DEBOUNCE_PASSES, elapsed, need)
+    if streak.get("notified") or streak["count"] < DEBOUNCE_PASSES or elapsed < need:
+        return False, streak, detail
+    streak["notified"] = True
+    return True, streak, detail
 
 
 def execute(world, effects):
@@ -292,6 +361,10 @@ def execute(world, effects):
     Login is not attempted without the SDK or without both environment
     variables. This function does not create a venv and does not read a
     credential file.
+
+    Only an event with ``notify=1`` is written to ``recover-events.log``, because that file is what wakes
+    the outside routine. A transient trouble is written once it has lasted (``debounce``), and
+    ``alert_recovered`` is written only to close an outage that was notified.
     """
     decision = plan(world)
     remembered = world
@@ -313,23 +386,28 @@ def execute(world, effects):
         world.get("previous_alert"), decision, world["now"],
         world.get("stamp_text") or "",
     ), world, decision["reason"])
-    event["notify"] = decision["action"].startswith("alert_")
-    if not event["duplicate"] and event["notify"]:
+    notify, streak, detail = debounce(decision, world, world.get("previous_streak"))
+    if detail == "immediate":
+        notify = not event["duplicate"]
+    event["notify"] = notify
+    event["debounce"] = detail if detail != "immediate" else ""
+    outage_notified = bool(world.get("previous_outage_notified"))
+    if notify:
         effects.write_event(event)
-    recovered = recovery_decision(
-        world.get("previous_freshness_state") or "",
-        world.get("previous_collected_at") or "",
-        decision["freshness"],
-    )
+        outage_notified = True
+    healthy = decision["action"] in HEALTHY_ACTIONS and decision["freshness"]["state"] not in ("stale_trading", "missing")
     recovery_saved = world.get("previous_recovery_alert")
-    if recovered:
+    if healthy and outage_notified:
+        previous_state = world.get("previous_freshness_state") or ""
+        recovered = recovery_decision(
+            previous_state, world.get("previous_collected_at") or "", decision["freshness"],
+        ) or {"action": "alert_recovered", "reason": "outage_cleared", "freshness": decision["freshness"]}
         recovery_saved = _annotate(emit_event(
-            world.get("previous_recovery_alert"), recovered, world["now"],
-            world.get("stamp_text") or "",
+            None, recovered, world["now"], world.get("stamp_text") or "",
         ), world, recovered["reason"])
         recovery_saved["notify"] = True
-        if not recovery_saved["duplicate"]:
-            effects.write_event(recovery_saved)
+        effects.write_event(recovery_saved)
+        outage_notified = False
     deps_saved = None
     if not world.get("interpreter_ready") and decision["action"] != "alert_missing_deps":
         deps = _annotate(emit_event(
@@ -343,6 +421,7 @@ def execute(world, effects):
         deps_saved = deps
         if not deps["duplicate"]:
             effects.write_event(deps)
+            outage_notified = True
     elif not world.get("interpreter_ready"):
         deps_saved = event
     effects.write_state(state_payload({
@@ -354,6 +433,8 @@ def execute(world, effects):
         "freshness_state": decision["freshness"]["state"],
         "collected_at": decision["freshness"].get("collected_at") or "",
         "last_attempt_at": remembered.get("last_attempt_at"),
+        "streak": streak,
+        "outage_notified": outage_notified,
     }))
     return decision, event
 
@@ -387,6 +468,8 @@ def assemble(parts):
         "previous_freshness_state": parts.get("previous_freshness_state") or "",
         "previous_collected_at": parts.get("previous_collected_at") or "",
         "previous_recovery_alert": parts.get("previous_recovery_alert"),
+        "previous_streak": parts.get("previous_streak") or {},
+        "previous_outage_notified": bool(parts.get("previous_outage_notified")),
         "opend_pids": list(parts.get("pids") or []),
         "supervisor_running": bool(parts.get("supervisor_running")),
         "binary_ready": bool(parts.get("binary_ready")),
@@ -519,6 +602,8 @@ def collect_host(runtime_dir, python):
         "previous_freshness_state": state.get("freshness_state") or "",
         "previous_collected_at": state.get("collected_at") or "",
         "previous_recovery_alert": state.get("recovery_alert"),
+        "previous_streak": state.get("streak") or {},
+        "previous_outage_notified": bool(state.get("outage_notified")),
         "python": python,
         "helper_python": SYSTEM_PYTHON,
         "pin": read_pin(Path(__file__).with_name("requirements-futu.txt").read_text()) if Path(__file__).with_name("requirements-futu.txt").is_file() else "",
@@ -621,6 +706,8 @@ def load_world(path, runtime_dir):
         world["previous_deps_alert"] = saved["deps_alert"]
     if saved.get("recovery_alert"):
         world["previous_recovery_alert"] = saved["recovery_alert"]
+    world["previous_streak"] = saved.get("streak") or {}
+    world["previous_outage_notified"] = bool(saved.get("outage_notified"))
     world["previous_freshness_state"] = saved.get("freshness_state") or ""
     world["previous_collected_at"] = saved.get("collected_at") or ""
     if saved.get("fails"):
@@ -655,7 +742,22 @@ class FileEffects(Effects):
         path.write_text(json.dumps(state_payload(state)) + "\n")
 
 
-def main(argv=None, stdout=None, observe=None, effects=None):
+def settle(world, collect, sleep=time.sleep, retries=SETTLE_RETRIES, delay=SETTLE_DELAY_S):
+    """Look again before accepting a transient alert.
+
+    OpenD reconnects in a few seconds, the supervisor retries a failed collect after 30 s, and the first
+    pass after a host pause sees all of that at once. A short wait and a fresh observation turns those into
+    a healthy pass. A real outage is still there on the last look and goes on to the debounce.
+    """
+    for _ in range(retries):
+        if world.get("sticky") or plan(world)["action"] not in TRANSIENT_ACTIONS:
+            break
+        sleep(delay)
+        world = collect()
+    return world
+
+
+def main(argv=None, stdout=None, observe=None, effects=None, sleep=time.sleep):
     out = stdout or sys.stdout
     parser = argparse.ArgumentParser(description="One Movers recovery pass. Does not publish.")
     parser.add_argument("--run", action="store_true")
@@ -671,9 +773,9 @@ def main(argv=None, stdout=None, observe=None, effects=None):
         effects = effects or FileEffects(args.dir)
         decision, event = execute(world, effects)
         out.write(
-            "action=%s\nreason=%s\nduplicate=%s\nquote_as_of=%s\nfreshness=%s\ncollected_at_role=%s\n" % (
+            "action=%s\nreason=%s\nduplicate=%s\nnotify=%s\nquote_as_of=%s\nfreshness=%s\ncollected_at_role=%s\n" % (
                 decision["action"], decision["reason"], str(bool(event["duplicate"])).lower(),
-                decision["quote_as_of"], decision["freshness"]["state"],
+                "1" if event.get("notify") else "0", decision["quote_as_of"], decision["freshness"]["state"],
                 decision["collected_at_role"],
             )
         )
@@ -695,7 +797,8 @@ def main(argv=None, stdout=None, observe=None, effects=None):
                 decision["action"], decision["reason"], str(bool(event["duplicate"])).lower(),
             ))
             return 0
-        world = collect_host(args.dir, args.python)
+        world = settle(
+            collect_host(args.dir, args.python), lambda: collect_host(args.dir, args.python), sleep)
         effects = effects or HostEffects(args.dir)
     else:
         world = observe(args.dir)
@@ -705,9 +808,12 @@ def main(argv=None, stdout=None, observe=None, effects=None):
     finally:
         if lock_handle is not None:
             lock_handle.close()
-    out.write("action=%s\nreason=%s\nduplicate=%s\n" % (
+    out.write("action=%s\nreason=%s\nduplicate=%s\nnotify=%s\n" % (
         decision["action"], decision["reason"], str(bool(event["duplicate"])).lower(),
+        "1" if event.get("notify") else "0",
     ))
+    if event.get("debounce"):
+        out.write("%s\n" % event["debounce"])
     return 0
 
 
