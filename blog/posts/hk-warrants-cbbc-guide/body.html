@@ -1,29 +1,68 @@
+<style>
+/* CBBC/warrants tutorial hub: calculator, worked-example and noscript styles (page-specific) */
+  .hk-anchor, [id^="calc"], #cbbc-calc, #street-helper, .sh[id], section[id], .anchor-target { scroll-margin-top: 84px; }
+  .calc-out.calc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; align-items: start; }
+  .calc-out.calc-grid .pair { min-width: 0; }
+  .calc-out .big.ko-flag { font-family: var(--font-sans); font-size: 16px; letter-spacing: 0; line-height: 1.3; }
+  .ko-flag.is-ok { color: #1a7f37; }
+  .ko-flag.is-warn { color: #9a6700; }
+  .ko-flag.is-hit { color: var(--down, #b42318); }
+  .worked { margin: 4px 0 14px; padding: 12px 16px 12px 16px; border-left: 3px solid #111; background: var(--bg-2); max-width: var(--measure); }
+  .worked-k { font: 700 10.5px/1.3 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  .worked ol { margin: 0; padding-left: 20px; }
+  .worked li { font-size: 14px; line-height: 1.65; margin: 0 0 4px; }
+  .noscript-note { margin: 0 0 16px; padding: 10px 14px; border: 1px dashed var(--line-2); font-size: 13px; line-height: 1.6; color: var(--muted); max-width: var(--measure); }
+  .steps-list { max-width: var(--measure); margin: 4px 0 16px; padding-left: 22px; }
+  .steps-list li { line-height: 1.7; margin: 0 0 6px; }
+  .steps-list a, .worked a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+  .calc-mini .calc-row { align-items: flex-end; }
+  .calc-mini .st-result { display: flex; flex-direction: column; gap: 4px; min-width: 140px; flex: 0 0 auto; padding-bottom: 2px; }
+  .calc-mini .st-result .lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .calc-mini .st-result .big { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 28px; letter-spacing: -0.03em; line-height: 1; }
+  @media (min-width: 701px) { #calc-gearing .field-delta { flex: 0 1 200px; } }
+  .calc .field input::placeholder { color: #999; }
+  .formula { overflow-wrap: anywhere; }
+  @media (max-width: 700px) {
+    .calc-out.calc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .calc .field, #cbbc-calc .field { flex: 1 1 100%; min-width: 0; }
+    .calc-out .big { font-size: 24px; }
+    .calc-out .big.ko-flag { font-size: 15px; }
+    .preset-row button { font-size: 12px; }
+  }
+  @media (max-width: 420px) {
+    .calc-out.calc-grid { grid-template-columns: 1fr; }
+  }
+</style>
 <div class="hk-playbook">
 <nav class="crumbs" aria-label="麵包屑">
       <a href="/">首頁</a>
       <span aria-hidden="true">/</span>
       <a href="/blog/">Blog</a>
       <span aria-hidden="true">/</span>
-      <span aria-current="page">港股窩輪與牛熊證入門避坑全解</span>
+      <span aria-current="page">牛熊證與窩輪教學</span>
     </nav>
     <header class="hero">
-      <p class="kicker">Blog · 港股實戰機制 · 窩輪／牛熊證／CBBC</p>
-      <h1>港股窩輪與牛熊證（CBBC）入門避坑全解：街貨比、引伸波幅、收回與剩餘價值</h1>
-      <p class="lede">窩輪睇中方向都會輸，牛熊證打靶後剩餘價值都可以是零。本文用港交所與投資者及理財教育委員會的一手規則，拆解街貨比 50% 警戒線、引伸波幅與時間值損耗、N 類與 R 類強制收回，以及剩餘價值點樣計。附互動計算器。</p>
-      <p class="byline">News Chart · 2026 年 12 月 2 日整理 · 規則核對港交所官方 FAQ 與產品資料單（2025 年 2 月）；印花稅豁免名單於 2026 年 12 月 1 日更新，證券名單截至 2026 年 11 月 30 日</p>
+      <p class="kicker">Blog · 港股實戰機制 · 牛熊證教學／窩輪教學／CBBC</p>
+      <h1>牛熊證教學與窩輪教學：收回價、打靶、剩餘價值、街貨比與計算機</h1>
+      <p class="lede">想學牛熊證，由「牛熊證係咩」開始就啱。呢篇牛熊證教學由牛證、熊證點分講起，再講牛熊證點玩要睇嘅收回價、打靶、N 類與 R 類剩餘價值；窩輪教學部分則拆解街貨比 50%、引伸波幅、時間值、實際槓桿與打和點。附收回距離、剩餘價值、槓桿與打和點、窩輪槓桿與價內外四個輕量計算機，規則已核對港交所官方資料。</p>
+      <p class="byline">News Chart · 2026 年 12 月 2 日整理 · 2026 年 12 月 23 日更新為教學專頁 · 規則核對港交所官方 FAQ 與產品資料單（2026 年 6 月 18 日版）；印花稅豁免名單於 2026 年 12 月 22 日更新</p>
     </header>
     <div class="kpi-strip" role="group" aria-label="本篇重點數字">
-      <div class="kpi"><div class="kpi-val">50<span class="u">%</span></div><div class="kpi-lab">街貨警戒線：發行人只在未平倉量不多於 50%（另加其他條件）時承諾提供主動報價</div></div>
+      <div class="kpi"><div class="kpi-val">50<span class="u">%</span></div><div class="kpi-lab">街貨條件：主動報價要求街貨量為總發行額 50% 或以下；發行人持有不多於 50%（街貨 50% 或以上）才可申請增發</div></div>
+      <div class="kpi"><div class="kpi-val">2<span class="u">%／</span>1<span class="u">%</span></div><div class="kpi-lab">主動報價距離條件：正股現貨須距離收回價超過 2%，指數須超過 1%</div></div>
       <div class="kpi"><div class="kpi-val">R / N</div><div class="kpi-lab">R 類收回價 ≠ 行使價，打靶後「可能」有剩餘價值；N 類兩者相同，打靶即歸零</div></div>
-      <div class="kpi"><div class="kpi-val">0<span class="u">%</span></div><div class="kpi-lab">印花稅：現金結算窩輪及牛熊證全部豁免（官方名單更新至 2026-12-01）</div></div>
-      <div class="kpi"><div class="kpi-val">T+1</div><div class="kpi-lab">觀察期由打靶一刻起，計至下一個交易時段結束——早市打靶計至當日午市完結，午市打靶則計至下一個交易日早市完結</div></div>
+      <div class="kpi"><div class="kpi-val">0<span class="u">%</span></div><div class="kpi-lab">印花稅：衍生權證、牛熊證及界內證全部豁免（官方名單更新至 2026-12-22）</div></div>
     </div>
     <nav class="secnav" aria-label="本文章節">
       <ul>
         <li><a href="#tldr">摘要<span class="e">TL;DR</span></a></li>
+        <li><a href="#basics">牛熊證入門<span class="e">Basics</span></a></li>
         <li><a href="#compare">窩輪 vs 牛熊證<span class="e">Compare</span></a></li>
-        <li><a href="#calc">剩餘價值<span class="e">Calc</span></a></li>
+        <li><a href="#knockout">收回價與打靶<span class="e">Knock-out</span></a></li>
+        <li><a href="#calc">剩餘價值<span class="e">Residual</span></a></li>
         <li><a href="#timeline">打靶流程<span class="e">MCE</span></a></li>
+        <li><a href="#street">街貨比<span class="e">Street</span></a></li>
+        <li><a href="#gearing">槓桿與打和點<span class="e">Gearing</span></a></li>
         <li><a href="#fun-facts">冷知識<span class="e">Facts</span></a></li>
         <li><a href="#pitfalls">五大避坑<span class="e">Risks</span></a></li>
         <li><a href="#faq">常見問題<span class="e">FAQ</span></a></li>
@@ -34,27 +73,52 @@
     <section class="tldr" id="tldr">
       <div class="tldr-in">
         <p class="k">TL;DR</p>
-        <p>窩輪（衍生權證）同牛熊證都是港交所上市的歐式現金結算結構性產品，最大虧損限於已付出的本金另加交易成本。分別在於：窩輪沒有收回機制，但價格會被引伸波幅和時間值左右，業績後「縮波幅」或捱近日到期，即使方向正確都可以輸錢。</p>
+        <p>這篇是牛熊證教學與窩輪教學合一的專頁。牛熊證（Callable Bull/Bear Contracts，CBBC）和窩輪（衍生權證）都是港交所上市的歐式現金結算結構性產品，最大虧損限於已付出的本金另加交易成本。分別在於：窩輪沒有收回機制，但價格會被引伸波幅和時間值左右，業績後「縮波幅」或捱近日到期，即使方向正確都可以輸錢。</p>
         <p>牛熊證設有收回價。相關資產現貨在開市前、持續交易或收市競價任何一刻觸及收回價，便即時「打靶」、停止買賣且永不恢復。N 類收回價等於行使價，打靶後剩餘價值必為零；R 類兩者不同，可能有剩餘價值，但觀察期內若價格繼續穿越行使價，一樣可以變零。</p>
-        <p>街貨比超過 50%，發行人便不再承諾提供主動報價，差價可以被供求扭曲。兩類產品目前均免印花稅，但交易徵費、交易費和佣金仍要付，細節見<a href="/blog/hk-stock-trading-fees-guide/">港股買賣交易費用全拆解</a>。</p>
+        <p>街貨比高於 50%，產品便不符合主動報價的街貨條件，差價可以被供求扭曲。兩類產品目前均免印花稅，但交易費、交易徵費和佣金仍要付，細節見<a href="/blog/hk-stock-trading-fees-guide/">港股買賣交易費用全拆解</a>。想直接試算，可跳去<a href="#calc-knockout">收回距離計算機</a>、<a href="#calc-residual">剩餘價值計算機</a>、<a href="#calc-gearing">牛熊證槓桿與打和點計算機</a>或<a href="#calc-warrant">窩輪計算機</a>。</p>
       </div>
     </section>
 
     <aside class="tool-callout" id="risk-note">
       <p class="k">高風險結構性產品 · 教育用途</p>
-      <p>窩輪與牛熊證屬高槓桿產品，可在短時間內損失全部投資金額，並不適合缺乏經驗或風險承受能力較低的投資者。本文只作教育與研究，並非投資建議、買賣邀約或任何產品推介。實際條款、剩餘價值、報價責任和收費，一律以發行人上市文件及港交所當時有效規則為準。</p>
+      <p>窩輪與牛熊證屬高槓桿產品，可在短時間內損失全部投資金額，並不適合缺乏經驗或風險承受能力較低的投資者。本文只作教育與研究，並非投資建議、買賣邀約或任何產品推介。頁內計算機均為教育試算，實際條款、剩餘價值、報價責任和收費，一律以發行人上市文件及港交所當時有效規則為準。</p>
     </aside>
 
-    <header class="sh" id="compare">
-      <h2>一、窩輪同牛熊證點樣分<span>Warrants vs CBBCs</span></h2>
+    <header class="sh" id="basics">
+      <h2>一、牛熊證是甚麼？牛證、熊證點分<span>CBBC basics</span></h2>
     </header>
     <div class="prose">
-      <p>衍生權證俗稱窩輪，賦予持有人在到期日以指定行使價買入（認購／Call）或賣出（認沽／Put）相關資產的權利，但沒有義務。港交所 2025 年 2 月產品資料單寫明：現時在交易所買賣的窩輪，全部都是歐式、到期才行使，並以現金結算，不會交收正股。年期通常由六個月至五年；單一股票窩輪到期結算價，一般取到期日前五個交易日（不包括到期日）的平均收市價。</p>
-      <p>牛熊證同樣是歐式現金結算，年期通常由三個月至五年，但多了一道強制收回條款。牛證用來看漲，熊證用來看淡；兩者都只有價內——牛證的收回價和行使價不會高於現貨，熊證則不會低於現貨。因此它的理論價值大致是內在值加財務費用，而不是窩輪那種「內在值加時間值」。財務費用在發行時已計入由推出至到期的整段期間；若中途被收回，這筆費用不會按比例退回。</p>
-      <p>港股最常見的掛鈎資產，是<a href="/blog/hsi-constituents-weights/">恒生指數</a>、<a href="/blog/hstech-constituents-weights/">恒生科技指數</a>和一眾重磅股。指數牛熊證到期若未有打靶，結算一般參照相關期貨的結算價，而不是現貨收市。想對照大市波幅氣氛，可一併參閱<a href="/blog/vix-volatility-index-guide/">VIX 恐慌指數全解</a>——雖然 VIX 量度的是標普 500 期權的引伸波幅，但「縮波幅」對窩輪價格的打擊，原理是同一件事。</p>
+      <p>牛熊證係咩？牛熊證是由投資銀行發行、在港交所上市買賣的結構性產品，追蹤某隻股票或某個指數的表現，並設有「收回價」（又稱強制收回價）。只要相關資產現貨在有效期內觸及收回價，牛熊證就會被強制收回，俗稱「打靶」。牛熊證一般年期由三個月至五年，現時一律歐式、以現金結算。</p>
+      <p>牛證同熊證點分？牛證（Bull）用來看好相關資產上升，熊證（Bear）用來看淡下跌。牛證的收回價和行使價設在現貨之下；熊證的收回價和行使價設在現貨之上。所以牛證在現貨跌至等於或低於收回價時打靶，熊證則在現貨升至等於或高於收回價時打靶。</p>
+      <p>牛熊證點玩？新手不用一開始就研究所有條款，先看懂五個數字已經足夠：</p>
+    </div>
+    <ol class="steps-list">
+      <li><strong>方向：</strong>看好用牛證，看淡用熊證。方向睇錯，牛熊證價格會跟隨相關資產向不利方向移動。</li>
+      <li><strong>收回價與收回距離：</strong>現貨距離收回價愈近，槓桿通常愈高，但打靶機會也愈大。可用<a href="#calc-knockout">收回距離計算機</a>計出距離。</li>
+      <li><strong>N 類還是 R 類：</strong>N 類打靶後沒有剩餘價值；R 類可能有剩餘價值，但也可以是零。見<a href="#calc">剩餘價值一節</a>。</li>
+      <li><strong>槓桿比率與打和點：</strong>槓桿放大升跌，打和點告訴你到期時相關資產要到哪裡才不賺不蝕。見<a href="#calc-gearing">槓桿與打和點計算機</a>。</li>
+      <li><strong>街貨比：</strong>街貨比高於 50%，價格較易受供求左右，也可能沒有主動報價。見<a href="#street">街貨比一節</a>。</li>
+    </ol>
+    <div class="prose">
+      <p>牛熊證的理論價值大致是「內在值 + 財務費用」，再除以換股比率。財務費用是發行人的融資成本加利潤，按上市文件公式計算：每份財務費用 = 行使價 × funding rate × 剩餘日數 n ÷ 365 ÷ 換股比率。年期愈長財務費用愈高，愈接近到期愈低，到期歸零；如果中途被收回，已計入的整段財務費用不會退回。</p>
+    </div>
+    <div class="formula" role="note">
+      <span class="k">牛熊證理論價（每份）與財務費用 · 港交所 FAQ 及發行人上市文件</span>
+      牛證理論價 ≈（現貨 − 行使價 + 財務費用）÷ 換股比率；熊證理論價 ≈（行使價 − 現貨 + 財務費用）÷ 換股比率。<br>
+      財務費用 = 行使價 × funding rate × n ÷ 365 ÷ 換股比率（n 為剩餘日數）。
+    </div>
+    <p class="calc-hint">以上整理自港交所牛熊證 FAQ、牛熊證產品資料單（2026 年 6 月 18 日版）及發行人上市文件。個別系列條款以上市文件為準。</p>
+
+    <header class="sh" id="compare">
+      <h2>二、窩輪同牛熊證點樣分<span>Warrants vs CBBCs</span></h2>
+    </header>
+    <div class="prose">
+      <p>窩輪教學的第一步，是分清窩輪與牛熊證。衍生權證（俗稱窩輪，分認購證／Call 與認沽證／Put）賦予持有人在到期日以指定行使價買入或賣出相關資產的權利，但沒有義務。港交所寫明：現時在交易所買賣的窩輪，全部都是歐式、到期才行使，並以現金結算，不會交收正股。新發行窩輪年期至少六個月、最多五年；單一股票窩輪到期結算價，取到期日前（不包括到期日）五個交易日的平均收市價。</p>
+      <p>牛熊證同樣是歐式現金結算，但多了一道強制收回條款。牛證用來看漲，熊證用來看淡；兩者都只有價內——牛證的收回價和行使價不會高於現貨，熊證則不會低於現貨。因此它的理論價值大致是內在值加財務費用，而不是窩輪那種「內在值加時間值」。財務費用在發行時已計入由推出至到期的整段期間；若中途被收回，這筆費用不會按比例退回。</p>
+      <p>港股最常見的掛鈎資產，是<a href="/blog/hsi-constituents-weights/">恒生指數</a>、<a href="/blog/hstech-constituents-weights/">恒生科技指數</a>和一眾重磅股。指數牛熊證到期若未有打靶，結算參照同月到期相關指數期貨的最後結算價，而不是現貨收市；但判斷是否打靶和計算剩餘價值，則用指數現貨水平。想對照大市波幅氣氛，可一併參閱<a href="/blog/vix-volatility-index-guide/">VIX 恐慌指數全解</a>——雖然 VIX 量度的是標普 500 期權的引伸波幅，但「縮波幅」對窩輪價格的打擊，原理是同一件事。如果想要沒有槓桿、沒有打靶風險的替代選擇，可參考<a href="/blog/hk-etf-high-dividend-guide/">港股高息 ETF 指南</a>。</p>
     </div>
 
-    <p class="calc-hint">以上整理綜合港交所衍生權證與牛熊證 FAQ、2025 年 2 月產品資料單，以及投資者及理財教育委員會的教育篇章。個別系列條款仍以上市文件為準。</p>
+    <p class="calc-hint">以上整理綜合港交所衍生權證與牛熊證 FAQ、產品資料單，以及投資者及理財教育委員會的教育篇章。個別系列條款仍以上市文件為準。</p>
     <div class="table-wrap no-xscroll">
       <table class="table" id="compare-table">
         <thead>
@@ -91,29 +155,109 @@
             <td class="cell-wrap">牛證 Delta 接近 1、熊證接近 −1，大多數情況下與槓桿比率相若，但並非永遠相等。</td>
           </tr>
           <tr>
+            <td class="cell-wrap">到期結算價</td>
+            <td class="cell-wrap">單一股票：到期前五個交易日平均收市價；本地指數：同月到期期貨最後結算價。</td>
+            <td class="cell-wrap">單一股票：到期日前一個交易日收市價；本地指數：同月到期期貨最後結算價。</td>
+          </tr>
+          <tr>
             <td class="cell-wrap">典型持有風險</td>
             <td class="cell-wrap">方向錯誤、縮波幅、時間值損耗、街貨過高。最大虧損為本金另加交易成本。</td>
             <td class="cell-wrap">打靶、觀察期內剩餘價值被走光、財務費用、街貨過高。最大虧損同樣限於本金另加交易成本。</td>
           </tr>
           <tr>
             <td class="cell-wrap">印花稅</td>
-            <td class="cell-wrap">豁免。官方名單（更新至 2026-12-01，截至 2026-11-30）標示衍生權證為 All。</td>
-            <td class="cell-wrap">豁免，同上名單標示為 All。交易徵費、交易費和佣金仍適用。</td>
+            <td class="cell-wrap">豁免。官方名單（2026-12-22 更新）標示衍生權證為 All。</td>
+            <td class="cell-wrap">豁免，同上名單標示為 All。交易費、交易徵費和佣金仍適用。</td>
           </tr>
         </tbody>
       </table>
     </div>
-    <header class="sh" id="calc">
-      <h2>二、R 類 vs N 類，同剩餘價值點樣計<span>Residual value</span></h2>
+
+    <header class="sh" id="knockout">
+      <h2>三、收回價、打靶與收回距離<span>Call price &amp; knock-out</span></h2>
     </header>
+    <div class="prose">
+      <p>收回價是牛熊證與窩輪最根本的分別。由上市日至到期日前一個交易日（包括首尾），牛證的相關資產現貨價或水平等於或低於收回價，或熊證等於或高於收回價，便發生強制收回事件（Mandatory Call Event，MCE），牛熊證提早到期，買賣立即終止且不會恢復。</p>
+      <p>「觸及」包括剛好等於收回價。交易日包括開市前時段和收市競價時段：牛熊證本身只在持續交易時段（09:30–12:00、13:00–16:00）買賣，但相關資產在開市前或收市競價觸及收回價，一樣會打靶。開市前時段及收市競價時段用來判斷的「現貨價」，是該時段對盤前時段結束時計算的最終參考平衡價格（Indicative Equilibrium Price，IEP）。開市前競價和收市競價的流程，可參閱<a href="/blog/hk-auction-pos-cas-vcm-guide/">港股開市前時段、收市競價與市調機制指南</a>；隔夜美股和夜期如何影響翌日開市，可參考<a href="/blog/hk-adr-black-futures-guide/">港股 ADR、夜期與黑期指南</a>。</p>
+      <p>指數牛熊證要特別留意：判斷是否打靶、以及計算剩餘價值，都用指數現貨水平，而不是期貨價；但到期（未打靶）結算時，本地指數牛熊證則用同月到期指數期貨的最後結算價。</p>
+      <p>收回距離是指現貨與收回價之間的差距，通常同時用點數（或元）和佔現貨的百分比表示。距離愈近，打靶機會愈大。此外，發行人提供主動報價的條件之一，是正股現貨距離收回價超過 2%，或指數距離收回水平超過 1%；進入這個距離以內，產品可能沒有主動報價。距離只描述現況，沒有官方的「安全距離」，也不能預測會否打靶。</p>
+    </div>
     <div class="formula" role="note">
-      <span class="k">R 類剩餘價值（每份）· 觀察期計至下一個交易時段結束，結果應向上取整</span>
-      牛證：max(0,（最低現貨價 − 行使價）÷ 換股比率）；熊證：max(0,（行使價 − 最高現貨價）÷ 換股比率）。N 類收回價等於行使價，打靶後為零。
+      <span class="k">收回距離 · 常用指標，非港交所定義公式</span>
+      收回距離（點／元）=｜現貨價 − 收回價｜；收回距離（%）=｜現貨價 − 收回價｜÷ 現貨價 × 100%。<br>
+      主動報價距離條件：正股距離 &gt; 2%；指數距離 &gt; 1%。
     </div>
 
-    <aside class="calc" id="cbbc-calc">
-      <p class="calc-k">牛熊證剩餘價值計算器</p>
-      <p class="calc-hint" style="margin-top:0">預設為港交所 2025 年 2 月產品資料單的 R 類熊證例子。公式供教育試算，實際派發以該系列上市文件為準。</p>
+    <aside class="calc" id="calc-knockout" aria-labelledby="ko-title">
+      <p class="calc-k" id="ko-title">牛熊證收回距離計算機</p>
+      <p class="calc-hint" style="margin-top:0">輸入牛證或熊證、相關資產類別、現貨價和收回價，計出現貨距離收回價幾遠，以及是否已進入主動報價的距離門檻。教育試算，實際條款以上市文件為準。</p>
+      <div class="calc-row">
+        <div class="field">
+          <label for="ko-type">類型</label>
+          <select id="ko-type" class="select">
+            <option value="bull" selected>牛證</option>
+            <option value="bear">熊證</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ko-asset">相關資產</label>
+          <select id="ko-asset" class="select">
+            <option value="index" selected>指數（門檻 1%）</option>
+            <option value="stock">正股（門檻 2%）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ko-spot">現貨價／水平</label>
+          <input id="ko-spot" class="input num" type="text" inputmode="decimal" value="26000">
+        </div>
+        <div class="field">
+          <label for="ko-call">收回價／水平</label>
+          <input id="ko-call" class="input num" type="text" inputmode="decimal" value="25500">
+        </div>
+      </div>
+      <div class="preset-row" role="group" aria-label="收回距離說明例子">
+        <button type="button" data-preset="idx-bull" aria-pressed="true">恒指牛證</button>
+        <button type="button" data-preset="idx-bear">恒指熊證</button>
+        <button type="button" data-preset="stk-bull">正股牛證</button>
+        <button type="button" data-preset="idx-near">恒指牛證（貼近收回）</button>
+      </div>
+      <div class="calc-out calc-grid" id="ko-out" aria-live="polite">
+        <div class="pair"><span class="lbl">收回距離</span><span id="ko-pts" class="big num">500 點</span></div>
+        <div class="pair"><span class="lbl">佔現貨</span><span id="ko-pct" class="big num">1.92%</span></div>
+        <div class="pair"><span class="lbl">主動報價距離條件</span><span id="ko-quote" class="big ko-flag is-ok">在門檻以外</span></div>
+      </div>
+      <p class="calc-hint" id="ko-hint" aria-live="polite"></p>
+    </aside>
+    <div class="worked" id="ko-example">
+      <p class="worked-k">逐步例子 · 與預設值一致（恒指牛證）</p>
+      <ol>
+        <li>恒指現貨 26,000 點，恒指牛證收回水平 25,500 點。</li>
+        <li>收回距離 =｜26,000 − 25,500｜= 500 點。</li>
+        <li>佔現貨 = 500 ÷ 26,000 × 100% = 1.92%。</li>
+        <li>指數的主動報價距離門檻是 1%，1.92% 超過 1%，所以就距離而言在門檻以外；仍要看街貨比等其他條件。</li>
+        <li>對照：恒指牛證收回水平 19,000 點、現貨 19,100 點，距離只有 100 點（0.52%），未超過 1%，可能不符合主動報價的距離條件。港交所例子亦指出，現貨須高於 19,190 點才符合。</li>
+      </ol>
+    </div>
+    <noscript>
+      <p class="noscript-note">未啟用 JavaScript 時，收回距離計算機不會運作，但可用以上公式和例子自行計算：收回距離 =｜現貨 − 收回價｜；百分比 = 距離 ÷ 現貨。例子：恒指 26,000、牛證收回 25,500，距離 500 點，即 1.92%。</p>
+    </noscript>
+
+    <header class="sh" id="calc">
+      <h2>四、R 類 vs N 類，同剩餘價值點樣計<span>Residual value</span></h2>
+    </header>
+    <div class="prose">
+      <p>打靶後有沒有剩餘價值，視乎牛熊證是 N 類還是 R 類。N 類的收回價等於行使價，打靶後沒有任何現金支付；R 類的收回價與行使價不同，可能有剩餘價值，最壞情況是零。剩餘價值按強制收回事件估值期（觀察期）內最極端的現貨價計算，而且不包括剩餘財務費用。</p>
+      <p>觀察期由打靶一刻起，至下一個交易時段結束。開市前時段與早市視為同一個交易時段；午市與收市競價視為另一個交易時段。港交所結構性產品 FAQ 寫明，發行人不可把 R 類剩餘價值向下捨去，交易所預期應向上取整；官方沒有訂明取整到哪個小數位，以個別上市文件為準。</p>
+    </div>
+    <div class="formula" role="note">
+      <span class="k">R 類剩餘價值（每份）· 觀察期計至下一個交易時段結束，結果應向上取整</span>
+      牛證：max(0,（最低現貨價 − 行使價）÷ 換股比率）；熊證：max(0,（行使價 − 最高現貨價）÷ 換股比率)。N 類收回價等於行使價，打靶後為零。
+    </div>
+
+    <div id="calc-residual" class="anchor-target">
+    <aside class="calc" id="cbbc-calc" aria-labelledby="rv-title">
+      <p class="calc-k" id="rv-title">牛熊證剩餘價值計算器</p>
+      <p class="calc-hint" style="margin-top:0">預設為港交所產品資料單的 R 類熊證例子。公式供教育試算，實際派發以該系列上市文件為準。</p>
       <div class="calc-row">
         <div class="field">
           <label for="calc-type">類型</label>
@@ -124,27 +268,35 @@
         </div>
         <div class="field">
           <label for="calc-strike">行使價</label>
-          <input id="calc-strike" class="input num" type="number" inputmode="decimal" min="0" step="0.01" value="110">
+          <input id="calc-strike" class="input num" type="text" inputmode="decimal" value="110">
         </div>
         <div class="field">
           <label for="calc-call">收回價</label>
-          <input id="calc-call" class="input num" type="number" inputmode="decimal" min="0" step="0.01" value="100">
+          <input id="calc-call" class="input num" type="text" inputmode="decimal" value="100">
         </div>
         <div class="field">
           <label for="calc-low">觀察期最低價</label>
-          <input id="calc-low" class="input num" type="number" inputmode="decimal" min="0" step="0.01" value="90">
+          <input id="calc-low" class="input num" type="text" inputmode="decimal" value="90">
         </div>
         <div class="field">
           <label for="calc-high">觀察期最高價</label>
-          <input id="calc-high" class="input num" type="number" inputmode="decimal" min="0" step="0.01" value="106">
+          <input id="calc-high" class="input num" type="text" inputmode="decimal" value="106">
         </div>
         <div class="field">
           <label for="calc-ratio">換股比率</label>
-          <input id="calc-ratio" class="input num" type="number" inputmode="decimal" min="0.0001" step="0.01" value="100">
+          <input id="calc-ratio" class="input num" type="text" inputmode="decimal" value="100">
         </div>
         <div class="field">
           <label for="calc-units">持有數量</label>
-          <input id="calc-units" class="input num" type="number" inputmode="decimal" min="0" step="1" value="100">
+          <input id="calc-units" class="input num" type="text" inputmode="decimal" value="100">
+        </div>
+        <div class="field">
+          <label for="calc-round">向上取整</label>
+          <select id="calc-round" class="select">
+            <option value="none" selected>不取整</option>
+            <option value="4">向上至 4 位小數</option>
+            <option value="3">向上至 3 位小數</option>
+          </select>
         </div>
       </div>
       <div class="preset-row" role="group" aria-label="說明例子">
@@ -153,7 +305,7 @@
         <button type="button" data-preset="bull-zero">R 類牛證（剩餘歸零）</button>
         <button type="button" data-preset="bull-n">N 類牛證（打靶即零）</button>
       </div>
-      <div class="calc-out" id="calc-out">
+      <div class="calc-out calc-grid" id="calc-out" aria-live="polite">
         <div class="pair">
           <span class="lbl">類別</span>
           <span id="calc-cat" class="big">R 類</span>
@@ -167,46 +319,247 @@
           <span id="calc-total" class="big num">HK$4.00</span>
         </div>
       </div>
-      <p class="calc-hint" id="calc-hint"></p>
+      <p class="calc-hint" id="calc-hint" aria-live="polite"></p>
     </aside>
+    </div>
+    <div class="worked" id="rv-example">
+      <p class="worked-k">逐步例子 · 與預設值一致（R 類熊證）</p>
+      <ol>
+        <li>R 類熊證行使價 110、收回價 100、換股比率 100，觀察期內最高現貨價 106。</li>
+        <li>收回價 100 不等於行使價 110，屬 R 類。</li>
+        <li>每份剩餘價值 = max(0,（110 − 106）÷ 100) = 4 ÷ 100 = HK$0.0400。</li>
+        <li>持有 100 份，總派發 = 0.0400 × 100 = HK$4.00。</li>
+        <li>如果觀察期最高價升至 110 或以上，結果變為零或負數，剩餘價值作零。</li>
+      </ol>
+    </div>
+    <noscript>
+      <p class="noscript-note">未啟用 JavaScript 時，可用以下公式自行計算：R 類牛證剩餘價值 = max(0,（觀察期最低價 − 行使價）÷ 換股比率)；R 類熊證 = max(0,（行使價 − 觀察期最高價）÷ 換股比率)；N 類為零。例子：R 類熊證行使價 110、觀察期最高價 106、換股比率 100，每份剩餘價值 =（110 − 106）÷ 100 = HK$0.04。</p>
+    </noscript>
 
     <header class="sh" id="timeline">
-      <h2>三、由打靶到派發剩餘價值<span>MCE timeline</span></h2>
+      <h2>五、由打靶到派發剩餘價值<span>MCE timeline</span></h2>
     </header>
     <div class="prose">
-      <p>把官方規則收成一條時間軸：觸及收回價（開市前、持續交易或收市競價均可）→ 即時停止買賣且永不恢復 → 觀察期由打靶一刻起計至下一個交易時段結束 → 用觀察期內最極端的現貨價對比行使價，計算剩餘價值（可以是零）→ 發行人按上市文件公布並派發。結算周期與證券市場對齊，一般為 T+2；若在到期日到期則為 T+3。正式打靶時間以發行人在披露易的公告為準，港交所網站通常會在 45 分鐘內刊登參考時間。</p>
+      <p>把官方規則收成一條時間軸：觸及收回價（開市前、持續交易或收市競價均可）→ 即時停止買賣且永不恢復 → 觀察期由打靶一刻起計至下一個交易時段結束 → 用觀察期內最極端的現貨價對比行使價，計算剩餘價值（可以是零）→ 發行人按上市文件公布並派發。上市文件寫明，剩餘價值的交收日為估值期結束後第三個 CCASS 交收日；產品資料單則寫明買賣交收與證券市場對齊，一般為 T+2，若在到期日到期則為 T+3。正式打靶時間以發行人在披露易的公告為準，港交所網站通常會在 45 分鐘內刊登參考時間。</p>
+      <p>強制收回事件與停止買賣之間可能有短暫時差，打靶後達成的交易即使經紀已確認，仍可能被取消。持續交易時段發生打靶，其後經自動對盤或人手達成的交易會被取消；開市前或收市競價時段發生打靶，該時段的競價交易及對盤前時段結束後的人手交易均屬無效。</p>
     </div>
     <ol class="timeline">
       <li><span class="yr">1. 打靶</span><span class="cap">現貨觸及收回價<br>POS／CTS／CAS 均可</span></li>
       <li><span class="yr">2. 即停</span><span class="cap">買賣立即終止<br>當日及往後不恢復</span></li>
       <li><span class="yr">3. 觀察期</span><span class="cap">計至下一時段結束<br>早市→當日午市</span></li>
       <li><span class="yr">4. 計價</span><span class="cap">用最極端現貨價<br>剩餘價值可為零</span></li>
-      <li><span class="yr">5. 派發</span><span class="cap">按上市文件公布<br>一般對齊 T+2</span></li>
+      <li><span class="yr">5. 派發</span><span class="cap">估值期結束後<br>第三個交收日</span></li>
     </ol>
 
+    <header class="sh" id="street">
+      <h2>六、街貨比與恒指牛熊證重貨區點睇<span>Street ratio &amp; outstanding</span></h2>
+    </header>
+    <div class="prose">
+      <p>街貨比（未平倉量）是某日收市後市場持有數量除以已發行總量。港交所舉例：收市後市場持有 9,000 萬份、已發行 1 億份，街貨比就是 90%。港交所網站會刊登截至上一個交易日的街貨量。</p>
+      <p>街貨比重要，因為它影響報價和價格。發行人只承諾為街貨量 50% 或以下的牛熊證提供主動報價；街貨比高於 50%，產品可能沒有主動報價，買賣盤變疏、差價擴闊，價格更容易受供求左右而偏離理論價。港交所亦指出，相關資產貼近收回價時，街貨愈多，沽壓可能愈大，價格可以更波動。</p>
+      <p>增發方面，產品資料單寫明：發行人持有不多於現有發行 50%（即街貨比 50% 或以上）時，才可申請增發，而且增發條款須與現有發行完全相同。增發增加市場供應，街貨比隨之下降。注意剛好 50% 時，產品仍符合主動報價的街貨條件，同時發行人已可申請增發。</p>
+      <p>「恒指牛熊證重貨區」是市場常用說法，指大量未收回牛熊證的收回價集中在某些指數水平附近的區間；牛證重貨區在現貨之下，熊證重貨區在現貨之上。它是按收回價分布歸納出來的觀察角度，不是港交所的正式指標，也不能單憑它判斷指數會否走到該處。閱讀時可同時看三件事：重貨區距離現貨幾遠（用<a href="#calc-knockout">收回距離計算機</a>）、相關產品的街貨比，以及牛證與熊證街貨的相對比例。若市場出現大量淡倉或沽空，亦可配合<a href="/blog/hk-short-selling-ratio-guide/">港股沽空比率指南</a>一起看。</p>
+    </div>
+    <div class="formula" role="note">
+      <span class="k">街貨比 · 港交所 FAQ</span>
+      街貨比 = 某日收市後市場持有數量 ÷ 已發行總量 × 100%。<br>
+      主動報價街貨條件：街貨比 ≤ 50%；可申請增發：發行人持有 ≤ 50%，即街貨比 ≥ 50%。
+    </div>
+    <aside class="calc calc-mini" id="street-helper" aria-labelledby="st-title">
+      <p class="calc-k" id="st-title">街貨比小工具</p>
+      <div class="calc-row">
+        <div class="field">
+          <label for="st-held">市場持有數量</label>
+          <input id="st-held" class="input num" type="text" inputmode="decimal" value="90000000">
+        </div>
+        <div class="field">
+          <label for="st-issued">已發行總量</label>
+          <input id="st-issued" class="input num" type="text" inputmode="decimal" value="100000000">
+        </div>
+        <div class="pair st-result" aria-live="polite">
+          <span class="lbl">街貨比</span>
+          <span id="st-ratio" class="big num">90.00%</span>
+        </div>
+      </div>
+      <p class="calc-hint" id="st-hint" aria-live="polite"></p>
+    </aside>
+    <noscript>
+      <p class="noscript-note">未啟用 JavaScript 時，可自行計算街貨比：市場持有數量 ÷ 已發行總量。例子：9,000 萬 ÷ 1 億 = 90%。</p>
+    </noscript>
+
+    <header class="sh" id="gearing">
+      <h2>七、槓桿比率、實際槓桿與打和點<span>Gearing &amp; breakeven</span></h2>
+    </header>
+    <div class="prose">
+      <p>槓桿比率是「相關資產價格 ÷（產品價格 × 換股比率）」，代表用較少資金控制同等價值的相關資產。實際槓桿則約略對應「相關資產變 1%，產品理論上變幾多」，算法是槓桿比率 × Delta。窩輪的 Delta 介乎 0 至 1（認購）或 0 至 −1（認沽），平價約 ±0.5，所以實際槓桿往往低於槓桿比率；牛熊證的 Delta 接近 1 或 −1，港交所指出兩者在大多數情況下相同。</p>
+      <p>打和點是到期時相關資產要到達的水平，持有人才不賺不蝕（未計交易成本）。由港交所的溢價公式可以推出：牛證或認購證的到期打和點 = 行使價 + 產品價 × 換股比率；熊證或認沽證 = 行使價 − 產品價 × 換股比率。溢價則是打和點與現價之間的差距佔現價的百分比。恒指牛熊證的溢價，港交所指出應以恒指期貨的估計價格作為相關資產價，用現貨可能得出負溢價。</p>
+    </div>
+    <div class="formula" role="note">
+      <span class="k">槓桿比率、實際槓桿、打和點與溢價 · 港交所 FAQ</span>
+      槓桿比率 = 相關資產價 ÷（產品價 × 換股比率）；實際槓桿 = 槓桿比率 ×｜Delta｜。<br>
+      到期打和點：牛證／認購證 = 行使價 + 產品價 × 換股比率；熊證／認沽證 = 行使價 − 產品價 × 換股比率。<br>
+      溢價：牛證／認購證 =（打和點 − 相關資產價）÷ 相關資產價；熊證／認沽證 =（相關資產價 − 打和點）÷ 相關資產價。
+    </div>
+
+    <aside class="calc" id="calc-gearing" aria-labelledby="cg-title">
+      <p class="calc-k" id="cg-title">牛熊證槓桿比率、實際槓桿與打和點計算機</p>
+      <p class="calc-hint" style="margin-top:0">預設為恒指牛證假設例子 A。Delta 可不填；不填時實際槓桿以「約等於槓桿比率」顯示。教育試算，實際條款以上市文件為準。</p>
+      <div class="calc-row">
+        <div class="field">
+          <label for="cg-type">類型</label>
+          <select id="cg-type" class="select">
+            <option value="bull" selected>牛證</option>
+            <option value="bear">熊證</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cg-spot">相關資產價／水平</label>
+          <input id="cg-spot" class="input num" type="text" inputmode="decimal" value="26000">
+        </div>
+        <div class="field">
+          <label for="cg-strike">行使價／水平</label>
+          <input id="cg-strike" class="input num" type="text" inputmode="decimal" value="25300">
+        </div>
+        <div class="field">
+          <label for="cg-call">收回價／水平（可選）</label>
+          <input id="cg-call" class="input num" type="text" inputmode="decimal" value="25500">
+        </div>
+        <div class="field">
+          <label for="cg-ratio">換股比率</label>
+          <input id="cg-ratio" class="input num" type="text" inputmode="decimal" value="10000">
+        </div>
+        <div class="field">
+          <label for="cg-price">牛熊證價（HK$）</label>
+          <input id="cg-price" class="input num" type="text" inputmode="decimal" value="0.085">
+        </div>
+        <div class="field field-delta">
+          <label for="cg-delta">Delta（可選）</label>
+          <input id="cg-delta" class="input num" type="text" inputmode="decimal" value="" placeholder="例如 0.98">
+        </div>
+      </div>
+      <div class="preset-row" role="group" aria-label="牛熊證槓桿說明例子">
+        <button type="button" data-preset="a" aria-pressed="true">恒指牛證 A</button>
+        <button type="button" data-preset="b">恒指牛證 B</button>
+        <button type="button" data-preset="bear">恒指熊證</button>
+      </div>
+      <div class="calc-out calc-grid" id="cg-out" aria-live="polite">
+        <div class="pair"><span class="lbl">槓桿比率</span><span id="cg-gearing" class="big num">30.59x</span></div>
+        <div class="pair"><span class="lbl">實際槓桿</span><span id="cg-eff" class="big num">≈ 30.59x</span></div>
+        <div class="pair"><span class="lbl">到期打和點</span><span id="cg-be" class="big num">26,150</span></div>
+        <div class="pair"><span class="lbl">溢價</span><span id="cg-prem" class="big num">0.58%</span></div>
+        <div class="pair"><span class="lbl">距收回</span><span id="cg-dist" class="big num">500（1.92%）</span></div>
+      </div>
+      <p class="calc-hint" id="cg-hint" aria-live="polite"></p>
+    </aside>
+    <div class="worked" id="cg-example">
+      <p class="worked-k">逐步例子 · 與預設值一致（恒指牛證 A，假設例子）</p>
+      <ol>
+        <li>恒指現貨 26,000 點，牛證 A 行使水平 25,300、收回水平 25,500、換股比率 10,000、價格 HK$0.085。</li>
+        <li>槓桿比率 = 26,000 ÷（0.085 × 10,000）= 26,000 ÷ 850 = 30.59 倍。</li>
+        <li>未輸入 Delta，牛證 Delta 接近 1，實際槓桿約 30.59 倍。</li>
+        <li>到期打和點 = 25,300 + 0.085 × 10,000 = 25,300 + 850 = 26,150 點。</li>
+        <li>溢價 =（26,150 − 26,000）÷ 26,000 = 0.58%；距收回 = 26,000 − 25,500 = 500 點（1.92%）。</li>
+        <li>每份內在值 =（26,000 − 25,300）÷ 10,000 = 0.070，所以價格內含財務費用約 0.085 − 0.070 = 0.015。</li>
+      </ol>
+    </div>
+    <noscript>
+      <p class="noscript-note">未啟用 JavaScript 時，可用以上公式自行計算。例子：恒指 26,000、牛證行使 25,300、換股比率 10,000、價格 HK$0.085，槓桿比率 = 26,000 ÷ 850 = 30.59 倍；到期打和點 = 25,300 + 850 = 26,150 點。</p>
+    </noscript>
+
+    <div class="prose">
+      <p>窩輪的計法相同，但要多看兩樣東西：價值狀況（價內、平價、價外）和 Delta。港交所定義的價值狀況，是相關資產價與行使價之差，除以<strong>相關資產價</strong>：認購證 =（現貨 − 行使價）÷ 現貨；認沽證 =（行使價 − 現貨）÷ 現貨。結果為正是價內，為負是價外。窩輪主動報價的條件之一，是價值狀況介乎 20% 價內至 20% 價外。</p>
+    </div>
+    <div class="formula" role="note">
+      <span class="k">窩輪價值狀況 · 港交所定義（除以相關資產價 S）</span>
+      認購證價值狀況 =（S − 行使價）÷ S；認沽證價值狀況 =（行使價 − S）÷ S。正數為價內，負數為價外，零為平價。<br>
+      每份內在值：認購證 = max(0, S − 行使價) ÷ 換股比率；認沽證 = max(0, 行使價 − S) ÷ 換股比率；時間值 = 輪價 − 內在值。
+    </div>
+
+    <aside class="calc" id="calc-warrant" aria-labelledby="wg-title">
+      <p class="calc-k" id="wg-title">窩輪槓桿、實際槓桿與價內外計算機</p>
+      <p class="calc-hint" style="margin-top:0">預設為認購證假設例子：相關資產 400、行使價 420、輪價 HK$0.20、換股比率 100、Delta 0.45。教育試算，實際條款以上市文件為準。</p>
+      <div class="calc-row">
+        <div class="field">
+          <label for="wg-type">類型</label>
+          <select id="wg-type" class="select">
+            <option value="call" selected>認購證（Call）</option>
+            <option value="put">認沽證（Put）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="wg-spot">相關資產價</label>
+          <input id="wg-spot" class="input num" type="text" inputmode="decimal" value="400">
+        </div>
+        <div class="field">
+          <label for="wg-strike">行使價</label>
+          <input id="wg-strike" class="input num" type="text" inputmode="decimal" value="420">
+        </div>
+        <div class="field">
+          <label for="wg-price">輪價（HK$）</label>
+          <input id="wg-price" class="input num" type="text" inputmode="decimal" value="0.20">
+        </div>
+        <div class="field">
+          <label for="wg-ratio">換股比率</label>
+          <input id="wg-ratio" class="input num" type="text" inputmode="decimal" value="100">
+        </div>
+        <div class="field">
+          <label for="wg-delta">Delta</label>
+          <input id="wg-delta" class="input num" type="text" inputmode="decimal" value="0.45">
+        </div>
+      </div>
+      <div class="preset-row" role="group" aria-label="窩輪說明例子">
+        <button type="button" data-preset="otm-call" aria-pressed="true">價外認購證</button>
+        <button type="button" data-preset="itm-call">價內認購證</button>
+        <button type="button" data-preset="put">認沽證</button>
+      </div>
+      <div class="calc-out calc-grid" id="wg-out" aria-live="polite">
+        <div class="pair"><span class="lbl">價值狀況</span><span id="wg-money" class="big num">價外 5.00%</span></div>
+        <div class="pair"><span class="lbl">槓桿比率</span><span id="wg-gearing" class="big num">20.00x</span></div>
+        <div class="pair"><span class="lbl">實際槓桿</span><span id="wg-eff" class="big num">9.00x</span></div>
+        <div class="pair"><span class="lbl">到期打和點</span><span id="wg-be" class="big num">440</span></div>
+        <div class="pair"><span class="lbl">溢價</span><span id="wg-prem" class="big num">10.00%</span></div>
+        <div class="pair"><span class="lbl">每份時間值</span><span id="wg-tv" class="big num">0.2000</span></div>
+      </div>
+      <p class="calc-hint" id="wg-hint" aria-live="polite"></p>
+    </aside>
+    <div class="worked" id="wg-example">
+      <p class="worked-k">逐步例子 · 與預設值一致（價外認購證，假設例子）</p>
+      <ol>
+        <li>相關資產價 400、認購證行使價 420、輪價 HK$0.20、換股比率 100、Delta 0.45。</li>
+        <li>價值狀況 =（400 − 420）÷ 400 = −5.00%，屬價外 5.00%。（若誤用除以行使價，會得出 −4.76%，並非港交所定義。）</li>
+        <li>槓桿比率 = 400 ÷（0.20 × 100）= 400 ÷ 20 = 20.00 倍。</li>
+        <li>實際槓桿 = 20.00 × 0.45 = 9.00 倍。Delta 令實際槓桿明顯低於槓桿比率。</li>
+        <li>到期打和點 = 420 + 0.20 × 100 = 440；溢價 =（440 − 400）÷ 400 = 10.00%。</li>
+        <li>認購證價外，內在值為 0，所以每份時間值 = 0.20；到期時時間值歸零。</li>
+      </ol>
+    </div>
+    <noscript>
+      <p class="noscript-note">未啟用 JavaScript 時，可用以上公式自行計算。例子：認購證相關資產 400、行使價 420、輪價 HK$0.20、換股比率 100、Delta 0.45，價值狀況 =（400 − 420）÷ 400 = −5.00%；槓桿比率 20.00 倍；實際槓桿 9.00 倍；到期打和點 440。</p>
+    </noscript>
+
     <header class="sh" id="fun-facts">
-      <h2>四、冷知識<span>Fun facts</span></h2>
+      <h2>八、冷知識<span>Fun facts</span></h2>
     </header>
     <div class="fact-grid">
       <article class="fact-card">
         <p class="fact-stat">0% 印花稅</p>
         <h3>現金結算窩輪、牛熊證在官方名單裡全部豁免印花稅</h3>
-        <p>港交所《豁免繳納香港印花稅的證券》名單於 2026 年 12 月 1 日更新，證券名單截至 2026 年 11 月 30 日：衍生權證、牛熊證及界內證均標示為 All。2025 年 2 月的窩輪與牛熊證產品資料單也寫明，現時在港交所買賣的現金結算產品獲豁免印花稅。交易徵費、交易費和佣金仍然要付，與普通股票相比，主要省下買賣雙方各 0.1% 的印花稅。</p>
+        <p>港交所《豁免繳納香港印花稅的證券》名單於 2026 年 12 月 22 日更新：衍生權證、牛熊證及界內證均標示為 All。產品資料單也寫明，現時在港交所買賣的現金結算產品獲豁免印花稅。交易費、交易徵費和佣金仍然要付；每邊法定費用合計為交易費 0.00565% + 證監會徵費 0.0027% + 會財局徵費 0.00015% + 結算費 0.0042% = 0.0127%（不含佣金）。結算費自 2025 年 6 月 30 日起劃一為 0.0042%，不再設最低 HK$2 或最高 HK$100。</p>
       </article>
       <article class="fact-card">
         <p class="fact-stat">09:30–16:00</p>
         <h3>牛熊證本身只在持續交易時段買賣，但開市前和收市競價都可以打靶</h3>
-        <p>產品資料單提醒：牛熊證的交易時段是上午 9:30 至 12:00、下午 1:00 至 4:00，並不在開市前或收市競價掛牌。可是觀察期涵蓋開市前、持續交易和收市競價。正股若在競價時段觸及收回價，即使你當時賣不出這張牛熊證，它一樣會被收回。半日市的收市競價提前，同樣計入觀察。</p>
+        <p>產品資料單提醒：牛熊證的交易時段是上午 9:30 至 12:00、下午 1:00 至 4:00，並不在開市前或收市競價掛牌。可是強制收回的觀察涵蓋開市前、持續交易和收市競價。正股若在競價時段觸及收回價，即使你當時賣不出這張牛熊證，它一樣會被收回；競價時段以最終參考平衡價格（IEP）判斷。</p>
       </article>
       <article class="fact-card">
         <p class="fact-stat">50%＋2%／1%</p>
         <h3>主動報價不只看街貨，接近收回價時發行人也可以不報</h3>
-        <p>街貨比不高於 50% 只是條件之一。按即時計算，牛熊證還要求正股現貨距離收回價超過 2%，指數則要超過 1%，並且掛鈎資產須屬「活躍相關資產」。窩輪的主動報價則另有剩餘至少 30 個曆日、價內外 20% 以內等條件。符合資格時，主動報價目標是覆蓋該交易日至少 90% 時間，單次暫停一般不超過 10 分鐘。</p>
+        <p>街貨比 50% 或以下只是條件之一。按即時計算，牛熊證還要求正股現貨距離收回價超過 2%，指數則要超過 1%，並且掛鈎資產須屬「活躍相關資產」。窩輪的主動報價則另有剩餘至少 30 個曆日、價值狀況介乎 20% 價內至 20% 價外等條件。符合資格時，主動報價目標是覆蓋該交易日至少 90% 時間，單次暫停一般不超過 10 分鐘。</p>
       </article>
       <article class="fact-card">
         <p class="fact-stat">向上取整</p>
         <h3>剩餘價值應向上取整，發行人不可向下捨去</h3>
-        <p>港交所《結構性產品常見問題》（2024 年 5 月首次刊發）寫明：發行人應公平真誠對待投資者，不可把 R 類牛熊證的剩餘價值向下捨去，交易所預期應向上取整。金額本身仍按觀察期最極端現貨價與行使價、再除以換股比率來算，取整只影響小數進位，不會把已經歸零的產品「進」出一個正數。</p>
+        <p>港交所《結構性產品常見問題》（2024 年 5 月首次刊發）寫明：發行人不可把 R 類牛熊證的剩餘價值向下捨去，交易所預期應向上取整。金額本身仍按觀察期最極端現貨價與行使價、再除以換股比率來算，取整只影響小數進位，不會把已經歸零的產品「進」出一個正數。官方沒有訂明取整到哪個小數位，以個別上市文件為準。</p>
       </article>
       <article class="fact-card">
         <p class="fact-stat">N／R · C／P</p>
@@ -218,10 +571,20 @@
         <h3>財務費用在發行時已計入至到期；提早收回不會按比例退回</h3>
         <p>與窩輪的時間值耗損不同，牛熊證把發行人的融資成本預先計入產品價格，涵蓋由推出至原定到期日的整段期間。產品資料單寫明：一旦被收回，整段財務費用都會損失，而且費用在存續期內仍可能波動。愈接近收回價的牛熊證槓桿愈高，這筆已付費用也愈容易在打靶時一併蒸發。</p>
       </article>
+      <article class="fact-card">
+        <p class="fact-stat">Part E 價位</p>
+        <h3>2025 至 2026 年港股縮窄最低上落價位，不包括窩輪和牛熊證</h3>
+        <p>港交所分兩階段縮窄最低上落價位：第一階段 2025 年 8 月 4 日，第二階段 2026 年 8 月 3 日，但兩階段都不包括結構性產品（包括牛熊證及衍生權證），被豁除證券的最低上落價位維持不變。結構性產品採用交易規則第二附表 E 部的價位表，例如價格 0.01 至 0.25 時每個價位 0.001，高於 0.25 至 0.50 時為 0.005，高於 0.50 至 10.00 時為 0.010。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">HK$18.3bn</p>
+        <h3>香港是全球成交最活躍的結構性產品市場，牛熊證佔成交大部分</h3>
+        <p>按港交所 2025 年年報，2025 年結構性產品平均每日成交額為 HK$183 億，佔市場總成交 7%，全年新上市 41,710 隻，並連續 19 年為全球成交最活躍的結構性產品市場。2026 年中期報告顯示，2026 年上半年平均每日成交額為 HK$195 億，按年升 12%。港交所月刊顯示，2026 年內牛熊證約佔結構性產品成交的 65% 至 73%。</p>
+      </article>
     </div>
 
     <header class="sh" id="pitfalls">
-      <h2>五、五大散戶避坑清單<span>Five pitfalls</span></h2>
+      <h2>九、五大散戶避坑清單<span>Five pitfalls</span></h2>
     </header>
     <div class="prose">
       <p>以下五項是港交所與投委會教育材料裡反覆出現、也最容易在落盤時被忽略的陷阱。日常要核對街貨、收回價距離和相關資產異動，可同時使用 <a href="/movers/">港股異動</a> 與 <a href="/news/">News Chart 晨報</a>，口號是「港股美股早報，每朝 9 點前」。</p>
@@ -229,8 +592,8 @@
     <ol class="pitfalls">
       <li>
         <div class="n">01 · 街貨比</div>
-        <h3>街貨比超過 50%，主動報價可以消失，價格更容易被供求扭曲</h3>
-        <p>街貨比是投資者持有數量除以已發行總量。高於 50% 時，產品可能不再符合主動報價資格，差價擴大，也更容易被賣壓「壓價」或因供應短缺而遠離理論價。發行人有權在此時申請增發。落盤前應先查港交所截至上一個交易日的未平倉量。</p>
+        <h3>街貨比高於 50%，主動報價可以消失，價格更容易被供求扭曲</h3>
+        <p>街貨比是投資者持有數量除以已發行總量。高於 50% 時，產品不符合主動報價的街貨條件，差價擴大，也更容易被賣壓「壓價」或因供應短缺而遠離理論價。發行人在持有不多於 50%（街貨比 50% 或以上）時可申請增發。落盤前應先查港交所截至上一個交易日的未平倉量。</p>
       </li>
       <li>
         <div class="n">02 · 縮波幅</div>
@@ -240,7 +603,7 @@
       <li>
         <div class="n">03 · 價外與末日輪</div>
         <h3>極度價外或剩餘年期很短的窩輪，時間值耗損快，價格可以完全不跟正股</h3>
-        <p>時間值會逐漸遞減，並在到期時歸零；愈近到期，耗損愈快。價外窩輪幾乎沒有內在值。投委會建議避免俗稱「末日輪」的短年期產品：耗損快、波動大，價外時更經常不跟隨正股。到期若仍價外，便會損失全部投資金額。</p>
+        <p>時間值會逐漸遞減，並在到期時歸零；港交所指出，愈接近到期，時間值通常下跌得更快。價外窩輪幾乎沒有內在值。投委會建議避免俗稱「末日輪」的短年期產品：耗損快、波動大，價外時更經常不跟隨正股。到期若仍價外，便會損失全部投資金額。</p>
       </li>
       <li>
         <div class="n">04 · 收回距離</div>
@@ -255,7 +618,7 @@
     </ol>
 
     <header class="sh" id="faq">
-      <h2>六、常見問題<span>FAQ</span></h2>
+      <h2>十、常見問題<span>FAQ</span></h2>
     </header>
         <div class="faq" id="faq-list">
           <details>
@@ -272,7 +635,7 @@
           </details>
           <details>
             <summary>街貨比超過 50% 有咩問題？</summary>
-            <div class="ans"><p>街貨比（未平倉量）是投資者持有數量除以已發行總量，港交所網站會刊登截至上一個交易日的數字。發行人承諾提供主動報價的條件之一，是街貨比不多於 50%。一旦超過 50%，產品可能不再符合主動報價資格，買賣盤可以變疏、差價擴闊，價格更容易受供求左右而偏離理論價。發行人亦有權在街貨高於 50% 時申請增發，以紓緩供應短缺。牛熊證要獲主動報價，還須符合其他即時條件，例如正股現貨須距離收回價超過 2%、指數須超過 1%。</p></div>
+            <div class="ans"><p>街貨比（未平倉量）是某日收市後市場持有數量除以已發行總量，港交所網站會刊登截至上一個交易日的數字。發行人只承諾為街貨量 50% 或以下的產品提供主動報價。一旦高於 50%，產品便不符合主動報價的街貨條件，買賣盤可以變疏、差價擴闊，價格更容易受供求左右而偏離理論價。增發方面，發行人持有不多於 50%（即街貨比 50% 或以上）時才可申請增發，而且增發條款須與現有發行完全相同。牛熊證要獲主動報價，還須符合其他即時條件，例如正股現貨須距離收回價超過 2%、指數須超過 1%。</p></div>
           </details>
           <details>
             <summary>點解睇中方向都會輸錢？實際槓桿同槓桿比率有咩分別？</summary>
@@ -280,12 +643,53 @@
           </details>
           <details>
             <summary>買賣窩輪或牛熊證要唔要付印花稅？成交後先打靶會點？</summary>
-            <div class="ans"><p>不用付印花稅。港交所官方印花稅豁免名單（2026 年 12 月 1 日更新，證券名單截至 2026 年 11 月 30 日）列明，所有衍生權證及所有牛熊證均不須繳納香港印花稅；產品資料單亦寫明現時在港交所買賣的現金結算窩輪與牛熊證獲豁免。證監會交易徵費 0.0027%、會計及財務匯報局徵費 0.00015%、港交所交易費 0.00565% 以及券商佣金、平台費仍然適用，詳見「港股買賣交易費用全拆解」。另外，強制收回事件與停止買賣之間可能有短暫時差，即使經紀已確認成交，打靶後達成的交易仍可能被取消；接近收回價時應特別謹慎。</p></div>
+            <div class="ans"><p>不用付印花稅。港交所官方印花稅豁免名單（2026 年 12 月 22 日更新）列明，所有衍生權證、所有牛熊證及所有界內證均不須繳納香港印花稅；產品資料單亦寫明現時在港交所買賣的現金結算窩輪與牛熊證獲豁免。港交所交易費 0.00565%、證監會交易徵費 0.0027%、會計及財務匯報局徵費 0.00015%、結算費 0.0042%（2025 年 6 月 30 日起劃一收取，不設最低或最高金額），每邊合計 0.0127%，另加券商佣金、平台費，詳見「港股買賣交易費用全拆解」。另外，強制收回事件與停止買賣之間可能有短暫時差，即使經紀已確認成交，打靶後達成的交易仍可能被取消；接近收回價時應特別謹慎。</p></div>
+          </details>
+          <details>
+            <summary>牛熊證是甚麼？牛證同熊證有咩分別？</summary>
+            <div class="ans"><p>牛熊證（CBBC）是由發行人發行、在港交所上市的歐式現金結算結構性產品，追蹤股票或指數，並設有收回價；相關資產現貨觸及收回價便會被強制收回。牛證用來看好相關資產上升，收回價和行使價設在現貨之下；熊證用來看淡下跌，收回價和行使價設在現貨之上。牛證在現貨等於或低於收回價時打靶，熊證在現貨等於或高於收回價時打靶。</p></div>
+          </details>
+          <details>
+            <summary>牛熊證點玩？新手要先睇邊幾個數字？</summary>
+            <div class="ans"><p>牛熊證點玩，先看方向：看好用牛證，看淡用熊證。之後依次核對收回價與現貨的距離、屬 N 類還是 R 類、換股比率、槓桿比率與到期打和點，以及街貨比。收回價愈貼近現貨，槓桿通常愈高，打靶機會也愈大。本頁的收回距離、剩餘價值和槓桿計算機可用來逐項試算；這不是買賣建議。</p></div>
+          </details>
+          <details>
+            <summary>牛熊證收回價同現貨距離點計？幾遠先算安全？</summary>
+            <div class="ans"><p>收回距離 =｜現貨價 − 收回價｜，百分比 = 距離 ÷ 現貨價。例如恒指 26,000 點、牛證收回 25,500 點，距離 500 點，即 1.92%。沒有官方的「安全距離」，距離只描述現況，不能預測會否打靶。可參考的是主動報價距離條件：正股現貨須距離收回價超過 2%，指數須超過 1%；距離在此以內，產品可能沒有主動報價。</p></div>
+          </details>
+          <details>
+            <summary>牛熊證打和點點計？</summary>
+            <div class="ans"><p>到期打和點：牛證 = 行使價 + 牛熊證價 × 換股比率；熊證 = 行使價 − 牛熊證價 × 換股比率，這是由港交所溢價公式推出的結果。例如恒指牛證行使水平 25,300、價格 HK$0.085、換股比率 10,000，打和點 = 25,300 + 850 = 26,150。打和點以到期結算為準，未計買賣差價和交易成本；若中途打靶，結果改由剩餘價值決定。</p></div>
+          </details>
+          <details>
+            <summary>恒指牛熊證街貨比例同重貨區點睇？</summary>
+            <div class="ans"><p>街貨比 = 某日收市後市場持有數量 ÷ 已發行總量；港交所例子是 9,000 萬份 ÷ 1 億份 = 90%。「重貨區」是市場常用說法，指大量牛熊證的收回價集中在某些指數水平附近，並非港交所正式指標。看恒指牛熊證街貨時，可同時留意重貨區距離現貨幾遠、相關產品街貨比是否高於 50%，以及牛證與熊證街貨的相對比例；這些都不能單憑一項判斷指數走向。</p></div>
+          </details>
+          <details>
+            <summary>牛熊證會唔會喺開市前或收市競價被收回？</summary>
+            <div class="ans"><p>會。強制收回的觀察包括開市前時段和收市競價時段，即使牛熊證本身只在持續交易時段買賣。這兩個競價時段用來判斷的現貨價，是對盤前時段結束時計算的最終參考平衡價格（IEP）。開市前時段發生打靶，該時段的競價交易及對盤前時段結束後的人手交易均屬無效並會取消。</p></div>
+          </details>
+          <details>
+            <summary>窩輪價內、平價、價外點分？</summary>
+            <div class="ans"><p>按港交所定義，認購證價值狀況 =（相關資產價 − 行使價）÷ 相關資產價；認沽證 =（行使價 − 相關資產價）÷ 相關資產價。結果為正是價內，為負是價外，為零是平價。例如相關資產 400、認購證行使價 420，價值狀況 =（400 − 420）÷ 400 = −5%，屬價外 5%。窩輪主動報價的條件之一，是價值狀況介乎 20% 價內至 20% 價外。</p></div>
+          </details>
+          <details>
+            <summary>窩輪到期點結算？</summary>
+            <div class="ans"><p>現時港交所買賣的窩輪全部是歐式、以現金結算。單一股票窩輪的結算價，是到期日前（不包括到期日）五個交易日的平均收市價；本地指數窩輪則用同月到期相關指數期貨的最後結算價。到期時只有內在值，時間值為零；認購證到期仍價外，或認沽證到期仍價外，便沒有現金結算款項。現金結算款項不遲於到期日後第三個交收日支付。</p></div>
+          </details>
+          <details>
+            <summary>牛熊證同界內證有咩分別？</summary>
+            <div class="ans"><p>牛熊證設有收回價，觸及即提早終止，方向性較強；界內證沒有收回機制，到期時相關資產估值在上限與下限之間（包括上下限）支付固定 HK$1，在範圍外支付 HK$0.25。界內證不屬本篇教學範圍，這裡只作簡要區分；兩者在港交所印花稅豁免名單中均獲豁免。</p></div>
+          </details>
+          <details>
+            <summary>點樣查牛熊證有冇被收回？</summary>
+            <div class="ans"><p>可查看港交所的強制收回事件時間網頁，通常在事發後 45 分鐘內刊登；正式的強制收回時間以發行人在披露易發出的公告為準。打靶後牛熊證停止買賣且不會恢復，之後可按發行人公布的剩餘價值了解是否有派發。</p></div>
           </details>
         </div>
 
+
     <header class="sh" id="sources">
-      <h2>七、資料來源<span>Sources</span></h2>
+      <h2>十一、資料來源<span>Sources</span></h2>
     </header>
     <div class="table-wrap no-xscroll">
       <table class="table sources" id="sources-table">
@@ -299,43 +703,73 @@
         <tbody>
           <tr>
             <td class="cell-wrap"><a href="https://www.hkex.com.hk/Global/Exchange/FAQ/Products/Securities/CBBC/Product-Features?sc_lang=zh-HK" rel="noopener">港交所：牛熊證產品特點 FAQ</a></td>
-            <td class="cell-wrap">牛／熊機制、N 類與 R 類定義、到期派付。</td>
-            <td class="cell-wrap">2026-12-02 查閱</td>
+            <td class="cell-wrap">牛熊證定義、牛／熊機制、N 類與 R 類定義、到期派付。</td>
+            <td class="cell-wrap">2026-12-23 查閱</td>
           </tr>
           <tr>
             <td class="cell-wrap"><a href="https://www.hkex.com.hk/Global/Exchange/FAQ/Products/Securities/CBBC/Mandatory-Call-Events?sc_lang=zh-HK" rel="noopener">港交所：強制收回事件 FAQ</a></td>
-            <td class="cell-wrap">打靶定義（含開市前及收市競價）、觀察期如何分段、剩餘價值公式、打靶後成交可能被取消。</td>
-            <td class="cell-wrap">2026-12-02 查閱</td>
+            <td class="cell-wrap">打靶定義（含開市前及收市競價）、觀察期如何分段、剩餘價值公式、打靶後成交可能被取消、MCE 時間約 45 分鐘內刊登。</td>
+            <td class="cell-wrap">2026-12-23 查閱</td>
           </tr>
           <tr>
             <td class="cell-wrap"><a href="https://www.hkex.com.hk/Global/Exchange/FAQ/Products/Securities/CBBC/Liquidity-Provision/Active-Quote?sc_lang=zh-HK" rel="noopener">港交所：牛熊證主動報價 FAQ</a></td>
-            <td class="cell-wrap">街貨比 ≤50%、正股距離收回價 &gt;2%／指數 &gt;1%、覆蓋率 90% 與暫停上限。</td>
-            <td class="cell-wrap">2026-12-02 查閱</td>
+            <td class="cell-wrap">街貨比定義與 90% 例子、街貨 50% 或以下、正股距離收回價 &gt;2%／指數 &gt;1%、覆蓋率 90% 與暫停上限、街貨量對價格的影響。</td>
+            <td class="cell-wrap">2026-12-23 查閱</td>
           </tr>
           <tr>
             <td class="cell-wrap"><a href="https://www.hkex.com.hk/Global/Exchange/FAQ/Products/Securities/CBBC/Product-Pricing/Pricing-Parameters-and-Ratios?sc_lang=zh-HK" rel="noopener">港交所：牛熊證定價參數及比率 FAQ</a></td>
-            <td class="cell-wrap">換股比率、溢價、Delta、槓桿比率與實際槓桿在大多數情況下相若。</td>
-            <td class="cell-wrap">2026-12-02 查閱</td>
+            <td class="cell-wrap">理論價與財務費用、換股比率、溢價、Delta、槓桿比率與實際槓桿在大多數情況下相同、恒指牛熊證溢價以期貨估計價計算。</td>
+            <td class="cell-wrap">2026-12-23 查閱</td>
           </tr>
           <tr>
             <td class="cell-wrap"><a href="https://www.hkex.com.hk/Global/Exchange/FAQ/Products/Securities/DW?sc_lang=zh-HK" rel="noopener">港交所：衍生權證 FAQ</a> 及 <a href="https://www.hkex.com.hk/Global/Exchange/FAQ/Products/Securities/DW/Liquidity-Provision/Active-Quote?sc_lang=zh-HK" rel="noopener">主動報價</a></td>
-            <td class="cell-wrap">歐式現金結算、五個交易日平均收市價、街貨比、窩輪主動報價的 30 日及 20% 價內外條件、印花稅豁免表述。</td>
-            <td class="cell-wrap">2026-12-02 查閱</td>
+            <td class="cell-wrap">歐式現金結算、五個交易日平均收市價、指數窩輪結算價、最後交易日、價值狀況定義（除以相關資產價）、時間值、Delta、窩輪主動報價的 30 日及 20% 價內外條件。</td>
+            <td class="cell-wrap">2026-12-23 查閱</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Listing/Rules-and-Guidance/Other-Resources/Structured-Products/ProductSheet_CBBC_july.pdf" rel="noopener">Product Sheet: CBBC</a> 及 <a href="https://www.hkex.com.hk/-/media/HKEX-Market/Listing/Rules-and-Guidance/Other-Resources/Structured-Products/ProductSheet_DW_july.pdf" rel="noopener">Product Sheet: DW</a></td>
+            <td class="cell-wrap">年期、觀察期與剩餘價值計價、增發條件（發行人持有不多於 50%）、主動報價資格、窩輪及牛熊證發行條款。</td>
+            <td class="cell-wrap">2026 年 6 月 18 日更新</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Listing/Rules-and-Guidance/Other-Resources/Structured-Products/ProductSheet_IW_july.pdf" rel="noopener">Product Sheet: Inline Warrant</a></td>
+            <td class="cell-wrap">界內證到期範圍內支付 HK$1、範圍外支付 HK$0.25。</td>
+            <td class="cell-wrap">2026 年 6 月 18 日更新</td>
           </tr>
           <tr>
             <td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Products/Securities/Structured-Products/Product-Sheet/2025-Feb/HKEX_CBBC_infosheet_en.pdf" rel="noopener">HKEX CBBC Product Factsheet</a> 及 <a href="https://www.hkex.com.hk/-/media/HKEX-Market/Products/Securities/Structured-Products/Product-Sheet/2025-Feb/HKEX_DW_infosheet_en.pdf" rel="noopener">DW Factsheet</a></td>
-            <td class="cell-wrap">年期（牛熊證三個月至五年、窩輪六個月至五年）、財務費用、CTS 交易時段、POS／CAS 仍可打靶、英文簡稱編制、說明例子。</td>
+            <td class="cell-wrap">財務費用、CTS 交易時段、POS／CAS 仍可打靶、英文簡稱編制、R 類熊證剩餘價值說明例子、T+2／T+3。</td>
             <td class="cell-wrap">2025 年 2 月</td>
           </tr>
           <tr>
-            <td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Listing/Rules-and-Guidance/Other-Resources/Structured-Products/ProductSheet_CBBC_new.pdf" rel="noopener">Product Sheet: CBBC</a> 及 <a href="https://www.hkex.com.hk/-/media/HKEX-Market/Listing/Rules-and-Guidance/Other-Resources/Structured-Products/ProductSheet_DW.pdf" rel="noopener">Product Sheet: DW</a></td>
-            <td class="cell-wrap">發行人條款、觀察期與剩餘價值計價、增發及主動報價資格的技術條件。</td>
-            <td class="cell-wrap">2026-12-02 查閱</td>
+            <td class="cell-wrap"><a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0328/2025032802012.pdf" rel="noopener">發行人牛熊證上市文件（單一股票）</a> 及 <a href="https://www.citicswarrants.com/home/hkexdoc/en/CBBC/pdf/20241202151110.pdf" rel="noopener">發行人恒指牛熊證上市文件</a></td>
+            <td class="cell-wrap">財務費用公式（行使價 × funding rate × n ÷ 365 ÷ 換股比率）、開市前及收市競價以最終 IEP 判斷、指數牛熊證以現貨指數判斷打靶、剩餘價值交收日。</td>
+            <td class="cell-wrap">2025 年 3 月 28 日；2024 年 11 月 29 日推出</td>
           </tr>
           <tr>
             <td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Trading/Securities/Stamp-Duty-Reporting-and-Payment/Securities-exempt-from-stamp-duty/secstpduty.xlsx" rel="noopener">港交所印花稅豁免名單 secstpduty.xlsx</a></td>
             <td class="cell-wrap">衍生權證、牛熊證、界內證均標示 All，豁免香港印花稅。</td>
-            <td class="cell-wrap">名單更新 2026-12-01；證券截至 2026-11-30</td>
+            <td class="cell-wrap">名單更新 2026-12-22</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap"><a href="https://www.hkex.com.hk/Services/Rules-and-Forms-and-Fees/Fees/Securities-(Hong-Kong)/Trading/Transaction?sc_lang=en" rel="noopener">港交所交易費用頁</a></td>
+            <td class="cell-wrap">交易費 0.00565%、證監會徵費 0.0027%、會財局徵費 0.00015%。</td>
+            <td class="cell-wrap">2026-12-23 查閱</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap"><a href="/blog/hk-stock-trading-fees-guide/">港股買賣交易費用全拆解</a>（引用 HKSCC 通告 PT/SCS/CCASS/022/2025）</td>
+            <td class="cell-wrap">股票結算費自 2025-06-30 起為每邊 0.0042%，取消最低 HK$2 及最高 HK$100。</td>
+            <td class="cell-wrap">2025 年 5 月 29 日發出</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Services/Rules-and-Forms-and-Fees/Rules/SEHK/Securities/Rules/Sch_2_eng.pdf" rel="noopener">港交所交易規則第二附表（價位表）</a> 及 <a href="https://www.hkex.com.hk/Services/Trading/Securities/Overview/Trading-Mechanism/Reduction-of-Minimum-Spreads?sc_lang=en" rel="noopener">縮窄最低上落價位專頁</a></td>
+            <td class="cell-wrap">結構性產品屬第二附表 E 部；2025-08-04 及 2026-08-03 兩階段縮窄不包括結構性產品。</td>
+            <td class="cell-wrap">2026-12-23 查閱</td>
+          </tr>
+          <tr>
+            <td class="cell-wrap"><a href="https://www.hkexgroup.com/-/media/HKEX-Group-Site/ssd/Investor-Relations/Regulatory-Reports/documents/2026/260316ar_e.pdf" rel="noopener">港交所 2025 年年報</a>、<a href="https://www.hkexgroup.com/-/media/HKEX-Group-Site/ssd/Investor-Relations/Regulatory-Reports/documents/2026/260831IR_e.pdf" rel="noopener">2026 年中期報告</a> 及 <a href="https://www.hkex.com.hk/-/media/HKEX-Market/Products/Securities/Structured-Products-Newsletter/2026/202611/SPPerspective_202611_en.pdf" rel="noopener">結構性產品月刊</a></td>
+            <td class="cell-wrap">2025 年結構性產品平均每日成交額 HK$183 億、新上市 41,710 隻；2026 年上半年 HK$195 億；牛熊證佔結構性產品成交比例。</td>
+            <td class="cell-wrap">2026 年 3 月 16 日；2026 年 8 月 31 日；2026 年 11 月號</td>
           </tr>
           <tr>
             <td class="cell-wrap"><a href="https://www.ifec.org.hk/web/tc/investment/investment-products/warrants/index.page" rel="noopener">投委會：輪證教育專頁</a>、<a href="https://www.ifec.org.hk/web/tc/investment/investment-products/warrants/call-vs-put.page" rel="noopener">認購與認沽</a>、<a href="https://www.ifec.org.hk/web/tc/investment/investment-products/warrants/warrant-price-move-diff-from-underlying.page" rel="noopener">為何輪價不跟相關資產走</a>、<a href="https://www.ifec.org.hk/web/tc/investment/investment-products/warrants/bull-vs-bear-contracts.page" rel="noopener">牛證與熊證</a></td>
@@ -345,13 +779,12 @@
           <tr>
             <td class="cell-wrap"><a href="https://www.hkex.com.hk/-/media/HKEX-Market/Listing/Rules-and-Guidance/Other-Resources/Structured-Products/SP_FAQ_Products.pdf" rel="noopener">港交所結構性產品 FAQ（發行人）</a></td>
             <td class="cell-wrap">R 類剩餘價值應向上取整，不可向下捨去。</td>
-            <td class="cell-wrap">2024 年 5 月首次刊發</td>
+            <td class="cell-wrap">2026 年 6 月（2024 年 5 月首次刊發）</td>
           </tr>
         </tbody>
       </table>
     </div>
-    <p class="calc-hint">文內數字與規則均來自上表官方來源，並於 2026 年 12 月 2 日（香港時間）核對。產品條款會隨個別系列上市文件和交易所不時更新，落盤前請再查最新版本。</p>
-
+    <p class="calc-hint">文內數字與規則均來自上表官方來源，並於 2026 年 12 月 23 日（香港時間）重新核對。產品條款會隨個別系列上市文件和交易所不時更新，落盤前請再查最新版本。</p>
 
 <div class="nl-slot">
       <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
