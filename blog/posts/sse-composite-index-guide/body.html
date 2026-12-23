@@ -1,0 +1,381 @@
+<style>
+/* SSE Composite guide: worked-example and list styles (page-specific) */
+  .hk-playbook .sh[id], .hk-playbook section[id] { scroll-margin-top: 84px; }
+  .hk-playbook .worked { margin: 4px 0 14px; padding: 12px 16px; border-left: 3px solid #111; background: var(--bg-2); max-width: var(--measure); }
+  .hk-playbook .worked-k { font: 700 10.5px/1.3 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  .hk-playbook .worked ol { margin: 0; padding-left: 20px; }
+  .hk-playbook .worked li { font-size: 14px; line-height: 1.65; margin: 0 0 4px; }
+  .hk-playbook .steps-list { max-width: var(--measure); margin: 4px 0 16px; padding-left: 22px; }
+  .hk-playbook .steps-list li { line-height: 1.7; margin: 0 0 6px; }
+  .hk-playbook .steps-list a, .hk-playbook .worked a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+  .hk-playbook .formula { overflow-wrap: anywhere; }
+  @media (min-width: 701px) { .timeline::before, .hk-playbook .timeline::before { top: 52.5px; } }
+</style>
+<div class="hk-playbook">
+<nav class="crumbs" aria-label="麵包屑">
+      <a href="/">首頁</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog/">Blog</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">上證綜合指數</span>
+    </nav>
+    <header class="hero">
+      <p class="kicker">Blog · A 股指數 · 上證綜合指數／上證綜指／000001</p>
+      <h1>上證綜合指數（上證綜指）點樣計？總市值加權、2020 改革同「3000點」盲點全解</h1>
+      <p class="lede">上證綜合指數（簡稱上證指數、上證綜指，代碼 000001）是 A 股市場第一條股票指數，由上海證券交易所上市、符合條件的全部股票與存托憑證組成，按總股本計算總市值加權。本文根據上交所與中證指數公司的官方編製方案，拆解指數點樣計、2020 年改革改咗咩、2026 年 10 月新增的 15% 權重上限，再對比滬深300，解釋單看「3000點」有咩盲點。</p>
+      <p class="byline">News Chart · 2026 年 12 月 23 日整理 · 編製方案為上交所 2026 年 10 月版；權重與行業分布截至中證指數官方指數單張 2026 年 11 月 30 日；成分股名單日期 2026 年 12 月 23 日</p>
+    </header>
+    <div class="kpi-strip" role="group" aria-label="本篇重點數字">
+      <div class="kpi"><div class="kpi-val">2,248<span class="u">隻</span></div><div class="kpi-lab">官方成分股名單（2026-12-23）：主板 A 股 1,622、科創板 585、存托憑證 1、B 股 40</div></div>
+      <div class="kpi"><div class="kpi-val">總市值<span class="u">加權</span></div><div class="kpi-lab">按發行股本（總股本）計算，不是自由流通市值；2026-10-26 起每隻樣本權重上限 15%</div></div>
+      <div class="kpi"><div class="kpi-val">1990<span class="u">.12.19</span></div><div class="kpi-lab">基日，基點 100；1991 年 7 月 15 日正式發布</div></div>
+      <div class="kpi"><div class="kpi-val">4.28<span class="u">%</span></div><div class="kpi-lab">最大權重股長鑫科技（688825），前 10 大合計 26.70%（截至 2026-11-30）</div></div>
+    </div>
+    <nav class="secnav" aria-label="本文章節">
+      <ul>
+        <li><a href="#tldr">摘要<span class="e">TL;DR</span></a></li>
+        <li><a href="#basics">指數係咩<span class="e">Basics</span></a></li>
+        <li><a href="#calc">點樣計<span class="e">Method</span></a></li>
+        <li><a href="#scope">成分股範圍<span class="e">Scope</span></a></li>
+        <li><a href="#reform">2020 改革<span class="e">Reform</span></a></li>
+        <li><a href="#cap">2026 上限<span class="e">15% Cap</span></a></li>
+        <li><a href="#compare">對比滬深300<span class="e">Compare</span></a></li>
+        <li><a href="#blind-spot">3000點盲點<span class="e">Blind spot</span></a></li>
+        <li><a href="#fun-facts">冷知識<span class="e">Facts</span></a></li>
+        <li><a href="#pitfalls">常見誤區<span class="e">Pitfalls</span></a></li>
+        <li><a href="#faq">常見問題<span class="e">FAQ</span></a></li>
+        <li><a href="#sources">資料來源<span class="e">Sources</span></a></li>
+      </ul>
+    </nav>
+
+    <section class="tldr" id="tldr">
+      <div class="tldr-in">
+        <p class="k">重點摘要</p>
+        <p>上證綜合指數不是「揀龍頭」的指數，而是把滬市符合條件的股票幾乎全部放進去：主板 A 股、科創板、紅籌企業存托憑證，連 B 股都計。權重按<strong>總股本</strong>計算，即股價乘以發行股本，國有股、限售股等未流通股份也計入，這一點與按自由流通市值加權的<a href="/blog/csi-300-constituents-weights/">滬深300</a>不同。</p>
+        <p>規則近年改過兩次。2020 年 7 月 22 日起，指數剔除 ST、*ST 風險警示股，新股由上市第 11 個交易日改為一般上市滿一年才計入，科創板證券亦納入。2026 年 10 月 26 日起，再新增每隻樣本權重不超過 15% 的上限，並把風險警示股的剔除時間改為按「宣布」月份計算。</p>
+        <p>至於「3000點」：上證綜指是價格指數，派息除息時會自然回落；加上總股本加權和樣本範圍多次改變，單看點位高低，很難判斷整個 A 股市場是貴還是平。</p>
+      </div>
+    </section>
+
+    <header class="sh" id="basics">
+      <h2>一、上證綜合指數係咩？<span>What is the SSE Composite</span></h2>
+    </header>
+    <div class="prose">
+      <p>上證綜合指數由上海證券交易所與中證指數有限公司編製，官方定位是反映上海證券交易所上市公司的整體表現。基日是 1990 年 12 月 19 日，基點 100，1991 年 7 月 15 日正式發布，是 A 股市場第一條股票指數。行情軟件常見的代碼有 000001、000001.SS，彭博代碼 SHCOMP，路透代碼 .SSEC。</p>
+      <p>它屬於「綜合指數」：不是按市值排名揀出固定數目的股票，而是以樣本空間內全部合資格證券作樣本。因此樣本數目會隨上市、退市和風險警示變動，中證指數官方指數單張把調樣頻率列為「非定期」。截至 2026 年 11 月 30 日，官方單張列明樣本 2,239 隻；中證指數官方成分股名單（日期 2026 年 12 月 23 日）則有 2,248 隻。</p>
+    </div>
+
+    <header class="sh" id="calc">
+      <h2>二、上證指數計算方法：總市值加權點運作<span>Calculation</span></h2>
+    </header>
+    <div class="prose">
+      <p>上交所現行編製方案（2026 年 10 月版）列出的公式是：</p>
+    </div>
+    <div class="formula" role="note">
+      <span class="k">上證綜合指數計算公式 · 上交所編製方案（2026 年 10 月版）</span>
+      指數 = 當前調整總市值 ÷ 除數 × 基點<br>
+      當前調整總市值 = Σ（證券價格 × 發行股本 × 權重因子）
+    </div>
+    <div class="prose">
+      <p>關鍵在「發行股本」，即總股本。一間公司無論有幾多股份是國有股、限售股或大股東長期持有，全部股本都會乘入市值。所以大型國企即使大部分股份不在市場流通，在上證綜指的權重仍然可以很大。滬深300 則先計算自由流通量，再按「分級靠檔」調整計算用股本，兩者反映的市場結構並不一樣。</p>
+      <p>權重因子是 2026 年 10 月新增的部分，數值介乎 0 至 1，作用是令每隻樣本的權重不超過 15%。沒有觸及上限時，可以理解為按總市值比例分配權重。</p>
+      <p>除數的作用是保持指數連續。中證指數的股票指數計算規則指出，樣本變動、股本變動或市值出現非交易因素變動時，會修正除數，令指數不會因為新股計入、增發或拆股而跳升或跳跌。但<strong>現金分紅例外</strong>：價格指數在成分股除息時不修正除數，指數會隨股價除息自然回落。</p>
+      <p>B 股方面，滬市 B 股以美元報價。計算規則列明，上證綜合指數樣本中的 B 股價格，按中國外匯交易中心每週最後一個交易日的人民幣對美元中間價折算成人民幣，才計入指數。</p>
+    </div>
+    <div class="worked" id="worked-example">
+      <p class="worked-k">簡化例子 · 假設數字，只用來說明總市值加權</p>
+      <ol>
+        <li>假設指數只有三隻股票：A 股價 10 元、總股本 100 億股；B 股價 20 元、總股本 10 億股；C 股價 5 元、總股本 20 億股。</li>
+        <li>總市值：A = 1,000 億元，B = 200 億元，C = 100 億元，合計 1,300 億元。</li>
+        <li>權重：A 約 76.9%，B 約 15.4%，C 約 7.7%。A 股價只是 B 的一半，但因為總股本大 10 倍，權重反而最大。</li>
+        <li>如果 A 有八成股份不在市場流通，自由流通市值加權的指數會大幅降低 A 的權重；總市值加權則不會。</li>
+        <li>若按 2026 年 10 月起的 15% 上限，A 的權重會被壓至 15%，但實際指數中最大權重股只有 4.28%（截至 2026-11-30），上限暫時沒有約束力。</li>
+      </ol>
+    </div>
+
+    <header class="sh" id="scope">
+      <h2>三、成分股範圍：主板、科創板、B 股都計<span>Constituent scope</span></h2>
+    </header>
+    <div class="prose">
+      <p>編製方案寫明，樣本空間包括在上交所上市、符合條件的全部股票，以及紅籌企業發行的存托憑證，條件是不屬 ST、*ST 證券；樣本空間內的全部證券都是樣本。換言之，上證綜指不只是主板 A 股指數。</p>
+    </div>
+    <div class="table-wrap no-xscroll">
+      <table class="table">
+        <thead>
+          <tr>
+            <th class="cell-wrap">類別</th>
+            <th class="cell-wrap">代碼開頭</th>
+            <th class="cell-wrap">數目（隻）</th>
+            <th class="cell-wrap">說明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-wrap">主板 A 股</td><td class="cell-wrap">600／601／603／605</td><td class="cell-wrap">1,622</td><td class="cell-wrap">705 + 220 + 587 + 110</td></tr>
+          <tr><td class="cell-wrap">科創板</td><td class="cell-wrap">688</td><td class="cell-wrap">585</td><td class="cell-wrap">2020 年 7 月 22 日改革後按新規則納入</td></tr>
+          <tr><td class="cell-wrap">存托憑證</td><td class="cell-wrap">689</td><td class="cell-wrap">1</td><td class="cell-wrap">九號公司（689009）</td></tr>
+          <tr><td class="cell-wrap">B 股</td><td class="cell-wrap">900</td><td class="cell-wrap">40</td><td class="cell-wrap">以美元報價，按每週中間價折算人民幣</td></tr>
+          <tr><td class="cell-wrap"><strong>合計</strong></td><td class="cell-wrap">—</td><td class="cell-wrap"><strong>2,248</strong></td><td class="cell-wrap">中證指數官方成分股名單，日期 2026-12-23</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">按中證指數官方成分股名單（日期 2026 年 12 月 23 日）逐隻按代碼分類統計。名單中有 3 隻簡稱帶 ST 或 *ST（ST百傲、ST國晟、*ST晶華），都在 2026 年 12 月才被實施風險警示；按規則要到其後月份的第二個星期五之後才剔除，所以仍在名單上。</p>
+
+    <div class="prose">
+      <p>行業方面，截至 2026 年 11 月 30 日的官方指數單張顯示，金融是最大行業，佔 25.3%，其次是信息技術 19.0% 和工業 16.3%。</p>
+    </div>
+    <div class="table-wrap no-xscroll">
+      <table class="table">
+        <thead>
+          <tr><th class="cell-wrap">排名</th><th class="cell-wrap">代碼</th><th class="cell-wrap">名稱</th><th class="cell-wrap">行業</th><th class="cell-wrap">權重</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-wrap">1</td><td class="cell-wrap">688825</td><td class="cell-wrap">長鑫科技</td><td class="cell-wrap">信息技術</td><td class="cell-wrap">4.28%</td></tr>
+          <tr><td class="cell-wrap">2</td><td class="cell-wrap">601288</td><td class="cell-wrap">農業銀行</td><td class="cell-wrap">金融</td><td class="cell-wrap">3.94%</td></tr>
+          <tr><td class="cell-wrap">3</td><td class="cell-wrap">601398</td><td class="cell-wrap">工商銀行</td><td class="cell-wrap">金融</td><td class="cell-wrap">3.90%</td></tr>
+          <tr><td class="cell-wrap">4</td><td class="cell-wrap">601857</td><td class="cell-wrap">中國石油</td><td class="cell-wrap">能源</td><td class="cell-wrap">3.23%</td></tr>
+          <tr><td class="cell-wrap">5</td><td class="cell-wrap">600519</td><td class="cell-wrap">貴州茅台</td><td class="cell-wrap">主要消費</td><td class="cell-wrap">2.94%</td></tr>
+          <tr><td class="cell-wrap">6</td><td class="cell-wrap">601988</td><td class="cell-wrap">中國銀行</td><td class="cell-wrap">金融</td><td class="cell-wrap">2.80%</td></tr>
+          <tr><td class="cell-wrap">7</td><td class="cell-wrap">601088</td><td class="cell-wrap">中國神華</td><td class="cell-wrap">能源</td><td class="cell-wrap">1.48%</td></tr>
+          <tr><td class="cell-wrap">8</td><td class="cell-wrap">601138</td><td class="cell-wrap">工業富聯</td><td class="cell-wrap">信息技術</td><td class="cell-wrap">1.46%</td></tr>
+          <tr><td class="cell-wrap">9</td><td class="cell-wrap">600036</td><td class="cell-wrap">招商銀行</td><td class="cell-wrap">金融</td><td class="cell-wrap">1.39%</td></tr>
+          <tr><td class="cell-wrap">10</td><td class="cell-wrap">601628</td><td class="cell-wrap">中國人壽</td><td class="cell-wrap">金融</td><td class="cell-wrap">1.28%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">十大權重股來自中證指數官方上證指數單張，截至 2026 年 11 月 30 日；名稱已轉為繁體。前 10 大合計 26.70%，其中 5 隻屬金融業，合計 13.31%。</p>
+
+    <header class="sh" id="reform">
+      <h2>四、2020 年改革：剔除 ST、延遲新股、納入科創板<span>2020 revision</span></h2>
+    </header>
+    <div class="prose">
+      <p>上交所與中證指數公司在 2020 年 6 月 19 日公布修訂上證綜合指數編製方案，2020 年 7 月 22 日起實施。官方答記者問指出，上證綜指的核心編製方法多年未變，市場一直有「未能充分反映市場結構變化」的意見，所以啟動修訂。修訂有三項：</p>
+    </div>
+    <ol class="steps-list">
+      <li><strong>剔除風險警示股：</strong>樣本被實施風險警示（ST、*ST），從被實施風險警示次月第二個星期五的下一交易日起剔除；撤銷風險警示的證券，從撤銷次月第二個星期五的下一交易日起計入。官方指截至 2020 年 5 月底，樣本中有 85 隻風險警示股，合計權重 0.6%。</li>
+      <li><strong>延遲新股計入：</strong>舊做法是上市第 11 個交易日計入。修訂後，上市以來日均總市值排名滬市前 10 位的新上市證券，上市滿三個月後計入；其他新上市證券要上市滿一年後才計入。官方解釋，2014 年至 2019 年滬市新股上市後平均連續漲停 9 天，以漲停價計入不利指數反映真實表現。</li>
+      <li><strong>納入科創板與紅籌存托憑證：</strong>科創板上市證券及上交所上市紅籌企業發行的存托憑證，按修訂後的方案計入上證綜合指數。</li>
+    </ol>
+    <div class="prose">
+      <p>官方同時說明，修訂以「無縫銜接」方式實施：生效日點位與前一交易日收盤點位連接，生效日實時點位按前一交易日收盤點位及樣本當日升跌計算。所以改革不會在走勢圖上留下跳空，但改革前後的樣本籃子已經不同。</p>
+    </div>
+
+    <header class="sh" id="cap">
+      <h2>五、2026 年 10 月再修訂：15% 單一樣本權重上限<span>2026 revision</span></h2>
+    </header>
+    <div class="prose">
+      <p>上交所與中證指數公司在 2026 年 9 月 24 日宣布修訂上證系列綜合指數編製方案，2026 年 10 月 26 日實施。修訂涉及上證綜合指數（000001）、上證A股指數（000002）、上證流通指數（000090）和科創綜指（000680），內容有兩項：</p>
+      <ul class="steps-list">
+        <li>新增權重上限規則，每隻樣本權重不超過 15%。</li>
+        <li>風險警示證券的剔除時間，由「被實施風險警示措施次月」改為「宣布風險警示次月」的第二個星期五的下一交易日。</li>
+      </ul>
+      <p>按現行編製方案，權重因子在每月第二個星期五之後的下一個交易日調整；如果新納入的樣本權重超過 15%，也會調整。截至 2026 年 11 月 30 日，上證綜指最大權重股長鑫科技為 4.28%，距離 15% 仍遠，所以上限目前未有實際影響權重分布。</p>
+    </div>
+
+    <header class="sh" id="timeline">
+      <h2>六、上證綜指大事年表<span>Timeline</span></h2>
+    </header>
+    <ol class="timeline">
+      <li><span class="yr">1990.12</span><span class="cap">基日 12 月 19 日<br>基點 100</span></li>
+      <li><span class="yr">1991.07</span><span class="cap">7 月 15 日發布<br>A 股首條股指</span></li>
+      <li><span class="yr">2019.07</span><span class="cap">科創板首批上市<br>當時未計入綜指</span></li>
+      <li><span class="yr">2020.07</span><span class="cap">7 月 22 日改革<br>剔 ST、延遲新股</span></li>
+      <li><span class="yr">2026.09</span><span class="cap">9 月 24 日公布<br>15% 權重上限</span></li>
+      <li><span class="yr">2026.10</span><span class="cap">10 月 26 日實施<br>新編製方案</span></li>
+    </ol>
+
+    <header class="sh" id="compare">
+      <h2>七、上證 vs 滬深300：範圍、加權與樣本數<span>SSE Composite vs CSI 300</span></h2>
+    </header>
+    <div class="prose">
+      <p>上證綜指和滬深300 都常被稱為「A 股大市」，但兩者設計不同：前者求「全」，後者求「代表性」。以下按官方編製方案和 2026 年 11 月 30 日官方指數單張比較。</p>
+    </div>
+    <div class="table-wrap no-xscroll">
+      <table class="table">
+        <thead>
+          <tr><th class="cell-wrap">項目</th><th class="cell-wrap">上證綜合指數（000001）</th><th class="cell-wrap">滬深300（000300）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-wrap">編製機構</td><td class="cell-wrap">上海證券交易所、中證指數有限公司</td><td class="cell-wrap">中證指數有限公司</td></tr>
+          <tr><td class="cell-wrap">市場範圍</td><td class="cell-wrap">只限上海證券交易所</td><td class="cell-wrap">上海及深圳證券交易所</td></tr>
+          <tr><td class="cell-wrap">樣本</td><td class="cell-wrap">符合條件的全部股票與紅籌存托憑證，包括科創板和 B 股</td><td class="cell-wrap">規模大、流動性好的 300 隻 A 股，不包括 B 股</td></tr>
+          <tr><td class="cell-wrap">樣本數目</td><td class="cell-wrap">2,239 隻（單張 2026-11-30）；名單 2,248 隻（2026-12-23）</td><td class="cell-wrap">固定 300 隻</td></tr>
+          <tr><td class="cell-wrap">加權方法</td><td class="cell-wrap">總股本計總市值加權</td><td class="cell-wrap">自由流通市值加權，經分級靠檔調整</td></tr>
+          <tr><td class="cell-wrap">單一樣本上限</td><td class="cell-wrap">15%（2026-10-26 起）</td><td class="cell-wrap">編製方案沒有單股上限</td></tr>
+          <tr><td class="cell-wrap">樣本調整</td><td class="cell-wrap">非定期；新股一般上市滿一年計入</td><td class="cell-wrap">每半年定期調整</td></tr>
+          <tr><td class="cell-wrap">基日／基點</td><td class="cell-wrap">1990-12-19／100</td><td class="cell-wrap">2004-12-31／1,000</td></tr>
+          <tr><td class="cell-wrap">發布日期</td><td class="cell-wrap">1991-07-15</td><td class="cell-wrap">2005-04-08</td></tr>
+          <tr><td class="cell-wrap">第一大權重股</td><td class="cell-wrap">長鑫科技 4.28%（2026-11-30）</td><td class="cell-wrap">貴州茅台 3.91%（2026-11-30）</td></tr>
+          <tr><td class="cell-wrap">前 10 大合計</td><td class="cell-wrap">26.70%（2026-11-30）</td><td class="cell-wrap">22.13%（2026-11-30）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">上證綜指資料來自上交所 2026 年 10 月版編製方案及中證指數官方單張（2026-11-30）。滬深300 資料來自中證指數 2023 年 9 月編製方案及官方單張（2026-11-30）；前 10 大合計按單張十大權重股相加。</p>
+    <div class="prose">
+      <p>實際意義是：滬深300 同時包含深圳市場的大型股，例如官方單張十大權重股中的中際旭創、寧德時代和美的集團，上證綜指則完全沒有深市股票。相反，上證綜指包含大量中小型滬市股票和科創板股票。想看滬深300 的完整成分股與權重，可讀<a href="/blog/csi-300-constituents-weights/">滬深300指數成分股與權重拆解</a>；只集中 50 隻大型 A 股、並有新加坡夜市期貨的基準，可讀<a href="/blog/ftse-china-a50-constituents-weights/">富時中國A50指數成分股與權重拆解</a>。</p>
+    </div>
+
+    <header class="sh" id="blind-spot">
+      <h2>八、「3000點」盲點：點位唔等於估值<span>The 3,000-point blind spot</span></h2>
+    </header>
+    <div class="prose">
+      <p>「3000點」在市場上常被視為上證綜指的心理關口。但指數點位只是相對基點的累積變化，本身不代表貴或平。單看「3000點」容易忽略以下幾點：</p>
+    </div>
+    <ol class="steps-list">
+      <li><strong>價格指數不計股息。</strong>成分股除息時，價格指數除數不修正，指數自然回落。官方單張列出上證綜指股息率 2.46%（截至 2026-11-30）。長期而言，價格指數會低於把股息再投資的全收益指數（000888）。</li>
+      <li><strong>總股本加權放大大型國企。</strong>未流通或限售股份也計入權重，指數較受總股本大的公司影響。截至 2026 年 11 月 30 日，金融業佔 25.3%，十大權重股中有 5 隻屬金融業。</li>
+      <li><strong>樣本籃子會變。</strong>2020 年改革剔除風險警示股、延遲新股計入並納入科創板，2026 年再加入 15% 上限。修訂以無縫銜接方式實施，點位連續，但同一個點位在不同時期代表的股票組合並不相同。</li>
+      <li><strong>只反映滬市。</strong>上證綜指不含深圳市場，深市的創業板大型股不會出現在指數內。</li>
+    </ol>
+    <div class="prose">
+      <p>所以判斷 A 股整體狀況時，較穩陣的做法是同時看滬深300 等其他基準、指數估值（官方單張列出上證綜指滾動市盈率 14.7、市淨率 1.37，截至 2026-11-30）和含息回報，而不是只盯住一個整數點位。</p>
+    </div>
+
+    <header class="sh" id="fun-facts">
+      <h2>九、上證綜指冷知識<span>Fun facts</span></h2>
+    </header>
+    <div class="fact-grid">
+      <article class="fact-card">
+        <p class="fact-stat">40 隻 B 股</p>
+        <h3>美元報價的 B 股，都計入以人民幣計算的上證綜指</h3>
+        <p>上證綜指樣本包括滬市 B 股，官方名單（2026-12-23）有 40 隻，代碼以 900 開頭。B 股以美元交易，但指數以人民幣計算，所以中證指數計算規則規定，B 股價格按中國外匯交易中心每週最後一個交易日的人民幣對美元中間價折算成人民幣後才計入。由於 B 股市值細，對指數影響有限，但這說明上證綜指並非純 A 股指數。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">除息自然回落</p>
+        <h3>成分股派息，上證綜指會跌，但不是因為有人沽貨</h3>
+        <p>股票除息當日，股價會扣減股息。中證指數計算規則列明，樣本現金分紅時，價格指數的除數不予修正，任其自然回落。所以上證綜指在大型成分股集中除息的日子，即使沒有真正的賣壓，也可能錄得下跌。想看包括股息再投資的回報，要看全收益指數 000888。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">第 11 日 → 1 年</p>
+        <h3>新股以前上市第 11 個交易日就計入，現在一般要等一年</h3>
+        <p>2020 年改革前，新股在上市第 11 個交易日計入上證綜指。官方指出，2014 年至 2019 年滬市新股上市後平均連續漲停 9 天，以漲停價計入會令指數偏離真實表現。改革後，一般新股要上市滿一年才計入；只有上市以來日均總市值排名滬市前 10 位的大市值新股，才可在上市滿三個月後計入。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">無縫銜接</p>
+        <h3>2020 年改革冇令指數跳空，但前後籃子已經唔同</h3>
+        <p>指數成分或計算方式改變時，編製機構會修正除數，令改變生效前後的點位連接起來。上交所說明，2020 年修訂以無縫銜接方式實施，生效日點位與前一交易日收盤點位連接。因此走勢圖上看不到改革痕跡，但改革後剔除了風險警示股、延遲了新股計入，並加入科創板，樣本結構已經改變。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">ST 延遲剔除</p>
+        <h3>股票被 ST，不會即日被剔出上證綜指</h3>
+        <p>按 2026 年 10 月版編製方案，被實施風險警示的樣本，要到宣布風險警示月份之後那一個月的第二個星期五的下一交易日才剔除。官方名單（2026-12-23）仍有 3 隻簡稱帶 ST 或 *ST，它們都在 2026 年 12 月才被實施風險警示，正正反映這段緩衝期。撤銷風險警示的合資格證券，同樣要等到其後月份的第二個星期五之後才重新計入。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">15% 上限</p>
+        <h3>上證綜指而家有單股上限，但暫時冇股票接近</h3>
+        <p>2026 年 10 月 26 日起，上證綜指每隻樣本權重上限為 15%，透過介乎 0 至 1 的權重因子實現，並在每月第二個星期五之後的下一個交易日調整。截至 2026 年 11 月 30 日，最大權重股長鑫科技只佔 4.28%，所以上限目前沒有實際約束，屬預防集中風險的規則。</p>
+      </article>
+    </div>
+    <p class="caption">冷知識依據上交所 2026 年 10 月版編製方案、2020 年 6 月 19 日修訂公告與答記者問、2026 年 9 月 24 日修訂公告、中證指數股票指數計算規則，以及中證指數官方單張（2026-11-30）和成分股名單（2026-12-23）。</p>
+
+    <header class="sh" id="pitfalls">
+      <h2>十、睇上證綜指常見誤區<span>Common pitfalls</span></h2>
+    </header>
+    <ol class="pitfalls">
+      <li>
+        <div class="n">01 · 範圍</div>
+        <h3>以為上證綜指代表全部 A 股</h3>
+        <p>上證綜指只包括上海證券交易所的證券，不含深圳市場。要看滬深兩市大型股的整體表現，可參考滬深300。</p>
+      </li>
+      <li>
+        <div class="n">02 · 加權</div>
+        <h3>以為上證綜指按自由流通市值加權</h3>
+        <p>編製方案用的是發行股本，即總股本。未流通或限售股份也計入權重，與滬深300 的自由流通加權不同。</p>
+      </li>
+      <li>
+        <div class="n">03 · 點位</div>
+        <h3>用「3000點」判斷市場貴平</h3>
+        <p>點位是價格指數的累積變化，受除息、總股本加權和樣本變動影響，不等於估值。應同時參考市盈率、市淨率和含息回報。</p>
+      </li>
+      <li>
+        <div class="n">04 · 新股</div>
+        <h3>以為新上市大熱股即時計入指數</h3>
+        <p>2020 年改革後，一般新股要上市滿一年才計入；只有日均總市值排名滬市前 10 位的新股，才可在上市滿三個月後計入。</p>
+      </li>
+      <li>
+        <div class="n">05 · 回報</div>
+        <h3>把上證綜指升跌當成含息總回報</h3>
+        <p>上證綜指是價格指數，派息不會計入。比較長期回報時，應留意全收益指數 000888 的分別。</p>
+      </li>
+    </ol>
+
+    <header class="sh" id="faq">
+      <h2>十一、常見問題<span>FAQ</span></h2>
+    </header>
+    <div class="faq" id="faq-list">
+          <details>
+            <summary>上證綜合指數點樣計？係咪總市值加權？</summary>
+            <div class="ans"><p>是。按上交所現行編製方案（2026 年 10 月版），指數 = 當前調整總市值 ÷ 除數 × 基點；調整總市值 = Σ（股價 × 發行股本 × 權重因子），即按總股本計算的總市值加權，而不是自由流通市值加權。2026 年 10 月 26 日起加入權重因子，數值介乎 0 至 1，令每隻樣本權重不超過 15%。權重因子在每月第二個星期五之後的下一個交易日調整，或在新納入樣本權重超過 15% 時調整。</p></div>
+          </details>
+          <details>
+            <summary>上證綜合指數包括邊啲股票？包唔包 B 股同科創板？</summary>
+            <div class="ans"><p>樣本空間是在上海證券交易所上市、符合條件的全部股票，以及紅籌企業發行的存托憑證，條件是不屬 ST、*ST 證券；樣本空間內全部證券都是樣本。因此除主板 A 股外，亦包括科創板和滬市 B 股。中證指數官方成分股名單（日期 2026 年 12 月 23 日）共 2,248 隻：主板 A 股 1,622 隻、科創板 585 隻、存托憑證 1 隻、B 股 40 隻。B 股以美元報價，計算指數時按中國外匯交易中心每週最後一個交易日的人民幣對美元中間價折算成人民幣。</p></div>
+          </details>
+          <details>
+            <summary>2020 年上證綜指改革改咗啲咩？</summary>
+            <div class="ans"><p>上交所與中證指數公司於 2020 年 6 月 19 日公布，自 2020 年 7 月 22 日起修訂編製方案，主要有三項：一、被實施風險警示的樣本，從被實施風險警示次月第二個星期五的下一交易日起剔除，撤銷風險警示的證券則在撤銷次月第二個星期五的下一交易日起計入；二、上市以來日均總市值排名滬市前 10 位的新上市證券，上市滿三個月後計入，其他新上市證券上市滿一年後才計入，取代舊有的上市第 11 個交易日計入；三、科創板上市證券及上交所上市紅籌企業發行的存托憑證，按修訂後方案計入。修訂以無縫銜接方式實施，生效日點位與前一交易日收盤點位連接。</p></div>
+          </details>
+          <details>
+            <summary>2026 年 10 月上證綜指又改咗咩？</summary>
+            <div class="ans"><p>上交所與中證指數公司於 2026 年 9 月 24 日宣布修訂上證系列綜合指數編製方案，並於 2026 年 10 月 26 日實施。修訂有兩項：一、新增單一樣本權重上限 15%；二、風險警示證券的剔除時間，由「被實施風險警示措施次月」改為「宣布風險警示次月」的第二個星期五的下一交易日。涉及的指數包括上證綜合指數（000001）、上證A股指數（000002）、上證流通指數（000090）及科創綜指（000680）。截至 2026 年 11 月 30 日，上證綜指最大權重股長鑫科技為 4.28%，距離 15% 上限仍遠。</p></div>
+          </details>
+          <details>
+            <summary>上證綜指同滬深300有咩分別？</summary>
+            <div class="ans"><p>上證綜指只涵蓋滬市，樣本是符合條件的全部滬市股票與存托憑證（2026 年 12 月 23 日名單共 2,248 隻），按總股本計總市值加權，2026 年 10 月 26 日起設 15% 單一樣本上限，樣本調整屬非定期。滬深300 由中證指數公司編製，從滬深兩市挑選 300 隻規模大、流動性好的 A 股，按自由流通市值並經分級靠檔加權，每半年定期調整。截至 2026 年 11 月 30 日，上證綜指第一大權重股是長鑫科技 4.28%，金融業佔 25.3%；滬深300 第一大是貴州茅台 3.91%。滬深300 的成分股與權重細節，可參閱本站滬深300 專文。</p></div>
+          </details>
+          <details>
+            <summary>點解話上證綜指「3000點」有盲點？</summary>
+            <div class="ans"><p>「3000點」常被視為心理關口，但點位本身不是估值，單看點位容易誤判。原因包括：上證綜指是價格指數，成分股派息除息時除數不修正，指數會自然回落，長期回報會被低估；它按總股本加權，國有股等未流通或限售股份也計入權重；樣本範圍曾多次改變，例如 2020 年剔除風險警示股、延遲新股計入並納入科創板，而修訂以無縫銜接方式實施，點位不會出現跳空，但前後的樣本籃子並不相同。因此比較不同年份的點位時，應同時看成分結構、估值和含息回報。</p></div>
+          </details>
+          <details>
+            <summary>上證綜指派息會唔會令指數跌？</summary>
+            <div class="ans"><p>會。中證指數股票指數計算規則列明，樣本現金分紅時，價格指數的除數不予修正，任其自然回落；全收益指數和淨收益指數則會在除息日前一交易日收盤後修正除數，以反映股息再投資。上證綜指（000001）是價格指數，對應的全收益指數代碼是 000888。</p></div>
+          </details>
+          <details>
+            <summary>ST 股幾時會被剔出上證綜指？</summary>
+            <div class="ans"><p>不是即日剔除。按 2026 年 10 月版編製方案，被實施風險警示的樣本，會在宣布風險警示的月份之後那一個月的第二個星期五的下一交易日起剔除；撤銷風險警示的合資格證券，則在撤銷月份之後那一個月的第二個星期五的下一交易日起計入。所以剛被 ST 的股票，仍可能在官方成分股名單上停留一段時間。</p></div>
+          </details>
+    </div>
+    <div class="prose">
+      <p>想每日掌握港股、美股與相關市場重點，可看 <a href="/news/">News Chart 晨報</a>，港股美股早報，每朝 9 點前。至於滬港通南向、北向資金點樣分，可讀<a href="/blog/hk-stock-connect-southbound-guide/">港股通／北水點運作</a>。</p>
+    </div>
+
+    <header class="sh" id="sources">
+      <h2>十二、資料來源<span>Sources</span></h2>
+    </header>
+    <p>以下來源均在 2026 年 12 月 23 日（香港時間）核對，以交易所與指數公司官方文件為準。指數規則會不時更新，實際計算以官方最新編製方案為準。本文只作教育與研究用途，並非投資建議。</p>
+    <div class="table-wrap no-xscroll">
+      <table class="table sources" id="sources-table">
+        <thead>
+          <tr><th class="cell-wrap">來源</th><th class="cell-wrap">用在哪裡</th><th class="cell-wrap">版本／截至</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-wrap"><a href="https://english.sse.com.cn/indices/indices/list/indexmethods/c/000001_000001hbooken_EN.pdf" rel="noopener">上交所：Methodology of SSE Composite Index</a></td><td class="cell-wrap">指數名稱、代碼、基日、基點、樣本空間、計算公式、權重因子、新股計入與風險警示股調整時間。</td><td class="cell-wrap">2026 年 10 月版</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.sse.com.cn/market/sseindex/diclosure/c/c_20200619_5130635.shtml" rel="noopener">上交所：關於修訂上證綜合指數編製方案的公告</a></td><td class="cell-wrap">2020 年改革三項內容與 2020 年 7 月 22 日實施。</td><td class="cell-wrap">2020-06-19</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20200619_5130646.shtml" rel="noopener">上交所：關於修訂上證綜合指數編製的答記者問</a></td><td class="cell-wrap">A 股第一條股票指數、舊有上市第 11 個交易日計入、新股漲停數據、85 隻風險警示股合計權重 0.6%、科創板 2019 年 7 月 22 日首批上市、無縫銜接。</td><td class="cell-wrap">2020-06-19</td></tr>
+          <tr><td class="cell-wrap"><a href="https://english.sse.com.cn/markets/indices/indexnews/c/c_20260924_10833344.shtml" rel="noopener">上交所：The Methodologies of SSE Composite Index Series Will Be Amended</a></td><td class="cell-wrap">2026 年 10 月 26 日實施 15% 權重上限、風險警示剔除時間改按宣布月份、涉及的四隻指數。</td><td class="cell-wrap">2026-09-24</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.sse.com.cn/market/sseindex/calculation/c/10798408/files/b23afc2067304f9393e17bd06b253ced.pdf" rel="noopener">中證指數：股票指數計算規則</a></td><td class="cell-wrap">除數修正、現金分紅時價格指數自然回落、B 股按每週人民幣對美元中間價折算。</td><td class="cell-wrap">V1.1，2024 年 7 月</td></tr>
+          <tr><td class="cell-wrap"><a href="https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/000001factsheet.pdf" rel="noopener">中證指數：上證指數官方指數單張</a></td><td class="cell-wrap">發布日期、樣本股數 2,239、十大權重股、行業權重、股息率、市盈率、市淨率、全收益指數 000888。</td><td class="cell-wrap">2026-11-30</td></tr>
+          <tr><td class="cell-wrap"><a href="https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/file/autofile/cons/000001cons.xls" rel="noopener">中證指數：上證指數官方成分股名單</a></td><td class="cell-wrap">2,248 隻成分股，按代碼分類為主板 A 股、科創板、存托憑證與 B 股；3 隻 ST／*ST。</td><td class="cell-wrap">2026-12-23</td></tr>
+          <tr><td class="cell-wrap"><a href="https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/000300factsheet.pdf" rel="noopener">中證指數：滬深300官方指數單張</a>；<a href="https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/000300_Index_Methodology_cn.pdf" rel="noopener">滬深300編製方案</a></td><td class="cell-wrap">滬深300 發布日期、基日、基點、樣本數、自由流通與分級靠檔、十大權重股。</td><td class="cell-wrap">單張 2026-11-30；方案 2023 年 9 月</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<div class="nl-slot">
+      <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
+        <div class="nl-card-in">
+          <p class="nl-eye">News Chart · NEWSLETTER</p>
+          <h2 id="nl-heading">每朝 9 點前，港美股早報直送信箱</h2>
+          <p class="nl-lead">News Chart — 隔夜美股、港股盤前、經濟數據與異動股，5 分鐘掌握開市前重點。</p>
+          <form class="nl-form" action="https://buttondown.com/api/emails/embed-subscribe/news-chart" method="post">
+            <label class="nl-sr" for="nl-email">Email</label>
+            <input id="nl-email" class="nl-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="200" placeholder="Email" spellcheck="false">
+            <input type="hidden" name="embed" value="1">
+            <button type="submit">免費訂閱</button>
+          </form>
+          <p class="nl-fine">免費 · 隨時取消 · 由 <a href="https://buttondown.com/news-chart">Buttondown</a> 寄送</p>
+          <p class="nl-disc">本報僅供參考，不構成投資建議</p>
+        </div>
+      </aside>
+    </div>
+</div>

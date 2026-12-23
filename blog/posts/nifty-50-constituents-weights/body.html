@@ -1,0 +1,471 @@
+<style>
+/* Nifty 50 index note: page-specific styles. Live blog.css scopes some rules under .hk-playbook, so mobile rules carry that prefix. */
+  .hk-anchor, .sh[id], section[id], #calc-impact { scroll-margin-top: 84px; }
+  .timeline::before { top: 52.5px; }
+  #nifty-table td.num, #nifty-table th.num, #etf-table td.num, #etf-table th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #compare-table td, #compare-table th, #etf-table td, #etf-table th { vertical-align: top; }
+  .formula { padding: 10px 14px; margin: 10px 0 12px; overflow-wrap: anywhere; }
+  .noscript-note { margin: 0 0 16px; padding: 10px 14px; border: 1px dashed var(--line-2); font-size: 13px; line-height: 1.6; color: var(--muted); max-width: var(--measure); }
+  #calc-impact .calc-out { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+  #calc-impact .calc-out .pair { min-width: 0; }
+  #calc-impact .calc-out .lbl { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+  #calc-impact .calc-out .big { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 26px; letter-spacing: -0.03em; line-height: 1.15; margin: 0; overflow-wrap: anywhere; }
+  @media (max-width: 700px) {
+    .timeline::before { top: 8px; }
+    .hk-playbook #calc-impact .field, #calc-impact .field { flex: 1 1 100%; min-width: 0; }
+    .hk-playbook #calc-impact .calc-out, #calc-impact .calc-out { grid-template-columns: 1fr; }
+    .hk-playbook .filters .field, .hk-playbook .filters .search { flex: 1 1 100%; min-width: 0; }
+  }
+</style>
+<div class="hk-playbook">
+  <nav class="crumbs" aria-label="麵包屑">
+      <a href="/">首頁</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog/">Blog</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">印度 Nifty 50 指數成分股與權重拆解</span>
+    </nav>
+
+    <header class="hero">
+      <p class="kicker">Blog · Nifty 50／SENSEX／印度股市 ETF</p>
+      <h1>印度 Nifty 50 指數 50 隻成分股與權重拆解：對比 SENSEX 同港美股印度 ETF</h1>
+      <p class="lede">印度 Nifty 50 指數點樣由 Nifty 100 揀出 50 隻成分股、點樣用自由流通市值計權重，以及每半年點樣檢討。文中列出 NSE Indices 截至 2026 年 11 月 30 日的全部 50 隻成分股與權重，對比 30 隻成分股的 BSE SENSEX，並逐一核對港股 3015、2836、3184、3084 及美股 INDY、INDA、EPI 實際追蹤邊條指數。</p>
+      <p class="byline">News Chart · 2026 年 12 月 23 日整理 · Nifty 50 成分股權重及行業權重截至 NSE Indices 官方月報 2026 年 11 月 30 日；SENSEX 資料截至 BSE Index Services 官方概覽 2026 年 11 月 30 日；ETF 資料截至各發行商網站 2026 年 12 月 22 日（Xtrackers 3015 為 2026 年 12 月 8 日）</p>
+    </header>
+    <div class="kpi-strip" role="group" aria-label="本篇重點數字">
+      <div class="kpi"><div class="kpi-val">50<span class="u">隻</span></div><div class="kpi-lab">Nifty 50 固定 50 隻成分股，由 Nifty 100 中挑選，必須可在 NSE 期貨期權市場買賣</div></div>
+      <div class="kpi"><div class="kpi-val">11.09<span class="u">%</span></div><div class="kpi-lab">最大成分股 HDFC Bank 權重；第二位 ICICI Bank 9.99%，兩間銀行合計 21.08%（2026 年 11 月 30 日）</div></div>
+      <div class="kpi"><div class="kpi-val">39.18<span class="u">%</span></div><div class="kpi-lab">金融服務業佔 Nifty 50 權重，12 隻成分股；1995 年 12 月底只有 19.95%</div></div>
+      <div class="kpi"><div class="kpi-val">30<span class="u">隻</span></div><div class="kpi-lab">另一條印度基準 BSE SENSEX 只有 30 間公司，由 BSE 100 中挑選，每半年於 6 月、12 月檢討</div></div>
+    </div>
+    <nav class="secnav" aria-label="本文章節">
+      <ul>
+        <li><a href="#tldr">摘要<span class="e">TL;DR</span></a></li>
+        <li><a href="#what">指數點樣計<span class="e">Method</span></a></li>
+        <li><a href="#sectors">行業分佈<span class="e">Sectors</span></a></li>
+        <li><a href="#sensex">對比 SENSEX<span class="e">Compare</span></a></li>
+        <li><a href="#calc">影響試算<span class="e">Calc</span></a></li>
+        <li><a href="#etf">印度 ETF<span class="e">ETF</span></a></li>
+        <li><a href="#fun-facts">冷知識<span class="e">Facts</span></a></li>
+        <li><a href="#holdings">成分股表<span class="e">All 50</span></a></li>
+        <li><a href="#faq">常見問題<span class="e">FAQ</span></a></li>
+        <li><a href="#sources">資料來源<span class="e">Sources</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="ed-wrap">
+      <div>
+        <section class="tldr" id="tldr">
+          <h2>先看重點</h2>
+          <ul>
+            <li>Nifty 50 是印度國家證券交易所（NSE）旗下 NSE Indices 編製的旗艦指數，由 <strong>50 隻</strong>大型而流通的股票組成，按<strong>自由流通市值</strong>加權。基日為 1995 年 11 月 3 日，基值 1,000 點，1996 年 4 月 22 日推出。</li>
+            <li>截至 2026 年 11 月 30 日，最大成分股是 <strong>HDFC Bank（11.09%）</strong>，其次是 ICICI Bank（9.99%）及 Reliance Industries（7.65%）。前 10 大合計 <strong>54.66%</strong>，前 5 大合計 38.20%。</li>
+            <li><strong>金融服務業佔 39.18%</strong>，是最大行業；其後是石油、天然氣及燃料（9.15%）和資訊科技（7.91%）。1995 年 12 月底，金融服務業只佔 19.95%。</li>
+            <li>成分股每半年檢討一次，用截至 1 月 31 日及 7 月 31 日的六個月平均數據，變動於 <strong>3 月及 9 月最後一個交易日</strong>生效。最近一次在 2026 年 9 月 30 日生效：BSE Ltd. 取代 Wipro。</li>
+            <li>港股印度股市 ETF 之中，<strong>3015</strong> 直接追蹤 Nifty 50（合成複製）；<strong>2836／9836</strong> 追蹤 BSE SENSEX；3184 追蹤 10 隻股票的印度精選指數；3084／9084 是主動型印度基金。美股 INDY 追蹤 Nifty 50，INDA 追蹤 MSCI India，EPI 追蹤盈利加權的 WisdomTree 印度盈利指數。</li>
+          </ul>
+        </section>
+
+        <header class="sh" id="what">
+          <p class="kicker">指數編製</p>
+          <h2>Nifty 50 點樣揀股、點樣計權重？</h2>
+        </header>
+        <p>Nifty 50 由 NSE Indices Limited 管理。官方指數概覽寫明，基日選在 <strong>1995 年 11 月 3 日</strong>收市，因為這一天剛好是 NSE 資本市場（股票）部分運作滿一周年；基值定為 1,000 點，基期市值為 2.06 萬億盧比。指數在 1996 年 4 月 22 日正式推出。</p>
+        <p>權重按<strong>自由流通市值</strong>計算，即只計可以在市場上自由買賣的股份，剔除大股東、政府等不會流通的持股。不過這個做法不是一開始就有：官方編製文件註明，<strong>2009 年 6 月 26 日</strong>起 Nifty 50 才改用自由流通市值加權，之前是按全部市值計算。</p>
+        <div class="formula"><span class="mono">指數 = 成分股自由流通市值總和 ÷ 指數除數 × 基值</span></div>
+        <p>選股方面，官方編製文件（2026 年 11 月版）列出以下條件：</p>
+        <ul class="steps-list" style="max-width:var(--measure);padding-left:22px">
+          <li><strong>選股範圍：</strong>必須是 Nifty 100 成分股，而且可以在 NSE 的期貨及期權（F&amp;O）市場買賣。</li>
+          <li><strong>流通性：</strong>過去六個月，以 1 億盧比（Rs. 10 crores）組合計算，平均衝擊成本（impact cost）要有 90% 的觀察值在 0.50% 或以下；六個月內每個交易日都要有成交。</li>
+          <li><strong>上市時間：</strong>截至數據截止日，上市最少一個月（官方概覽所列）。</li>
+          <li><strong>換入門檻：</strong>候選股的平均自由流通市值，要最少是指數中最小成分股的 <strong>1.5 倍</strong>，才會獲納入。</li>
+          <li><strong>每年上限：</strong>每個曆年兩次半年度調整合計，最多更換指數 10% 的成分股，即 <strong>5 隻</strong>；因不符合資格、合併、除牌等而被剔除的，不計入這個上限。</li>
+        </ul>
+        <p>檢討時間表：每半年檢討一次，分別用截至 <strong>1 月 31 日</strong>及 <strong>7 月 31 日</strong>的六個月平均數據；如有更換，會於 <strong>3 月及 9 月最後一個交易日</strong>生效，並提前四周通知市場。按此推算，下一次調整會在 2027 年 3 月最後一個交易日生效，截至本文整理日，相關名單尚未公布。</p>
+        <p>最近一次半年度檢討在 2026 年 8 月 10 日公布，<strong>BSE Ltd.（印度另一間交易所的上市公司）納入，Wipro 剔除</strong>，2026 年 9 月 30 日生效。官方新聞稿解釋，BSE Ltd. 的六個月平均自由流通市值為 1,40,879 crore 盧比（1 crore = 1,000 萬），Wipro 為 55,930 crore 盧比，差距超過 1.5 倍門檻；另外兩間候選股 TVS Motor 和 Divi's Laboratories 雖然市值較 Wipro 大，但未達到當時最小成分股 1.5 倍的要求，所以沒有被納入。之前一次在 2026 年 2 月 23 日公布的檢討，Nifty 50 沒有任何更換。</p>
+      </div>
+    </div>
+
+    <div class="ed-wrap">
+      <div>
+        <header class="sh" id="sectors">
+          <p class="kicker">行業分佈</p>
+          <h2>金融服務業佔近四成：Nifty 50 行業權重</h2>
+        </header>
+        <p>按 NSE Indices 官方概覽（截至 2026 年 11 月 30 日），Nifty 50 橫跨 15 個行業，但金融服務業一枝獨秀，佔 <strong>39.18%</strong>，當中包括 12 隻成分股。金融股以外，權重較分散。</p>
+        <div class="sbar-list" id="sectors-bars">
+          <div class="sbar"><span class="sbar-lab">金融服務<span class="sbar-n">12 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-fin" style="width:100.00%"></span></span><span class="sbar-val">39.18%</span></div> <div class="sbar"><span class="sbar-lab">石油、天然氣及燃料<span class="sbar-n">3 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-enr" style="width:23.35%"></span></span><span class="sbar-val">9.15%</span></div> <div class="sbar"><span class="sbar-lab">資訊科技<span class="sbar-n">4 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-it" style="width:20.19%"></span></span><span class="sbar-val">7.91%</span></div> <div class="sbar"><span class="sbar-lab">汽車及零部件<span class="sbar-n">5 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-con" style="width:16.36%"></span></span><span class="sbar-val">6.41%</span></div> <div class="sbar"><span class="sbar-lab">快速消費品<span class="sbar-n">4 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-stap" style="width:13.88%"></span></span><span class="sbar-val">5.44%</span></div> <div class="sbar"><span class="sbar-lab">電訊<span class="sbar-n">1 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-tel" style="width:13.78%"></span></span><span class="sbar-val">5.40%</span></div> <div class="sbar"><span class="sbar-lab">醫療保健<span class="sbar-n">5 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-hlth" style="width:11.54%"></span></span><span class="sbar-val">4.52%</span></div> <div class="sbar"><span class="sbar-lab">建築<span class="sbar-n">1 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-ind" style="width:10.39%"></span></span><span class="sbar-val">4.07%</span></div> <div class="sbar"><span class="sbar-lab">金屬及採礦<span class="sbar-n">4 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-mat" style="width:10.34%"></span></span><span class="sbar-val">4.05%</span></div> <div class="sbar"><span class="sbar-lab">消費服務<span class="sbar-n">2 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-fin" style="width:8.17%"></span></span><span class="sbar-val">3.20%</span></div> <div class="sbar"><span class="sbar-lab">耐用消費品<span class="sbar-n">2 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-enr" style="width:6.53%"></span></span><span class="sbar-val">2.56%</span></div> <div class="sbar"><span class="sbar-lab">電力<span class="sbar-n">2 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-it" style="width:6.05%"></span></span><span class="sbar-val">2.37%</span></div> <div class="sbar"><span class="sbar-lab">建築材料<span class="sbar-n">2 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-con" style="width:5.79%"></span></span><span class="sbar-val">2.27%</span></div> <div class="sbar"><span class="sbar-lab">服務<span class="sbar-n">2 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-stap" style="width:5.77%"></span></span><span class="sbar-val">2.26%</span></div> <div class="sbar"><span class="sbar-lab">資本品<span class="sbar-n">1 隻</span></span><span class="sbar-track"><span class="sbar-fill sbar-tel" style="width:3.11%"></span></span><span class="sbar-val">1.22%</span></div>
+        </div>
+        <p class="caption">行業權重來源：NSE Indices「Nifty 50」官方指數概覽，截至 2026 年 11 月 30 日。橫條長度按最大行業金融服務業 39.18% 為 100% 比例繪製。</p>
+        <p>如果把時間拉長，結構變化更明顯。NSE Indices 在 2026 年 3 月出版的 Nifty 50 三十周年白皮書列出：1995 年 12 月底，金融服務業佔 19.95%，快速消費品佔 18.99%，石油、天然氣及燃料佔 10.41%；資訊科技當時的權重微不足道。到 2025 年 12 月底，金融服務業升至 36.56%，資訊科技為 10.41%。換言之，今天買 Nifty 50，很大程度是買印度的銀行、非銀行金融及保險股。</p>
+        <p>想比較其他亞洲市場的行業集中度，可以參考 <a href="/blog/kospi-constituents-weights/">韓國 KOSPI 權值股與權重拆解</a> 和 <a href="/blog/taiex-constituents-weights/">台灣加權指數權值股與權重拆解</a>；印度在新興市場指數中的位置，則可對照 <a href="/blog/msci-emerging-markets-constituents-weights/">MSCI 新興市場指數成分股與權重拆解</a> 及 <a href="/blog/msci-world-constituents-weights/">MSCI World 指數成分股與權重拆解</a>。</p>
+      </div>
+    </div>
+
+    <div class="ed-wrap">
+      <div>
+        <header class="sh" id="sensex">
+          <p class="kicker">對照</p>
+          <h2>Nifty 50 與 SENSEX 分別：50 隻對 30 隻</h2>
+        </header>
+        <p>講印度股市，除了 Nifty 50，另一條常聽到的指數是孟買證券交易所（BSE）的 <strong>SENSEX</strong>。兩者都按自由流通市值加權，龍頭股也高度重疊，但成分股數目、選股範圍和檢討時間都不同。SENSEX 只有 30 間公司，由 BSE 100 成分股中挑選，每半年於 6 月及 12 月檢討；Nifty 50 則有 50 隻，每半年於 3 月及 9 月調整。</p>
+        <div class="table-wrap no-xscroll">
+          <table class="table compare-table" id="compare-table">
+            <thead>
+              <tr>
+                <th scope="col" class="cell-wrap">項目</th>
+                <th scope="col" class="cell-wrap">Nifty 50</th>
+                <th scope="col" class="cell-wrap">BSE SENSEX</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row" class="cell-wrap">編製機構</th><td class="cell-wrap">NSE Indices Limited</td><td class="cell-wrap">BSE Index Services Pvt. Ltd.</td></tr>
+              <tr><th scope="row" class="cell-wrap">成分股數目</th><td class="cell-wrap">50 隻</td><td class="cell-wrap">30 間公司（如有不同投票權股份，股票數目可多於 30）</td></tr>
+              <tr><th scope="row" class="cell-wrap">選股範圍</th><td class="cell-wrap">Nifty 100，並須可在 NSE 期貨期權市場買賣</td><td class="cell-wrap">BSE 100，並須有衍生工具合約</td></tr>
+              <tr><th scope="row" class="cell-wrap">加權方式</th><td class="cell-wrap">自由流通市值（2009 年 6 月 26 日起）</td><td class="cell-wrap">自由流通調整市值</td></tr>
+              <tr><th scope="row" class="cell-wrap">基日／基值</th><td class="cell-wrap">1995 年 11 月 3 日／1,000</td><td class="cell-wrap">1978–79 年度／100</td></tr>
+              <tr><th scope="row" class="cell-wrap">推出日期</th><td class="cell-wrap">1996 年 4 月 22 日</td><td class="cell-wrap">1986 年 1 月 2 日</td></tr>
+              <tr><th scope="row" class="cell-wrap">檢討頻率</th><td class="cell-wrap">每半年；3 月及 9 月最後一個交易日生效</td><td class="cell-wrap">每半年；6 月及 12 月</td></tr>
+              <tr><th scope="row" class="cell-wrap">最大成分股</th><td class="cell-wrap">HDFC Bank 11.09%（2026-11-30）</td><td class="cell-wrap">HDFC Bank 13.22%（2026-11-30）</td></tr>
+              <tr><th scope="row" class="cell-wrap">前 10 大合計</th><td class="cell-wrap">54.66%（2026-11-30）</td><td class="cell-wrap">65.32%（2026-11-30）</td></tr>
+              <tr><th scope="row" class="cell-wrap">金融服務業權重</th><td class="cell-wrap">39.18%（2026-11-30）</td><td class="cell-wrap">41.51%（2026-11-30）</td></tr>
+              <tr><th scope="row" class="cell-wrap">市盈率（P/E）</th><td class="cell-wrap">21.30（2026-11-30）</td><td class="cell-wrap">21.62（2026-11-30）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="compare-note">SENSEX 成分股較少，所以龍頭股權重更高：同樣是 HDFC Bank，在 SENSEX 佔 13.22%，在 Nifty 50 只佔 11.09%；前 10 大合計亦由 54.66% 升至 65.32%。兩者估值相近，市盈率分別為 21.30 及 21.62 倍。SENSEX 前十大依次為 HDFC Bank 13.22%、ICICI Bank 11.76%、Reliance Industries 9.11%、Bharti Airtel 6.55%、State Bank of India 4.79%、Larsen &amp; Toubro 4.36%、Infosys 4.15%、Axis Bank 3.96%、Kotak Mahindra Bank 3.74%、Mahindra &amp; Mahindra 3.11%（BSE Index Services 官方概覽，2026 年 11 月 30 日）。</p>
+      </div>
+    </div>
+
+    <div class="ed-wrap">
+      <div>
+        <header class="sh" id="calc">
+          <p class="kicker">試算</p>
+          <h2>一隻成分股升跌，Nifty 50 大概郁幾多？</h2>
+        </header>
+        <p>Nifty 50 按自由流通市值加權，所以一隻股票對指數的影響，大約等於它的權重乘以升跌幅。例如 HDFC Bank 權重 11.09%，如果它單日升 1%，而其他成分股不變，指數大約升 <strong>0.11%</strong>。下面的計算機可以揀成分股，或者自己輸入權重，估算對指數的影響。這是權重的算術含義，屬簡化估算，未計及其他股票同時變動、匯率或成分股調整，並非投資建議。</p>
+        <div class="formula"><span class="mono">指數變動（%） ≈ 成分股權重（%） × 該股升跌（%） ÷ 100</span></div>
+        <noscript><p class="noscript-note">此計算機需要啟用 JavaScript。未啟用時，可直接用上面公式計算：例如 ICICI Bank 權重 9.99%，下跌 2%，指數約跌 9.99 × 2 ÷ 100 = 0.20%。</p></noscript>
+        <aside class="calc" id="calc-impact" aria-labelledby="calc-impact-heading">
+          <p class="calc-k" id="calc-impact-heading">成分股升跌對指數影響</p>
+          <div class="calc-row">
+            <div class="field stock">
+              <label for="nf-stock">成分股</label>
+              <select id="nf-stock" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="nf-weight">權重（%）</label>
+              <input id="nf-weight" class="input num" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="11.09">
+            </div>
+            <div class="field">
+              <label for="nf-move">該股升跌（%）</label>
+              <input id="nf-move" class="input num" type="number" inputmode="decimal" step="0.1" value="1">
+            </div>
+            <div class="field">
+              <label for="nf-level">指數點位（可選）</label>
+              <input id="nf-level" class="input num" type="number" inputmode="decimal" min="0" step="1" placeholder="例如 26000">
+            </div>
+          </div>
+          <div class="calc-out">
+            <div class="pair"><span class="lbl">指數變動（%）</span><p class="big" id="nf-pct">+0.11%</p></div>
+            <div class="pair"><span class="lbl">指數變動（點）</span><p class="big" id="nf-pts">—</p></div>
+          </div>
+          <p class="calc-hint" id="nf-hint">以 2026 年 11 月 30 日官方權重估算：HDFC Bank 權重 11.09% × 升 1% ≈ 指數 +0.11%。輸入指數點位可同時估算點數。</p>
+        </aside>
+      </div>
+    </div>
+
+    <div class="ed-wrap">
+      <div>
+        <header class="sh" id="etf">
+          <p class="kicker">投資工具</p>
+          <h2>港股／美股印度股市 ETF 點揀？先睇清楚追蹤邊條指數</h2>
+        </header>
+        <p>香港投資者買印度股票，最直接是透過在港交所或美股上市的印度股市 ETF。不過名字有「印度」不等於追蹤 Nifty 50：有些追蹤 SENSEX，有些追蹤 MSCI India，有些只揀 10 隻股票，甚至是主動管理。以下只列出經港交所證券名單（2026 年 12 月 23 日更新）確認仍在上市，並已向發行商官方頁面核實追蹤指數的產品。</p>
+        <div class="table-wrap">
+          <table class="table" id="etf-table">
+            <thead>
+              <tr>
+                <th scope="col" class="cell-wrap">代號</th>
+                <th scope="col" class="cell-wrap">基金名稱</th>
+                <th scope="col" class="cell-wrap">追蹤指數／策略</th>
+                <th scope="col" class="cell-wrap">費用</th>
+                <th scope="col" class="cell-wrap">規模</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="cell-wrap">3015</td><td class="cell-wrap">Xtrackers Nifty 50 Swap UCITS ETF（合成 ETF）</td><td class="cell-wrap">Nifty 50（淨總回報），以掉期合約間接複製</td><td class="cell-wrap">經常性開支 0.85%</td><td class="cell-wrap">15.3 億港元（2026-12-08）</td></tr>
+              <tr><td class="cell-wrap">2836／9836</td><td class="cell-wrap">iShares Core SENSEX India ETF</td><td class="cell-wrap">BSE SENSEX（美元總回報），30 隻股票</td><td class="cell-wrap">管理費 0.25%</td><td class="cell-wrap">6.48 億美元（2026-12-22）</td></tr>
+              <tr><td class="cell-wrap">3184</td><td class="cell-wrap">Global X India Select Top 10 ETF</td><td class="cell-wrap">Mirae Asset India Select Top 10 Index，10 隻股票</td><td class="cell-wrap">全年經常性開支 0.68%</td><td class="cell-wrap">930.7 萬港元（2026-12-22）</td></tr>
+              <tr><td class="cell-wrap">3084／9084</td><td class="cell-wrap">Global X India Sector Leader Active ETF</td><td class="cell-wrap">主動管理，投資印度行業龍頭，不追蹤指數</td><td class="cell-wrap">全年經常性開支 0.90%</td><td class="cell-wrap">7,538.0 萬港元（2026-12-22）</td></tr>
+              <tr><td class="cell-wrap">3404／9404／83404</td><td class="cell-wrap">ChinaAMC MSCI India ETF</td><td class="cell-wrap">MSCI India Index</td><td class="cell-wrap">—</td><td class="cell-wrap">—</td></tr>
+              <tr><td class="cell-wrap">INDY（美股）</td><td class="cell-wrap">iShares India 50 ETF</td><td class="cell-wrap">Nifty 50 Index，50 項持倉</td><td class="cell-wrap">開支比率 0.65%</td><td class="cell-wrap">5.24 億美元（2026-12-22）</td></tr>
+              <tr><td class="cell-wrap">INDA（美股）</td><td class="cell-wrap">iShares MSCI India ETF</td><td class="cell-wrap">MSCI India Index (Net)，168 項持倉</td><td class="cell-wrap">開支比率 0.61%</td><td class="cell-wrap">76.33 億美元（2026-12-22）</td></tr>
+              <tr><td class="cell-wrap">EPI（美股）</td><td class="cell-wrap">WisdomTree India Earnings Fund</td><td class="cell-wrap">WisdomTree India Earnings Index，按盈利加權，涵蓋有盈利的印度公司</td><td class="cell-wrap">開支比率 0.84%</td><td class="cell-wrap">18.54 億美元（2026-12-22）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="caption">3404 ChinaAMC MSCI India ETF 的費用及規模，未能從發行商官方頁面核實，故不列出。</p>
+        <p class="compare-note">幾點要留意：第一，港股之中直接追蹤 Nifty 50 的是 <strong>3015</strong>，但它是合成 ETF，透過掉期合約取得指數回報，因此要承受掉期對手方風險。第二，<strong>2836</strong> 雖然常被稱為印度 ETF，追蹤的是 30 隻股票的 SENSEX，不是 Nifty 50。第三，<strong>3184</strong> 只持有 10 隻股票，截至 2026 年 12 月 22 日最大持倉是 Sun Pharmaceutical（13.46%），集中度比 Nifty 50 高得多，基金規模亦只有約 931 萬港元。第四，3101 雖然有時會在印度 ETF 搜尋結果中出現，但港交所名單顯示它是 CSOP A500，屬 A 股 ETF，與印度無關。印度市場的隔夜消息，亦可留意 <a href="/news/">News Chart 晨報</a>，港股美股早報，每朝 9 點前。</p>
+      </div>
+    </div>
+
+    <div class="ed-wrap">
+      <div>
+        <header class="sh" id="fun-facts">
+          <p class="kicker">背景</p>
+          <h2>6 個看懂 Nifty 50 的冷知識</h2>
+        </header>
+        <ol class="timeline">
+          <li><span class="yr">1995.11.03</span><span class="cap">基日<br>1,000 點</span></li>
+          <li><span class="yr">1996.04.22</span><span class="cap">Nifty 50<br>推出</span></li>
+          <li><span class="yr">2000.06.12</span><span class="cap">指數期貨<br>推出</span></li>
+          <li><span class="yr">2001.01</span><span class="cap">首隻股票<br>ETF</span></li>
+          <li><span class="yr">2001.06.04</span><span class="cap">指數期權<br>推出</span></li>
+          <li><span class="yr">2009.06.26</span><span class="cap">改用自由<br>流通市值</span></li>
+          <li><span class="yr">2026.09.30</span><span class="cap">BSE 換走<br>Wipro</span></li>
+        </ol>
+        <div class="fact-grid">
+          <article class="fact-card">
+            <p class="fact-stat">1 周年</p>
+            <h3>基日揀 NSE 股票市場滿一歲那天</h3>
+            <p>NSE Indices 官方概覽寫明，Nifty 50 的基日是 1995 年 11 月 3 日收市，因為這天剛好是 NSE 資本市場（股票）部分開始運作滿一周年。指數以這天的價格為起點，定為 1,000 點。所以雖然指數在 1996 年 4 月才推出，歷史數據卻由 1995 年 11 月開始計。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">2009</p>
+            <h3>頭十三年按全部市值計權重</h3>
+            <p>官方編製文件註明，2009 年 6 月 26 日起 Nifty 50 才改用自由流通市值加權。之前按全部市值計算，即大股東或政府持有、不會在市場流通的股份也計入權重。改用自由流通後，公眾持股比例低的公司，權重會比按全部市值計算時低。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">1.5 倍</p>
+            <h3>候選股要大過最小成分股一半以上</h3>
+            <p>Nifty 50 不會一見到更大的公司就換入。規則是候選股的平均自由流通市值要最少是指數中最小成分股的 1.5 倍。2026 年 8 月的檢討中，BSE Ltd. 符合這個門檻而取代 Wipro；TVS Motor 和 Divi's Laboratories 雖然比 Wipro 大，但未達 1.5 倍，所以沒有獲納入。這個緩衝減少了成分股頻繁進出。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">5 隻</p>
+            <h3>一年最多換五隻成分股</h3>
+            <p>官方規則訂明，每個曆年兩次半年度調整合計，最多只可更換指數 10% 的成分股，即 5 隻。如果第一次檢討換得太多，委員會可以按自由流通市值由大至小，減少該次的更換數目，保留空間給下一次。不過，因不符合資格、合併、除牌或監管原因而被剔除的情況，不受這個上限限制。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">11 隻</p>
+            <h3>三十年後仍有 11 隻元老成分股</h3>
+            <p>NSE Indices 三十周年白皮書指出，截至 2026 年 2 月 27 日，最初納入 Nifty 50 的公司中，仍有 11 隻留在指數內，包括 Reliance Industries、HDFC Bank、ICICI Bank、State Bank of India、Larsen &amp; Toubro、ITC、Hindustan Unilever、Tata Steel、Hindalco、Bajaj Auto 及 Tata Motors Passenger Vehicles。其餘成分股都在歷次半年度檢討中被更換。</p>
+          </article>
+          <article class="fact-card">
+            <p class="fact-stat">2001</p>
+            <h3>印度第一隻股票 ETF 就係追蹤 Nifty 50</h3>
+            <p>白皮書記載，2001 年 1 月印度第一隻股票 ETF 推出，追蹤的正是 Nifty 50，名為 Nifty BeES。在此之前，Nifty 50 已在 2000 年 6 月 12 日成為印度首隻指數期貨的相關指數，2001 年 6 月 4 日再推出指數期權。指數因此不只是市場指標，也是印度衍生品和被動投資產品的基礎。</p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <header class="sh full" id="holdings">
+      <p class="kicker">官方權重</p>
+      <h2>Nifty 50 全部 50 隻成分股與權重（截至 2026 年 11 月 30 日）</h2>
+    </header>
+    <p>下表列出 Nifty 50 全部 50 隻成分股，按 NSE Indices 官方月報「Market Capitalisation, Weightage &amp; Beta for Nifty 50」截至 2026 年 11 月 30 日的權重排序；行業分類取自 NSE Indices 官方成分股名單。權重以兩位小數列出，四捨五入後合計 100.01%。最後一欄是累計權重。</p>
+    <div class="filters">
+      <input class="search" id="nf-q" type="search" placeholder="搜尋代號或公司名稱，例如 HDFCBANK、Reliance" aria-label="搜尋代號或公司名稱" autocomplete="off">
+      <select class="select" id="nf-sector" aria-label="行業">
+        <option value="">全部行業</option>
+        <option value="金融服務">金融服務</option>
+        <option value="石油、天然氣及燃料">石油、天然氣及燃料</option>
+        <option value="資訊科技">資訊科技</option>
+        <option value="汽車及零部件">汽車及零部件</option>
+        <option value="快速消費品">快速消費品</option>
+        <option value="電訊">電訊</option>
+        <option value="醫療保健">醫療保健</option>
+        <option value="建築">建築</option>
+        <option value="金屬及採礦">金屬及採礦</option>
+        <option value="消費服務">消費服務</option>
+        <option value="耐用消費品">耐用消費品</option>
+        <option value="電力">電力</option>
+        <option value="建築材料">建築材料</option>
+        <option value="服務">服務</option>
+        <option value="資本品">資本品</option>
+      </select>
+      <button type="button" class="btn btn-sm" id="nf-reset">重設</button>
+    </div>
+    <p class="count" id="nf-count">現正顯示 50 / 50 隻。</p>
+    <noscript><p class="noscript-note">搜尋及行業篩選需要啟用 JavaScript；未啟用時，下表仍會完整列出全部 50 隻成分股。</p></noscript>
+    <div class="table-wrap">
+      <table class="table" id="nifty-table">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">代號</th>
+            <th scope="col" class="cell-wrap">公司</th>
+            <th scope="col" class="cell-wrap">行業</th>
+            <th scope="col" class="num">權重</th>
+            <th scope="col" class="num">累計</th>
+          </tr>
+        </thead>
+        <tbody id="nifty-body">
+          <tr data-sector="金融服務"><td class="cell-wrap">1</td><td class="cell-wrap cell-code">HDFCBANK</td><td class="cell-wrap">HDFC Bank Ltd.</td><td class="cell-wrap">金融服務</td><td class="cell-wrap num">11.09%</td><td class="cell-wrap num">11.09%</td></tr>
+          <tr data-sector="金融服務"><td class="cell-wrap">2</td><td class="cell-wrap cell-code">ICICIBANK</td><td class="cell-wrap">ICICI Bank Ltd.</td><td class="cell-wrap">金融服務</td><td class="cell-wrap num">9.99%</td><td class="cell-wrap num">21.08%</td></tr>
+          <tr data-sector="石油、天然氣及燃料"><td class="cell-wrap">3</td><td class="cell-wrap cell-code">RELIANCE</td><td class="cell-wrap">Reliance Industries Ltd.</td><td class="cell-wrap">石油、天然氣及燃料</td><td class="cell-wrap num">7.65%</td><td class="cell-wrap num">28.73%</td></tr>
+          <tr data-sector="電訊"><td class="cell-wrap">4</td><td class="cell-wrap cell-code">BHARTIARTL</td><td class="cell-wrap">Bharti Airtel Ltd.</td><td class="cell-wrap">電訊</td><td class="cell-wrap num">5.40%</td><td class="cell-wrap num">34.13%</td></tr>
+          <tr data-sector="建築"><td class="cell-wrap">5</td><td class="cell-wrap cell-code">LT</td><td class="cell-wrap">Larsen &amp; Toubro Ltd.</td><td class="cell-wrap">建築</td><td class="cell-wrap num">4.07%</td><td class="cell-wrap num">38.20%</td></tr>
+          <tr data-sector="金融服務"><td class="cell-wrap">6</td><td class="cell-wrap cell-code">SBIN</td><td class="cell-wrap">State Bank of India</td><td class="cell-wrap">金融服務</td><td class="cell-wrap num">3.98%</td><td class="cell-wrap num">42.18%</td></tr>
+          <tr data-sector="資訊科技"><td class="cell-wrap">7</td><td class="cell-wrap cell-code">INFY</td><td class="cell-wrap">Infosys Ltd.</td><td class="cell-wrap">資訊科技</td><td class="cell-wrap num">3.46%</td><td class="cell-wrap num">45.64%</td></tr>
+          <tr data-sector="金融服務"><td class="cell-wrap">8</td><td class="cell-wrap cell-code">AXISBANK</td><td class="cell-wrap">Axis Bank Ltd.</td><td class="cell-wrap">金融服務</td><td class="cell-wrap num">3.31%</td><td class="cell-wrap num">48.95%</td></tr>
+          <tr data-sector="金融服務"><td class="cell-wrap">9</td><td class="cell-wrap cell-code">KOTAKBANK</td><td class="cell-wrap">Kotak Mahindra Bank Ltd.</td><td class="cell-wrap">金融服務</td><td class="cell-wrap num">3.12%</td><td class="cell-wrap num">52.07%</td></tr>
+          <tr data-sector="汽車及零部件"><td class="cell-wrap">10</td><td class="cell-wrap cell-code">M&amp;M</td><td class="cell-wrap">Mahindra &amp; Mahindra Ltd.</td><td class="cell-wrap">汽車及零部件</td><td class="cell-wrap num">2.59%</td><td class="cell-wrap num">54.66%</td></tr>
+          <tr data-sector="金融服務"><td class="cell-wrap">11</td><td class="cell-wrap cell-code">BAJFINANCE</td><td class="cell-wrap">Bajaj Finance Ltd.</td><td class="cell-wrap">金融服務</td><td class="cell-wrap num">2.48%</td><td class="cell-wrap num">57.14%</td></tr>
+          <tr data-sector="快速消費品"><td class="cell-wrap">12</td><td class="cell-wrap cell-code">ITC</td><td class="cell-wrap">ITC Ltd.</td><td class="cell-wrap">快速消費品</td><td class="cell-wrap num">2.48%</td><td class="cell-wrap num">59.62%</td></tr>
+          <tr data-sector="消費服務"><td class="cell-wrap">13</td><td class="cell-wrap cell-code">ETERNAL</td><td class="cell-wrap">Eternal Ltd.</td><td class="cell-wrap">消費服務</td><td class="cell-wrap num">2.29%</td><td class="cell-wrap num">61.91%</td></tr>
+          <tr data-sector="資訊科技"><td class="cell-wrap">14</td><td class="cell-wrap cell-code">TCS</td><td class="cell-wrap">Tata Consultancy Services Ltd.</td><td class="cell-wrap">資訊科技</td><td class="cell-wrap num">2.20%</td><td class="cell-wrap num">64.11%</td></tr>
+          <tr data-sector="醫療保健"><td class="cell-wrap">15</td><td class="cell-wrap cell-code">SUNPHARMA</td><td class="cell-wrap">Sun Pharmaceutical Industries Ltd.</td><td class="cell-wrap">醫療保健</td><td class="cell-wrap num">1.73%</td><td class="cell-wrap num">65.84%</td></tr>
+          <tr data-sector="耐用消費品"><td class="cell-wrap">16</td><td class="cell-wrap cell-code">TITAN</td><td class="cell-wrap">Titan Company Ltd.</td><td class="cell-wrap">耐用消費品</td><td class="cell-wrap num">1.61%</td><td class="cell-wrap num">67.45%</td></tr>
+          <tr data-sector="快速消費品"><td class="cell-wrap">17</td><td class="cell-wrap cell-code">HINDUNILVR</td><td class="cell-wrap">Hindustan Unilever Ltd.</td><td class="cell-wrap">快速消費品</td><td class="cell-wrap num">1.58%</td><td class="cell-wrap num">69.03%</td></tr>
+          <tr data-sector="汽車及零部件"><td class="cell-wrap">18</td><td class="cell-wrap cell-code">MARUTI</td><td class="cell-wrap">Maruti Suzuki India Ltd.</td><td class="cell-wrap">汽車及零部件</td><td class="cell-wrap num">1.49%</td><td class="cell-wrap num">70.52%</td></tr>
+          <tr data-sector="金融服務"><td class="cell-wrap">19</td><td class="cell-wrap cell-code">BSE</td><td class="cell-wrap">BSE Ltd.</td><td class="cell-wrap">金融服務</td><td class="cell-wrap num">1.37%</td><td class="cell-wrap num">71.89%</td></tr>
+          <tr data-sector="電力"><td class="cell-wrap">20</td><td class="cell-wrap cell-code">NTPC</td><td class="cell-wrap">NTPC Ltd.</td><td class="cell-wrap">電力</td><td class="cell-wrap num">1.32%</td><td class="cell-wrap num">73.21%</td></tr>
+          <tr data-sector="建築材料"><td class="cell-wrap">21</td><td class="cell-wrap cell-code">ULTRACEMCO</td><td class="cell-wrap">UltraTech Cement Ltd.</td><td class="cell-wrap">建築材料</td><td class="cell-wrap num">1.26%</td><td class="cell-wrap num">74.47%</td></tr>
+          <tr data-sector="資訊科技"><td class="cell-wrap">22</td><td class="cell-wrap cell-code">HCLTECH</td><td class="cell-wrap">HCL Technologies Ltd.</td><td class="cell-wrap">資訊科技</td><td class="cell-wrap num">1.25%</td><td class="cell-wrap num">75.72%</td></tr>
+          <tr data-sector="資本品"><td class="cell-wrap">23</td><td class="cell-wrap cell-code">BEL</td><td class="cell-wrap">Bharat Electronics Ltd.</td><td class="cell-wrap">資本品</td><td class="cell-wrap num">1.22%</td><td class="cell-wrap num">76.94%</td></tr>
+          <tr data-sector="服務"><td class="cell-wrap">24</td><td class="cell-wrap cell-code">ADANIPORTS</td><td class="cell-wrap">Adani Ports and Special Economic Zone Ltd.</td><td class="cell-wrap">服務</td><td class="cell-wrap num">1.20%</td><td class="cell-wrap num">78.14%</td></tr>
+          <tr data-sector="金屬及採礦"><td class="cell-wrap">25</td><td class="cell-wrap cell-code">TATASTEEL</td><td class="cell-wrap">Tata Steel Ltd.</td><td class="cell-wrap">金屬及採礦</td><td class="cell-wrap num">1.14%</td><td class="cell-wrap num">79.28%</td></tr>
+          <tr data-sector="金屬及採礦"><td class="cell-wrap">26</td><td class="cell-wrap cell-code">HINDALCO</td><td class="cell-wrap">Hindalco Industries Ltd.</td><td class="cell-wrap">金屬及採礦</td><td class="cell-wrap num">1.11%</td><td class="cell-wrap num">80.39%</td></tr>
+          <tr data-sector="金融服務"><td class="cell-wrap">27</td><td class="cell-wrap cell-code">SHRIRAMFIN</td><td class="cell-wrap">Shriram Finance Ltd.</td><td class="cell-wrap">金融服務</td><td class="cell-wrap num">1.09%</td><td class="cell-wrap num">81.48%</td></tr>
+          <tr data-sector="服務"><td class="cell-wrap">28</td><td class="cell-wrap cell-code">INDIGO</td><td class="cell-wrap">InterGlobe Aviation Ltd.</td><td class="cell-wrap">服務</td><td class="cell-wrap num">1.06%</td><td class="cell-wrap num">82.54%</td></tr>
+          <tr data-sector="金屬及採礦"><td class="cell-wrap">29</td><td class="cell-wrap cell-code">JSWSTEEL</td><td class="cell-wrap">JSW Steel Ltd.</td><td class="cell-wrap">金屬及採礦</td><td class="cell-wrap num">1.06%</td><td class="cell-wrap num">83.60%</td></tr>
+          <tr data-sector="電力"><td class="cell-wrap">30</td><td class="cell-wrap cell-code">POWERGRID</td><td class="cell-wrap">Power Grid Corporation of India Ltd.</td><td class="cell-wrap">電力</td><td class="cell-wrap num">1.05%</td><td class="cell-wrap num">84.65%</td></tr>
+          <tr data-sector="建築材料"><td class="cell-wrap">31</td><td class="cell-wrap cell-code">GRASIM</td><td class="cell-wrap">Grasim Industries Ltd.</td><td class="cell-wrap">建築材料</td><td class="cell-wrap num">1.01%</td><td class="cell-wrap num">85.66%</td></tr>
+          <tr data-sector="資訊科技"><td class="cell-wrap">32</td><td class="cell-wrap cell-code">TECHM</td><td class="cell-wrap">Tech Mahindra Ltd.</td><td class="cell-wrap">資訊科技</td><td class="cell-wrap num">1.00%</td><td class="cell-wrap num">86.66%</td></tr>
+          <tr data-sector="耐用消費品"><td class="cell-wrap">33</td><td class="cell-wrap cell-code">ASIANPAINT</td><td class="cell-wrap">Asian Paints Ltd.</td><td class="cell-wrap">耐用消費品</td><td class="cell-wrap num">0.95%</td><td class="cell-wrap num">87.61%</td></tr>
+          <tr data-sector="汽車及零部件"><td class="cell-wrap">34</td><td class="cell-wrap cell-code">BAJAJ-AUTO</td><td class="cell-wrap">Bajaj Auto Ltd.</td><td class="cell-wrap">汽車及零部件</td><td class="cell-wrap num">0.95%</td><td class="cell-wrap num">88.56%</td></tr>
+          <tr data-sector="汽車及零部件"><td class="cell-wrap">35</td><td class="cell-wrap cell-code">EICHERMOT</td><td class="cell-wrap">Eicher Motors Ltd.</td><td class="cell-wrap">汽車及零部件</td><td class="cell-wrap num">0.92%</td><td class="cell-wrap num">89.48%</td></tr>
+          <tr data-sector="金融服務"><td class="cell-wrap">36</td><td class="cell-wrap cell-code">BAJAJFINSV</td><td class="cell-wrap">Bajaj Finserv Ltd.</td><td class="cell-wrap">金融服務</td><td class="cell-wrap num">0.91%</td><td class="cell-wrap num">90.39%</td></tr>
+          <tr data-sector="消費服務"><td class="cell-wrap">37</td><td class="cell-wrap cell-code">TRENT</td><td class="cell-wrap">Trent Ltd.</td><td class="cell-wrap">消費服務</td><td class="cell-wrap num">0.91%</td><td class="cell-wrap num">91.30%</td></tr>
+          <tr data-sector="快速消費品"><td class="cell-wrap">38</td><td class="cell-wrap cell-code">NESTLEIND</td><td class="cell-wrap">Nestle India Ltd.</td><td class="cell-wrap">快速消費品</td><td class="cell-wrap num">0.79%</td><td class="cell-wrap num">92.09%</td></tr>
+          <tr data-sector="石油、天然氣及燃料"><td class="cell-wrap">39</td><td class="cell-wrap cell-code">COALINDIA</td><td class="cell-wrap">Coal India Ltd.</td><td class="cell-wrap">石油、天然氣及燃料</td><td class="cell-wrap num">0.78%</td><td class="cell-wrap num">92.87%</td></tr>
+          <tr data-sector="醫療保健"><td class="cell-wrap">40</td><td class="cell-wrap cell-code">APOLLOHOSP</td><td class="cell-wrap">Apollo Hospitals Enterprise Ltd.</td><td class="cell-wrap">醫療保健</td><td class="cell-wrap num">0.77%</td><td class="cell-wrap num">93.64%</td></tr>
+          <tr data-sector="金屬及採礦"><td class="cell-wrap">41</td><td class="cell-wrap cell-code">ADANIENT</td><td class="cell-wrap">Adani Enterprises Ltd.</td><td class="cell-wrap">金屬及採礦</td><td class="cell-wrap num">0.74%</td><td class="cell-wrap num">94.38%</td></tr>
+          <tr data-sector="石油、天然氣及燃料"><td class="cell-wrap">42</td><td class="cell-wrap cell-code">ONGC</td><td class="cell-wrap">Oil &amp; Natural Gas Corporation Ltd.</td><td class="cell-wrap">石油、天然氣及燃料</td><td class="cell-wrap num">0.72%</td><td class="cell-wrap num">95.10%</td></tr>
+          <tr data-sector="金融服務"><td class="cell-wrap">43</td><td class="cell-wrap cell-code">SBILIFE</td><td class="cell-wrap">SBI Life Insurance Company Ltd.</td><td class="cell-wrap">金融服務</td><td class="cell-wrap num">0.70%</td><td class="cell-wrap num">95.80%</td></tr>
+          <tr data-sector="醫療保健"><td class="cell-wrap">44</td><td class="cell-wrap cell-code">DRREDDY</td><td class="cell-wrap">Dr. Reddy&#x27;s Laboratories Ltd.</td><td class="cell-wrap">醫療保健</td><td class="cell-wrap num">0.69%</td><td class="cell-wrap num">96.49%</td></tr>
+          <tr data-sector="醫療保健"><td class="cell-wrap">45</td><td class="cell-wrap cell-code">CIPLA</td><td class="cell-wrap">Cipla Ltd.</td><td class="cell-wrap">醫療保健</td><td class="cell-wrap num">0.68%</td><td class="cell-wrap num">97.17%</td></tr>
+          <tr data-sector="醫療保健"><td class="cell-wrap">46</td><td class="cell-wrap cell-code">MAXHEALTH</td><td class="cell-wrap">Max Healthcare Institute Ltd.</td><td class="cell-wrap">醫療保健</td><td class="cell-wrap num">0.65%</td><td class="cell-wrap num">97.82%</td></tr>
+          <tr data-sector="金融服務"><td class="cell-wrap">47</td><td class="cell-wrap cell-code">JIOFIN</td><td class="cell-wrap">Jio Financial Services Ltd.</td><td class="cell-wrap">金融服務</td><td class="cell-wrap num">0.61%</td><td class="cell-wrap num">98.43%</td></tr>
+          <tr data-sector="快速消費品"><td class="cell-wrap">48</td><td class="cell-wrap cell-code">TATACONSUM</td><td class="cell-wrap">Tata Consumer Products Ltd.</td><td class="cell-wrap">快速消費品</td><td class="cell-wrap num">0.60%</td><td class="cell-wrap num">99.03%</td></tr>
+          <tr data-sector="金融服務"><td class="cell-wrap">49</td><td class="cell-wrap cell-code">HDFCLIFE</td><td class="cell-wrap">HDFC Life Insurance Company Ltd.</td><td class="cell-wrap">金融服務</td><td class="cell-wrap num">0.53%</td><td class="cell-wrap num">99.56%</td></tr>
+          <tr data-sector="汽車及零部件"><td class="cell-wrap">50</td><td class="cell-wrap cell-code">TMPV</td><td class="cell-wrap">Tata Motors Passenger Vehicles Ltd.</td><td class="cell-wrap">汽車及零部件</td><td class="cell-wrap num">0.45%</td><td class="cell-wrap num">100.01%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ed-wrap">
+      <div>
+        <header class="sh" id="faq">
+          <p class="kicker">FAQ</p>
+          <h2>常見問題</h2>
+        </header>
+        <div class="faq">
+          <details open>
+            <summary>Nifty 50 指數係咩？有幾多隻成分股？</summary>
+            <div class="ans"><p>Nifty 50 是印度國家證券交易所（NSE）旗下 NSE Indices 編製的旗艦指數，由 50 隻大型而流通的股票組成，按自由流通市值加權。基日為 1995 年 11 月 3 日，基值 1,000 點，1996 年 4 月 22 日推出。成分股由 Nifty 100 中挑選，並須可在 NSE 期貨及期權市場買賣。</p></div>
+          </details>
+          <details>
+            <summary>Nifty 50 最大成分股係邊隻？權重幾多？</summary>
+            <div class="ans"><p>按 NSE Indices 官方月報，截至 2026 年 11 月 30 日，最大成分股是 HDFC Bank，佔 11.09%；其次是 ICICI Bank 9.99% 及 Reliance Industries 7.65%。前 5 大合計 38.20%，前 10 大合計 54.66%。</p></div>
+          </details>
+          <details>
+            <summary>Nifty 50 點樣揀成分股？幾時檢討？</summary>
+            <div class="ans"><p>候選股須屬 Nifty 100、可在 NSE 期貨期權市場買賣，並符合流通性要求；平均自由流通市值要最少是指數中最小成分股的 1.5 倍。指數每半年檢討一次，用截至 1 月 31 日及 7 月 31 日的六個月平均數據，更換於 3 月及 9 月最後一個交易日生效，並提前四周通知市場。每個曆年兩次調整合計最多更換 5 隻。最近一次在 2026 年 9 月 30 日生效，由 BSE Ltd. 取代 Wipro。</p></div>
+          </details>
+          <details>
+            <summary>Nifty 50 同 SENSEX 有咩分別？</summary>
+            <div class="ans"><p>兩者都按自由流通市值加權，龍頭股高度重疊，但 Nifty 50 有 50 隻成分股，由 Nifty 100 挑選，3 月及 9 月調整；BSE SENSEX 只有 30 間公司，由 BSE 100 挑選，6 月及 12 月檢討。截至 2026 年 11 月 30 日，HDFC Bank 在 Nifty 50 佔 11.09%，在 SENSEX 佔 13.22%；前 10 大合計分別為 54.66% 及 65.32%，SENSEX 較集中。</p></div>
+          </details>
+          <details>
+            <summary>香港買到追蹤 Nifty 50 的 ETF 嗎？</summary>
+            <div class="ans"><p>可以。港交所上市的 3015 Xtrackers Nifty 50 Swap UCITS ETF 追蹤 Nifty 50 淨總回報指數，屬合成 ETF，以掉期合約間接複製，經常性開支 0.85%（發行商頁面，2026 年 12 月 8 日）。美股方面，INDY iShares India 50 ETF 同樣追蹤 Nifty 50，開支比率 0.65%（2026 年 12 月 22 日）。</p></div>
+          </details>
+          <details>
+            <summary>2836 係咪追蹤 Nifty 50？</summary>
+            <div class="ans"><p>不是。2836／9836 iShares Core SENSEX India ETF 追蹤的是 BSE SENSEX 美元總回報指數，只有 30 隻股票，管理費 0.25%（BlackRock 香港，2026 年 12 月 22 日）。如果想直接追蹤 Nifty 50，港股可考慮 3015。</p></div>
+          </details>
+          <details>
+            <summary>INDA 同 EPI 追蹤 Nifty 50 嗎？</summary>
+            <div class="ans"><p>都不是。INDA iShares MSCI India ETF 追蹤 MSCI India Index (Net)，截至 2026 年 12 月 22 日有 168 項持倉，開支比率 0.61%，覆蓋面比 Nifty 50 廣。EPI WisdomTree India Earnings Fund 追蹤 WisdomTree India Earnings Index，按盈利加權，涵蓋有盈利的印度公司，開支比率 0.84%。</p></div>
+          </details>
+          <details>
+            <summary>一隻成分股升 1%，Nifty 50 會升幾多？</summary>
+            <div class="ans"><p>大約等於該股權重乘以升跌幅。以 2026 年 11 月 30 日官方權重計，HDFC Bank 佔 11.09%，若它升 1% 而其他成分股不變，指數大約升 0.11%。這是權重的算術含義，屬簡化估算，不是官方公布的貢獻點數。</p></div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <div class="ed-wrap">
+      <div>
+        <header class="sh" id="sources">
+          <p class="kicker">Sources</p>
+          <h2>資料來源</h2>
+        </header>
+        <div class="table-wrap">
+          <table class="table sources">
+            <thead><tr><th scope="col" class="cell-wrap">來源</th><th scope="col" class="cell-wrap">引用內容</th><th scope="col" class="cell-wrap">資料日期</th><th scope="col" class="cell-wrap">連結</th></tr></thead>
+            <tbody>
+              <tr><td class="cell-wrap">NSE Indices</td><td class="cell-wrap">Nifty 50 官方指數概覽：基日、基值、基期市值、自由流通市值覆蓋率、行業權重、十大成分股、市盈率</td><td class="cell-wrap">2026-11-30</td><td class="cell-wrap"><a href="https://www.niftyindices.com/Factsheet/ind_nifty50.pdf" rel="noopener">ind_nifty50.pdf</a></td></tr>
+              <tr><td class="cell-wrap">NSE Indices</td><td class="cell-wrap">Nifty 50 官方月報：全部 50 隻成分股權重</td><td class="cell-wrap">2026-11-30</td><td class="cell-wrap"><a href="https://www.niftyindices.com/Market_Capitalisation_Weightage_Beta_for_NIFTY_50_And_NIFTY_Next_50/mcwb_nov26.zip" rel="noopener">mcwb_nov26.zip</a></td></tr>
+              <tr><td class="cell-wrap">NSE Indices</td><td class="cell-wrap">官方成分股名單：代號及行業分類</td><td class="cell-wrap">2026-12-23 下載</td><td class="cell-wrap"><a href="https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv" rel="noopener">ind_nifty50list.csv</a></td></tr>
+              <tr><td class="cell-wrap">NSE Indices</td><td class="cell-wrap">Nifty 股票指數編製文件：自由流通市值、選股條件、1.5 倍門檻、每年 5 隻上限、檢討時間表</td><td class="cell-wrap">2026 年 11 月</td><td class="cell-wrap"><a href="https://www.niftyindices.com/Methodology/Method_NIFTY_Equity_Indices.pdf" rel="noopener">Method_NIFTY_Equity_Indices.pdf</a></td></tr>
+              <tr><td class="cell-wrap">NSE Indices</td><td class="cell-wrap">Nifty 50 指數頁：基日為 NSE 資本市場運作滿一周年、2009 年 6 月 26 日起自由流通加權</td><td class="cell-wrap">覆蓋率截至 2026-09-30</td><td class="cell-wrap"><a href="https://www.niftyindices.com/indices/equity/broad-based-indices/nifty--50" rel="noopener">niftyindices.com Nifty 50</a></td></tr>
+              <tr><td class="cell-wrap">NSE Indices</td><td class="cell-wrap">半年度檢討新聞稿：BSE Ltd. 納入、Wipro 剔除；2026 年 2 月檢討 Nifty 50 無變動</td><td class="cell-wrap">2026-08-10；2026-02-23</td><td class="cell-wrap"><a href="https://www.niftyindices.com/Press_Release/ind_prs10082026.pdf" rel="noopener">ind_prs10082026.pdf</a></td></tr>
+              <tr><td class="cell-wrap">NSE Indices</td><td class="cell-wrap">Nifty 50 三十周年白皮書：1995 及 2025 年行業權重、11 隻元老成分股、指數期貨期權及首隻股票 ETF 日期</td><td class="cell-wrap">2026 年 3 月</td><td class="cell-wrap"><a href="https://www.niftyindices.com/docs/default-source/indices/nifty-50/nifty-50-whitepaper_2026.pdf" rel="noopener">nifty-50-whitepaper_2026.pdf</a></td></tr>
+              <tr><td class="cell-wrap">BSE Index Services</td><td class="cell-wrap">BSE SENSEX 官方概覽：30 間公司、基日、推出日、檢討月份、十大成分股、行業權重、市盈率</td><td class="cell-wrap">2026-11-30</td><td class="cell-wrap"><a href="https://www.bseindices.com/Downloads/Factsheet/Factsheet_BSESENSEX_Nov2026.pdf" rel="noopener">Factsheet_BSESENSEX_Nov2026.pdf</a></td></tr>
+              <tr><td class="cell-wrap">BSE Index Services</td><td class="cell-wrap">BSE 指數編製文件：SENSEX 選股範圍及自由流通調整市值加權</td><td class="cell-wrap">2026 年 11 月</td><td class="cell-wrap"><a href="https://www.bseindices.com/Downloads/BSE_Indices_Methodology.pdf" rel="noopener">BSE_Indices_Methodology.pdf</a></td></tr>
+              <tr><td class="cell-wrap">香港交易所</td><td class="cell-wrap">證券名單：確認 3015、2836／9836、3184、3084／9084、3404 等仍在上市，以及 3101 為 CSOP A500</td><td class="cell-wrap">2026-12-23 更新</td><td class="cell-wrap"><a href="https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx" rel="noopener">ListOfSecurities.xlsx</a></td></tr>
+              <tr><td class="cell-wrap">Xtrackers（DWS）</td><td class="cell-wrap">3015 Xtrackers Nifty 50 Swap UCITS ETF：追蹤指數、合成複製、經常性開支、規模</td><td class="cell-wrap">2026-12-08</td><td class="cell-wrap"><a href="https://etf.dws.com/en-hk/LU0292109690-nifty-50-swap-ucits-etf-1c/" rel="noopener">etf.dws.com 3015</a></td></tr>
+              <tr><td class="cell-wrap">BlackRock 香港</td><td class="cell-wrap">2836／9836 iShares Core SENSEX India ETF：基準 BSE SENSEX、管理費、規模、上市日</td><td class="cell-wrap">2026-12-22</td><td class="cell-wrap"><a href="https://www.blackrock.com/hk/en/products/251590/ishares-core-s-and-p-bse-sensex-india-index-etf" rel="noopener">blackrock.com/hk 2836</a></td></tr>
+              <tr><td class="cell-wrap">Global X 香港</td><td class="cell-wrap">3184 India Select Top 10 ETF 及 3084／9084 India Sector Leader Active ETF：追蹤指數、經常性開支、規模、持倉</td><td class="cell-wrap">2026-12-22</td><td class="cell-wrap"><a href="https://www.globalxetfs.com.hk/funds/india-top-10-etf/" rel="noopener">globalxetfs.com.hk 3184</a></td></tr>
+              <tr><td class="cell-wrap">ChinaAMC 香港</td><td class="cell-wrap">3404 ChinaAMC MSCI India ETF 中期報告：基金名稱、股份代號及 MSCI India Index</td><td class="cell-wrap">截至 2026-06-30</td><td class="cell-wrap"><a href="https://www.chinaamc.com.hk/product/chinaamc-india-etf/" rel="noopener">chinaamc.com.hk 3404</a></td></tr>
+              <tr><td class="cell-wrap">iShares 美國</td><td class="cell-wrap">INDY iShares India 50 ETF（Nifty 50）及 INDA iShares MSCI India ETF（MSCI India）：開支比率、規模、持倉數目</td><td class="cell-wrap">2026-12-22</td><td class="cell-wrap"><a href="https://www.ishares.com/us/products/239758/ishares-india-50-etf" rel="noopener">ishares.com INDY</a></td></tr>
+              <tr><td class="cell-wrap">WisdomTree</td><td class="cell-wrap">EPI WisdomTree India Earnings Fund：盈利加權策略、開支比率、規模</td><td class="cell-wrap">2026-12-22</td><td class="cell-wrap"><a href="https://www.wisdomtree.com/us/products/equity/epi" rel="noopener">wisdomtree.com EPI</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box">
+          <p>整理日期：2026 年 12 月 23 日（香港時間）。所有關鍵數字、代號、權重與日期已對照上述官方來源。本文只供研究與教育，不構成投資建議。</p>
+        </div>
+      </div>
+      <aside class="rail">
+        <div class="rail-in">
+          <p class="rail-k">本篇目錄</p>
+          <nav class="rail-nav">
+            <a href="#tldr">先看重點</a>
+            <a href="#what">指數點樣計</a>
+            <a href="#sectors">行業分佈</a>
+            <a href="#sensex">對比 SENSEX</a>
+            <a href="#calc">影響試算</a>
+            <a href="#etf">港美股印度 ETF</a>
+            <a href="#fun-facts">冷知識</a>
+            <a href="#holdings">全部 50 隻成分股</a>
+            <a href="#faq">常見問題</a>
+            <a href="#sources">資料來源</a>
+          </nav>
+        </div>
+      </aside>
+    </div>
+
+<div class="nl-slot">
+      <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
+        <div class="nl-card-in">
+          <p class="nl-eye">News Chart · NEWSLETTER</p>
+          <h2 id="nl-heading">每朝 9 點前，港美股早報直送信箱</h2>
+          <p class="nl-lead">News Chart — 隔夜美股、港股盤前、經濟數據與異動股，5 分鐘掌握開市前重點。</p>
+          <form class="nl-form" action="https://buttondown.com/api/emails/embed-subscribe/news-chart" method="post">
+            <label class="nl-sr" for="nl-email">Email</label>
+            <input id="nl-email" class="nl-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="200" placeholder="Email" spellcheck="false">
+            <input type="hidden" name="embed" value="1">
+            <button type="submit">免費訂閱</button>
+          </form>
+          <p class="nl-fine">免費 · 隨時取消 · 由 <a href="https://buttondown.com/news-chart">Buttondown</a> 寄送</p>
+          <p class="nl-disc">本報僅供參考，不構成投資建議</p>
+        </div>
+      </aside>
+    </div>
+</div>
