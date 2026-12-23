@@ -102,14 +102,47 @@ export function redirectLocation(input) {
   return `${url.origin}${url.pathname}${search}`;
 }
 
+export const ANALYTICS_SRC = '/assets/js/analytics.js';
+export const ANALYTICS_TAG = '<script type="module" src="/assets/js/analytics.js"></script>';
+
+function analyticsAlreadyPresent(html) {
+  return /<script\b[^>]*\bsrc\s*=\s*["']\/assets\/js\/analytics\.js(?:\?[^"']*)?["']/i.test(html);
+}
+
+// Inject the shared GA4 module into HTML <head> exactly once. /news/ and the
+// morning-report pages do not load site.js, so this is the site-wide hook.
+// Existing Cloudflare Web Analytics markup is left unchanged.
+export async function injectAnalytics(response) {
+  const type = response.headers.get('content-type') || '';
+  if (!type.includes('text/html')) return response;
+
+  const html = await response.clone().text();
+  if (analyticsAlreadyPresent(html)) return response;
+
+  let injected = false;
+  return new HTMLRewriter()
+    .on('head', {
+      element(el) {
+        el.onEndTag((end) => {
+          if (injected) return;
+          injected = true;
+          end.before(ANALYTICS_TAG, { html: true });
+        });
+      },
+    })
+    .transform(response);
+}
+
 export async function onRequest(context) {
   const location = redirectLocation(context.request.url);
-  if (!location) return context.next();
-  return new Response(null, {
-    status: 301,
-    headers: {
-      Location: location,
-      'Cache-Control': 'public, max-age=86400',
-    },
-  });
+  if (location) {
+    return new Response(null, {
+      status: 301,
+      headers: {
+        Location: location,
+        'Cache-Control': 'public, max-age=86400',
+      },
+    });
+  }
+  return injectAnalytics(await context.next());
 }
