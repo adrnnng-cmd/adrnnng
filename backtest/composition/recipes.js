@@ -1,5 +1,6 @@
 // Named compositions the page can select. A recipe fills the controls.
-// It does not nest strategies; it only records slots.
+// It does not nest strategies; it only records slots. `stored: false` means the
+// matrix has no result for it, so the page lists it but does not let it run.
 
 /** Round-trip points until the visitor types their own. 1m exits cost 8. 5m, 30m, and 1h cost 6. */
 export function defaultCostPoints(exitTf) {
@@ -10,7 +11,8 @@ export const RECIPES = Object.freeze([
   Object.freeze({
     id: 'fast-response',
     name: 'SuperTrend Fast Response',
-    summary: 'ATR 10, factor 2.5, smoothing 2. 5-minute clock at 09:30, re-enter the same way, flatten at the day-session close. Index points.',
+    summary: 'ATR 10、倍數 2.5、平滑 2。5 分鐘線 09:30 定時入場，只重入同一方向，日市收市平倉。',
+    stored: true,
     strategy: 'atr-supertrend',
     symbol: 'HSImain',
     params: Object.freeze({ atrLength: 10, factor: 2.5, smoothing: 2 }),
@@ -27,8 +29,9 @@ export const RECIPES = Object.freeze([
   }),
   Object.freeze({
     id: 'daily-confirm',
-    name: 'SuperTrend 5m · daily confirm',
-    summary: 'Same Fast Response entry, but only when the daily SuperTrend agrees. The daily study is a separate signal, not a strategy inside a strategy.',
+    name: 'SuperTrend 5m + 日線確認',
+    summary: '與 Fast Response 相同，但只在日線 SuperTrend 同向時入場。成績包未有這個組合。',
+    stored: false,
     strategy: 'atr-supertrend',
     symbol: 'HSImain',
     params: Object.freeze({ atrLength: 10, factor: 2.5, smoothing: 2 }),

@@ -10,8 +10,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const td = () => getStrategy('td-sequential');
 const st = () => getStrategy('atr-supertrend');
 
-test('the strategy select is built from TD Sequential and ATR SuperTrend', () => {
-  assert.deepEqual(STRATEGIES.map((s) => s.name), ['TD Sequential', 'ATR SuperTrend']);
+test('the strategy select lists the registered plug-ins, TD Sequential first', () => {
+  assert.deepEqual(STRATEGIES.map((s) => s.name), ['TD Sequential', 'ATR SuperTrend', 'SMA Cross', 'Donchian Breakout', 'RSI Reversion']);
   assert.equal(getStrategy('missing').id, 'td-sequential');
 });
 
@@ -41,7 +41,6 @@ test('daily TD Sequential keeps the date session and disables the HSI clock slot
   assert.equal(slots.entryAtr.hidden, true);
   assert.equal(slots.exitAtr.hidden, true);
   assert.match(slots.hint, /ATR SuperTrend/);
-  assert.match(slots.hint, /By year/);
   assert.equal(periodAvailability(td(), 'HSImain', '5m').block, true);
   assert.match(periodAvailability(td(), 'HSImain', '5m').reason, /ATR SuperTrend/);
   assert.equal(periodAvailability(td(), 'SPY', '1d').disabled, false);
@@ -54,33 +53,36 @@ test('daily ATR SuperTrend edits Entry ATR and leaves the minute slots off', () 
   assert.equal(slots.entryAtr.enabled, true);
   assert.equal(slots.entryAtr.hidden, false);
   assert.equal(slots.exitAtr.enabled, false);
-  assert.match(slots.exitAtr.reason, /exit timeframe/);
+  assert.match(slots.exitAtr.reason, /進出場週期不同/);
   assert.equal(slots.clock.enabled, false);
   assert.equal(slots.session.enabled, true);
-  assert.match(slots.hint, /Entry ATR/);
+  assert.match(slots.hint, /Strategy Lab/);
   const minute = periodAvailability(st(), 'SPY', '1m');
   assert.equal(minute.disabled, true);
   assert.equal(minute.block, false);
-  assert.match(minute.reason, /HSI futures/);
+  assert.match(minute.reason, /恒指期貨/);
   assert.equal(periodAvailability(st(), 'HSImain', '5m').disabled, false);
 });
 
 test('HSI minute ATR SuperTrend turns the matrix slots on', () => {
   const same = compositionSlots(st(), { symbol: 'HSImain', timeframe: '5m', exitTimeframe: '5m', entryRule: 'clock' });
   assert.equal(same.matrix, true);
-  for (const key of ['entry', 'exitTf', 'clock', 'exitRule', 'confirm', 'flatten', 'cost', 'entryAtr']) {
+  for (const key of ['entry', 'exitTf', 'clock', 'exitRule', 'cost', 'entryAtr']) {
     assert.equal(same[key].enabled, true, key);
   }
   assert.equal(same.exitAtr.enabled, false);
-  assert.match(same.exitAtr.reason, /timeframes match/);
-  assert.match(same.confirm.reason, /not in the stored results/);
+  assert.match(same.exitAtr.reason, /週期相同/);
+  for (const key of ['confirm', 'flatten', 'study']) {
+    assert.equal(same[key].enabled, false, `${key} has no stored alternative`);
+    assert.match(same[key].reason, /成績包/);
+  }
 
   const split = compositionSlots(st(), { symbol: 'HSImain', timeframe: '5m', exitTimeframe: '1m', entryRule: 'clock' });
   assert.equal(split.exitAtr.enabled, true);
 
   const flip = compositionSlots(st(), { symbol: 'HSImain', timeframe: '1m', exitTimeframe: '1m', entryRule: 'flip' });
   assert.equal(flip.clock.enabled, false);
-  assert.match(flip.clock.reason, /Any flip/);
+  assert.match(flip.clock.reason, /任何轉向/);
   assert.equal(flip.clock.hidden, false);
 
   const half = compositionSlots(st(), { symbol: 'HSImain', timeframe: '30m', exitTimeframe: '1h', entryRule: 'clock' });

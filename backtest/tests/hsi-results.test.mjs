@@ -16,6 +16,7 @@ import {
   decodeBundleBytes,
   scoreStored,
   lookupHsiResult,
+  scoreSiblings,
   resetHsiResultCache,
   ResultMissing,
 } from '../providers/hsi-results.js';
@@ -459,4 +460,49 @@ test('the results function serves the bundle key and refuses anything else', asy
   const text = readFileSync(join(root, 'functions/backtest/data/hsi/v1/results/[slug]/[file].js'), 'utf8');
   const page = readFileSync(join(root, 'backtest/providers/hsi-results.js'), 'utf8');
   assert.doesNotMatch(text + page, /\byahoo\b|\bfutu\b/i);
+});
+
+function packFetch(days) {
+  const row = (g) => ({ g: days.map(() => g), t: days.map(() => 1), w: days.map(() => 1), gw: days.map(() => g), gl: days.map(() => 0), h: days.map(() => 5), mn: days.map(() => 0), hours: { all: [[9, days.length, days.length, g * days.length]], years: { 2024: [[9, 2, 2, g * 2]] } } });
+  const bytes = gzipSync(encodeBundle({ entryTimeframe: 5, atrLength: 10, days, rows: { '5:10:clock:09:30:reenter': row(10), '5:10:flip:-:flat': row(20) } }));
+  return async () => ({ status: 200, ok: true, arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) });
+}
+
+test('dates come from the pack: presets, all, a part year, and a range past the end', async () => {
+  resetHsiResultCache();
+  const opts = { fetchImpl: packFetch(['2023-06-01', '2024-03-04', '2024-03-05', '2026-10-27']), base: 'https://bars.example/', now: new Date('2026-12-23T00:00:00Z') };
+  const all = await lookupHsiResult(fast, opts);
+  assert.deepEqual(all.coverage, { first: '2023-06-01', last: '2026-10-27', sessionDays: 4 });
+  assert.equal(all.params.from, '2023-06-01');
+  assert.equal(all.params.to, '2026-10-27', 'not the day the page was opened');
+  assert.deepEqual(all.daily.map((d) => [d.date, d.net]), [['2023-06-01', 4], ['2024-03-04', 4], ['2024-03-05', 4], ['2026-10-27', 4]]);
+  assert.equal(all.metrics.avgNetPoints, 4);
+
+  const preset = await lookupHsiResult({ ...fast, presetYears: 1 }, opts);
+  assert.equal(preset.params.from, '2025-10-27', 'one year back from the last session');
+  assert.equal(preset.metrics.sessionDays, 1);
+
+  const dates = { ...fast, sessionMode: 'dates' };
+  const year = await lookupHsiResult({ ...dates, from: '2024-01-01', to: '2024-12-31' }, opts);
+  assert.equal(year.byEntryHour.length, 1, 'custom dates that cover a whole stored year keep its hours');
+  assert.equal((await lookupHsiResult({ ...dates, from: '2024-03-05', to: '2024-12-31' }, opts)).byEntryHour.length, 0);
+  assert.equal((await lookupHsiResult({ ...dates, from: '2020-01-02', to: '2026-12-23' }, opts)).byEntryHour.length, 1);
+  await assert.rejects(lookupHsiResult({ ...dates, from: '2026-11-01', to: '2026-12-01' }, opts), { message: OUTSIDE_RANGE });
+  await assert.rejects(lookupHsiResult({ ...dates, from: '2025-01-01', to: '2025-12-31' }, opts), { message: OUTSIDE_RANGE }, 'no stored session inside');
+});
+
+test('sibling rules are scored from the loaded pack on the same dates and cost', async () => {
+  resetHsiResultCache();
+  let calls = 0;
+  const load = packFetch(['2024-03-04', '2024-03-05']);
+  const view = await lookupHsiResult(fast, { base: 'https://bars.example/', now, fetchImpl: (...a) => { calls += 1; return load(...a); } });
+  const [same, flip, missing] = scoreSiblings(view, [
+    { entryRule: 'clock', clock: '09:30', exitRule: 'reenter' },
+    { entryRule: 'flip', clock: null, exitRule: 'flat' },
+    { entryRule: 'flip', clock: null, exitRule: 'reverse' },
+  ]);
+  assert.equal(same.netPoints, view.metrics.netPoints);
+  assert.equal(flip.netPoints, 2 * (20 - 6));
+  assert.equal(missing, null);
+  assert.equal(calls, 1);
 });

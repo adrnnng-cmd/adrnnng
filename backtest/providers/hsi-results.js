@@ -32,10 +32,10 @@
 
 import { hsiBarsBase } from './hsi-futures.js';
 
-export const NOT_COMPUTED = 'This combination is not computed yet.';
-export const NOT_SUPERTREND = 'HSI futures 1m, 5m, 30m, and 1h use ATR SuperTrend and read the stored result.';
-export const OUTSIDE_RANGE = 'That date range is outside the stored results.';
-export const UNREADABLE = 'The stored result could not be read.';
+export const NOT_COMPUTED = '成績包沒有這個組合 (not computed)。';
+export const NOT_SUPERTREND = '恒指期貨 1m、5m、30m、1h 只有 ATR SuperTrend 的預計成績。';
+export const OUTSIDE_RANGE = '所選日期不在成績包範圍內。';
+export const UNREADABLE = '成績包無法讀取。';
 
 export const RESULT_FACTOR = 2.5;
 export const RESULT_SMOOTHING = 2;
@@ -511,7 +511,7 @@ function sharpeRatio(days, mean, m2) {
   return (mean / sd) * Math.sqrt(252);
 }
 
-export function sliceDays(decoded, combo, fromIso, toIso, cost, range, maxEquity = 250) {
+export function sliceDays(decoded, combo, fromIso, toIso, cost, maxEquity = 250) {
   const row = decoded.combos.get(combo);
   if (!row) return null;
   const days = decoded.days;
@@ -535,6 +535,7 @@ export function sliceDays(decoded, combo, fromIso, toIso, cost, range, maxEquity
   let sharpeMean = 0;
   let sharpeM2 = 0;
   const equity = [];
+  const daily = [];
   const years = new Map();
   for (let i = lo; i < hi; i++) {
     const offset = row.offset + i * decoded.stride;
@@ -559,6 +560,7 @@ export function sliceDays(decoded, combo, fromIso, toIso, cost, range, maxEquity
     const delta = dayNet - sharpeMean;
     sharpeMean += delta / seen;
     sharpeM2 += delta * (dayNet - sharpeMean);
+    daily.push({ date: indexToDate(days[i]), gross: gCenti / SCALE, net: dayNet, trades: t });
     cum = grossCenti / SCALE - cost * cumTrades;
     if (cum > peak) peak = cum;
     if (cum - peak < drawdown) drawdown = cum - peak;
@@ -573,11 +575,14 @@ export function sliceDays(decoded, combo, fromIso, toIso, cost, range, maxEquity
     bucket.grossCenti += gCenti;
     if (keep[i - lo]) equity.push({ date: indexToDate(days[i]), points: cum, trades: cumTrades });
   }
+  // Entry hours are stored for the whole archive and per calendar year only, so they are shown when
+  // the slice is exactly one of those, however the visitor asked for it.
   let hours = [];
-  if (range === 'all' && lo === 0 && hi === days.length && count) hours = row.hours.all;
-  else if (range && range !== 'all' && range !== 'custom') {
-    const [first, last] = yearSpan(days, Number(range));
-    if (first >= 0 && first >= lo && last < hi) hours = row.hours.years[String(range)] || [];
+  if (count && lo === 0 && hi === days.length) hours = row.hours.all;
+  else if (count) {
+    const year = yearOfIndex(days[lo]);
+    const [first, last] = yearSpan(days, year);
+    if (first === lo && last === hi - 1) hours = row.hours.years[String(year)] || [];
   }
   return {
     sessionDays: count,
@@ -591,6 +596,7 @@ export function sliceDays(decoded, combo, fromIso, toIso, cost, range, maxEquity
     hold,
     maxDrawdown: drawdown,
     equity,
+    daily,
     byYear: [...years.entries()].sort((a, b) => a[0] - b[0]).map(([year, bucket]) => ({
       year: String(year),
       trades: bucket.trades,
@@ -615,12 +621,13 @@ function bucket(rows, label, cost) {
     grossPoints: roundTo(row.gross, 2),
     netPoints: roundTo(row.gross - cost * row.trades, 2),
     avgPoints: row.trades ? roundTo(row.gross / row.trades, 4) : null,
+    avgNetPoints: row.trades ? roundTo(row.gross / row.trades - cost, 4) : null,
   }));
 }
 
 export function scoreStored(decoded, spec) {
   const cost = spec.costs ? spec.costPoints : 0;
-  const sliced = sliceDays(decoded, spec.combo, spec.from, spec.to, cost, spec.range, spec.maxEquity ?? 250);
+  const sliced = sliceDays(decoded, spec.combo, spec.from, spec.to, cost, spec.maxEquity ?? 250);
   if (!sliced) return null;
   const trades = sliced.trades;
   return {
@@ -651,6 +658,7 @@ export function scoreStored(decoded, spec) {
       winRate: trades ? roundTo(sliced.wins / trades, 4) : null,
       profitFactor: sliced.netLoss > 0 ? roundTo(sliced.netWin / sliced.netLoss, 4) : null,
       avgPoints: trades ? roundTo(sliced.gross / trades, 4) : null,
+      avgNetPoints: trades ? roundTo(sliced.gross / trades - cost, 4) : null,
       avgHoldMinutes: trades ? roundTo(sliced.hold / trades, 2) : null,
       maxDrawdownPoints: roundTo(sliced.maxDrawdown, 2),
       sharpe: roundTo(sliced.sharpe, 4),
@@ -658,6 +666,7 @@ export function scoreStored(decoded, spec) {
       netPoints: roundTo(sliced.gross - cost * trades, 2),
     },
     equity: sliced.equity.map((point) => ({ date: point.date, points: roundTo(point.points, 2) })),
+    daily: sliced.daily,
     byYear: bucket(sliced.byYear, 'year', cost),
     byEntryHour: bucket(sliced.hours, 'hour', cost),
   };
@@ -665,6 +674,35 @@ export function scoreStored(decoded, spec) {
 
 function joinUrl(base, path) {
   return `${String(base).replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
+}
+
+/** First and last session day in a pack. This, not the browser clock, is the as-of date. */
+export function packCoverage(decoded) {
+  const n = decoded.days.length;
+  return n ? { first: indexToDate(decoded.days[0]), last: indexToDate(decoded.days[n - 1]), sessionDays: n } : null;
+}
+
+/**
+ * Bring a range onto the pack. A preset counts back from the pack's last session, not from today,
+ * and a range with no stored session stops instead of scoring zeros.
+ */
+export function clampToPack(spec, coverage, presetYears) {
+  const out = { ...spec };
+  if (presetYears !== undefined) {
+    const window = presetBounds(presetYears, `${coverage.last}T00:00:00Z`);
+    out.from = window.from;
+    out.to = window.to;
+  } else if (spec.range === 'all') {
+    out.from = coverage.first;
+    out.to = coverage.last;
+  } else if (/^\d{4}$/.test(spec.range || '')) {
+    out.from = `${spec.range}-01-01`;
+    out.to = `${spec.range}-12-31`;
+  }
+  if (out.from < coverage.first) out.from = coverage.first;
+  if (out.to > coverage.last) out.to = coverage.last;
+  if (out.from > out.to) throw new ResultMissing(OUTSIDE_RANGE);
+  return out;
 }
 
 const bundleCache = new Map();
@@ -676,13 +714,14 @@ export function resetHsiResultCache() {
 async function fetchBytes(fetchImpl, url) {
   const res = await fetchImpl(url);
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`HSI result HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`成績包讀取失敗 (HTTP ${res.status})`);
   return new Uint8Array(await res.arrayBuffer());
 }
 
 /**
  * Fetch one stored bundle and score the selected combo.
- * `base` defaults to the same public prefix as the bar packs.
+ * `base` defaults to the same public prefix as the bar packs. `input.presetYears` (a number, or null
+ * for everything) asks for a window that ends on the pack's last session.
  */
 export async function lookupHsiResult(input, { base, fetchImpl = globalThis.fetch, now = new Date() } = {}) {
   const spec = prepareHsiLookup(input, now);
@@ -700,7 +739,24 @@ export async function lookupHsiResult(input, { base, fetchImpl = globalThis.fetc
     }
     bundleCache.set(spec.key, decoded);
   }
-  const scored = scoreStored(decoded, spec);
+  const coverage = packCoverage(decoded);
+  if (!coverage) throw new ResultMissing(OUTSIDE_RANGE);
+  const scored = scoreStored(decoded, clampToPack(spec, coverage, input.presetYears));
   if (!scored) throw new ResultMissing();
-  return scored;
+  if (!scored.metrics.sessionDays) throw new ResultMissing(OUTSIDE_RANGE);
+  return { ...scored, coverage };
+}
+
+/**
+ * Score sibling rules of a view that is already loaded, on the same dates and cost.
+ * They sit in the same pack, so nothing is fetched. A combination that is not stored is null.
+ */
+export function scoreSiblings(view, combos) {
+  const decoded = bundleCache.get(view.key);
+  if (!decoded) return combos.map(() => null);
+  const p = view.params;
+  return combos.map((c) => {
+    const combo = comboKey({ exitTimeframe: p.exitTimeframe, exitAtrLength: p.exitAtrLength, ...c });
+    return scoreStored(decoded, { ...p, key: view.key, combo, ...c })?.metrics || null;
+  });
 }

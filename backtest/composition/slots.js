@@ -1,7 +1,8 @@
 // Which composition controls change the run that is on screen.
 // The row itself is always shown. A control that the current strategy and
 // period do not read is disabled, with a short reason, instead of being left
-// live and ignored.
+// live and ignored. A setting the stored matrix has no result for is locked the
+// same way (daily confirm, flatten off, factor, smoothing).
 //
 // Clock, exit, confirm, flatten, and point cost turn on for HSI futures
 // 1m, 5m, 30m, and 1h ATR SuperTrend. Those periods read the stored matrix.
@@ -9,9 +10,9 @@
 // read those slots. By year / custom dates set From and To for every strategy.
 // Entry ATR is shown only when the strategy has an `atrLength` param.
 
-import { isHsiFutures, isIntradayTimeframe } from '../symbols.js';
+import { INTRADAY_ONLY, isHsiFutures, isIntradayTimeframe } from '../symbols.js';
 
-const MATRIX = 'Applies to HSI futures 1m, 5m, 30m, and 1h ATR SuperTrend.';
+const MATRIX = '只適用於恒指期貨 1m、5m、30m、1h 的 ATR SuperTrend。';
 
 function on(reason = '') {
   return { enabled: true, hidden: false, reason };
@@ -54,15 +55,15 @@ export function periodAvailability(strategy, symbol, timeframeId) {
       disabled: true,
       block: true,
       reason: intraday
-        ? '1m, 5m, 30m, and 1h run on HSI futures ATR SuperTrend.'
-        : 'This strategy does not run on that period.',
+        ? '1m、5m、30m、1h 只有恒指期貨 ATR SuperTrend 的預計成績。'
+        : '這個策略不支援此週期。',
     };
   }
   if (intraday && !isHsiFutures(symbol)) {
     return {
       disabled: true,
       block: false,
-      reason: '1m, 5m, 30m, and 1h are only available for HSI futures',
+      reason: INTRADAY_ONLY,
     };
   }
   return { disabled: false, block: false, reason: '' };
@@ -86,37 +87,34 @@ export function compositionSlots(strategy, ctx = {}) {
 
   let hint;
   if (matrix) {
-    hint = 'Stored HSI futures ATR SuperTrend for 1m, 5m, 30m, and 1h. Clock fills at the clock open; Any flip and First flip fill at the next open. After the flip: flat, re-enter, or reverse. Flatten exits at the session close. Point cost defaults to 8 on a 1m exit and 6 on 5m, 30m, or 1h, once per closed trade. By year sets From and To.';
+    hint = '選項只列出成績包內已計算的組合，成績包沒有的設定已鎖定。';
   } else if (session) {
-    hint = 'Entry ATR is this study’s length. Clock, exit, confirm, and point cost turn on for HSI futures 1m, 5m, 30m, and 1h. By year sets From and To.';
+    hint = '進出場規則、時鐘及點數成本屬恒指 Strategy Lab（恒指期貨 1m、5m、30m、1h）。';
   } else {
-    hint = 'Clock, exit, confirm, and point cost are for HSI futures 1m, 5m, 30m, and 1h ATR SuperTrend. This strategy runs on the period above. By year sets From and To.';
+    hint = '進出場規則、時鐘及點數成本只適用於恒指期貨 ATR SuperTrend（恒指 Strategy Lab）。';
   }
 
   return {
     visible: true,
     matrix,
     hint,
-    recipe: on('Applies an ATR SuperTrend recipe on HSI futures.'),
+    recipe: on('套用恒指期貨 ATR SuperTrend 組合。'),
     entry: matrix ? on('') : off(MATRIX),
     exitTf: matrix ? on('') : off(MATRIX),
-    clock: !matrix ? off(MATRIX) : entryRule === 'flip' ? off('Clock is not used for Any flip.') : on(''),
+    clock: !matrix ? off(MATRIX) : entryRule === 'flip' ? off('「任何轉向」不使用時鐘。') : on(''),
     exitRule: matrix ? on('') : off(MATRIX),
-    confirm: matrix ? on('Daily agrees is not in the stored results.') : off('Daily bars are already the signal. A separate daily confirm is only a slot on HSI futures 1m, 5m, 30m, and 1h.'),
+    confirm: off(matrix ? '成績包未有日線確認的結果，已鎖定為關閉。' : MATRIX),
     session: on(''),
-    entryAtr: hasAtr ? on('') : hide('This strategy has no ATR length.'),
+    entryAtr: hasAtr ? on(matrix ? '成績包只有 ATR 10 至 14。' : '') : hide('這個策略沒有 ATR 長度。'),
     exitAtr: !hasAtr
-      ? hide('This strategy has no ATR length.')
+      ? hide('這個策略沒有 ATR 長度。')
       : splitExit
-        ? on('')
-        : off(matrix ? 'Exit ATR matches Entry ATR while the timeframes match.' : 'Exit ATR applies when the HSI futures exit timeframe differs from the entry.'),
-    flatten: matrix
-      ? on('Stored results flatten at the Hong Kong session close. Turning this off is not computed yet.')
-      : off('Flatten at the session close applies to HSI futures 1m, 5m, 30m, and 1h.'),
+        ? on('成績包只有 ATR 10 至 14。')
+        : off(matrix ? '進出場週期相同時，離場 ATR 與入場 ATR 一致。' : '只在恒指期貨進出場週期不同時使用。'),
+    flatten: off(matrix ? '成績包全部在日市收市平倉，已鎖定為開啟。' : MATRIX),
+    study: matrix ? off('成績包固定倍數 2.5、EMA 平滑 2。') : on(''),
     cost: matrix
       ? on('')
-      : off(isHsiFutures(symbol)
-        ? 'Point cost applies to HSI futures 1m, 5m, 30m, and 1h.'
-        : 'Point cost applies to the HSI futures intraday score. Daily runs use commission in Settings.'),
+      : off(isHsiFutures(symbol) ? '點數成本只適用於恒指期貨 1m、5m、30m、1h。' : '點數成本只適用於恒指期貨。日線策略使用佣金及滑價。'),
   };
 }

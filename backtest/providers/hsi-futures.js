@@ -22,9 +22,11 @@ export const HSI_BARS_BINDING = HSI_ARCHIVE.binding;
 export const HSI_BARS_PREFIX = HSI_ARCHIVE.prefix;
 export const HSI_BARS_ENV = Object.freeze(['HSI_BARS', 'HSI_BARS_URL', 'HSI_BARS_BASE']);
 
+export const HSI_BARS_MISSING = '本站未有恒指期貨日線數據。';
+
 export class BarsPending extends Error {
   constructor(message) {
-    super(message || 'HSI futures bars are not on this site yet.');
+    super(message || HSI_BARS_MISSING);
     this.name = 'BarsPending';
     this.code = 'bars-pending';
   }
@@ -44,7 +46,7 @@ export function hsiBarsBase(doc = globalThis.document, win = globalThis) {
 async function fetchBytes(fetchImpl, url) {
   const res = await fetchImpl(url);
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`HSI futures bars HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`恒指期貨數據讀取失敗 (HTTP ${res.status})`);
   const buf = await res.arrayBuffer();
   return new Uint8Array(buf);
 }
@@ -52,7 +54,7 @@ async function fetchBytes(fetchImpl, url) {
 async function fetchText(fetchImpl, url) {
   const res = await fetchImpl(url);
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`HSI futures bars HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`恒指期貨數據讀取失敗 (HTTP ${res.status})`);
   return res.text();
 }
 
@@ -78,10 +80,10 @@ export async function loadHsiFutures({ base, fetchImpl = globalThis.fetch } = {}
     try {
       manifest = JSON.parse(manifestText);
     } catch {
-      throw new BarsPending('HSI futures bars are not on this site yet.');
+      throw new BarsPending();
     }
     const years = manifestYears(manifest);
-    if (!years.length) throw new BarsPending('HSI futures bars are not on this site yet.');
+    if (!years.length) throw new BarsPending();
     const bars = [];
     for (const year of years) {
       const bytes = await fetchBytes(fetchImpl, joinUrl(root, hsiObjectKey(year)));
@@ -89,14 +91,14 @@ export async function loadHsiFutures({ base, fetchImpl = globalThis.fetch } = {}
       const chunk = decodeHsiYear(bytes);
       for (let i = 0; i < chunk.length; i++) bars.push(chunk[i]);
     }
-    if (!bars.length) throw new BarsPending('HSI futures bars are not on this site yet.');
+    if (!bars.length) throw new BarsPending();
     return pack(bars, '1m', bars.at(-1).time.slice(0, 10));
   }
 
   const dailyText = await fetchText(fetchImpl, joinUrl(root, 'v1/1d/HSImain.csv'));
-  if (!dailyText) throw new BarsPending('HSI futures bars are not on this site yet.');
+  if (!dailyText) throw new BarsPending();
   const daily = parseCsv(dailyText);
-  if (daily.length < 2) throw new BarsPending('HSI futures bars are not on this site yet.');
+  if (daily.length < 2) throw new BarsPending();
   return pack(daily, '1d', daily.at(-1).time.slice(0, 10));
 }
 
@@ -104,10 +106,25 @@ export async function loadHsiFutures({ base, fetchImpl = globalThis.fetch } = {}
 export async function loadHsiDaily({ base, fetchImpl = globalThis.fetch } = {}) {
   const root = base || hsiBarsBase();
   const dailyText = await fetchText(fetchImpl, joinUrl(root, 'v1/1d/HSImain.csv'));
-  if (!dailyText) throw new BarsPending('HSI futures bars are not on this site yet.');
+  if (!dailyText) throw new BarsPending();
   const daily = parseCsv(dailyText);
-  if (daily.length < 2) throw new BarsPending('HSI futures bars are not on this site yet.');
+  if (daily.length < 2) throw new BarsPending();
   return pack(daily, '1d', daily.at(-1).time.slice(0, 10));
+}
+
+/**
+ * How far the minute tape behind the score packs reaches. The catalog only, never a year pack.
+ * Null when it is missing or unreadable: the page then says so instead of guessing.
+ */
+export async function loadHsiTape({ base, fetchImpl = globalThis.fetch } = {}) {
+  try {
+    const text = await fetchText(fetchImpl, joinUrl(base || hsiBarsBase(), HSI_ARCHIVE.manifestKey));
+    const rows = text ? JSON.parse(text).objects || [] : [];
+    const last = rows.map((row) => String(row.to || '')).filter((t) => /^\d{4}-\d{2}-\d{2}/.test(t)).sort().at(-1);
+    return last ? { last } : null;
+  } catch {
+    return null;
+  }
 }
 
 function pack(bars, resolution, asOf) {
@@ -121,8 +138,8 @@ function pack(bars, resolution, asOf) {
     intraday: resolution !== '1d',
     hasDividends: false,
     source: {
-      name: 'HSI futures',
-      note: 'Hang Seng futures, continuous. Day session in Hong Kong time. 1m, 5m, 30m, and 1h when a result is published.',
+      name: '恒指期貨',
+      note: '恒指期貨連續合約，香港時間日市。',
       asOf,
     },
     sample: false,
