@@ -158,8 +158,9 @@ stay empty shells (About keeps its own fine-line link) and `site.js` fills the f
 
 ## Backtest
 
-`/backtest/` runs entirely in the browser. The code is split so that strategies, composition,
-and data sources stay separate:
+`/backtest/` has two modes on one page. Daily research runs in the browser. The HSI Strategy Lab reads
+stored scores. Page copy is Traditional Chinese, with key terms paired in English. The code is split so
+that strategies, composition, and data sources stay separate:
 
 ```
 providers/*       →  bars. Daily equities, or HSI futures when the public packs are published
@@ -167,13 +168,19 @@ composition/*     →  HTF confirm, entry, exit, session → one target[]
 strategies/*      →  signal plug-ins (direction only; they do not call each other)
 engine/backtest.js → fills at next open, costs or index points, equity, trades
 engine/metrics.js → CAGR, Sharpe, Sortino, max drawdown, win rate, profit factor, …
+engine/analytics.js → distribution, VaR/ES, rolling Sharpe, drawdown episodes
+ui/state.js       → page state ⇄ URL (no DOM)
+ui/report.js      → one shape for an engine run and a stored run
+ui/views.js, ui/exports.js → HTML/SVG strings, CSV/JSON
 charts.js / app.js → the one /backtest/ page
 ```
 
 `/hsi-lab/` redirects to `/backtest/` with the Fast Response recipe selected. There is not a second UI.
 
 HSI futures ATR SuperTrend on 1m, 5m, 30m, and 1h does not run the minute tape in the browser.
-1m, 5m, 30m, and 1h look up a stored score. 1h is stored as 60 minutes. A combination outside that matrix says it is not computed yet.
+1m, 5m, 30m, and 1h look up a stored score. 1h is stored as 60 minutes. `composition/matrix.js` lists what the packs
+hold. Controls outside it are locked, and an old link that asks for one is moved to the nearest stored
+combination with a notice. A new exit timeframe or ATR in the packs has to be added there to unlock it.
 Pages Functions in `functions/backtest/data/hsi/`
 read the objects from the existing `HSI_BARS` KV binding. The year packs and the result bundles stay
 out of git. A missing result says it is not computed yet. A missing daily file says the bars are not
@@ -216,9 +223,16 @@ Combo shape: `{exitTf}:{exitAtr}:{entryRule}:{clock}:{exitRule}`.
 Factor 2.5, EMA smoothing 2, the 09:15–16:30 Hong Kong session, flatten at the session close, and
 no separate daily confirm are fixed. They are not in the key. `year=all`, a single year, custom
 dates, and the round-trip point cost are applied when the page reads. Custom dates and the
-Range presets slice that same `all` bundle. A combo outside that grid shows “not computed yet”
-and does not run the tape. The chart is one candle per session day, in the same up, down, and
-equity colors as the other backtests.
+Range presets slice that same `all` bundle. A combo outside that grid does not run the tape.
+
+The pack's own first and last session are the as-of dates: presets count back from its last session, a
+year stops there, and a range with no stored session is refused. The page also reads the `to` stamps in
+`manifest-v2.json` and warns when the minute tape ends later than the scores.
+
+The pack holds daily sums only, so the page never lists individual trades, a long/short split, or buy &
+hold for it. After a point cost, the win rate counts gross winners and is an upper bound, and the profit
+factor spreads the cost evenly over the day's trades and is approximate. Without an overlay the top chart
+is the daily net points. With one, it is the stored price sample and scrolls on its own.
 
 The SuperTrend line and Buy/Sell labels are not in that score. They are one extra object per combo,
 `v1/results/{entryTf}m-{entryAtr}/ov/{exitTf}-{exitAtr}-{entryRule}-{clock}-{exitRule}.json.gz`.
@@ -231,7 +245,7 @@ markers. A missing overlay leaves the score on the chart. The page does not rebu
 minute tape. The price-chart SuperTrend checkbox shows or hides the line and the labels.
 
 Phase 1 HSI score is index points for one unit (price movement). Basis-point commission is not applied.
-The optional cost field subtracts a flat number of points per closed trade. Until that field is edited it is 6 points on a 5-minute exit and 8 points on a 1-minute exit.
+The optional cost field subtracts a flat number of points per closed trade. Until that field is edited it is 8 points on a 1-minute exit and 6 on any other.
 
 ### Execution model and metric definitions
 
@@ -239,37 +253,44 @@ The optional cost field subtracts a flat number of points per closed trade. Unti
   (`null` = keep). The engine fills it at bar *i+1*'s **open**. No look-ahead (tested for every
   strategy by running it on truncated histories).
 - Each entry invests 100% of equity in fractional units. Commission and slippage are in basis
-  points per side. Shorts only when "Allow short selling" is on; otherwise `-1` means flat.
+  points per side. Shorts only when 容許沽空 is on; otherwise `-1` means flat. Optional short borrow
+  (default 0) is charged per calendar day on the previous close.
+- Ruin is absorbing. When a short has lost the whole account at an open or a close, equity is set to 0,
+  the trade ends as `ruin`, and the run stops trading. Later bars count as zero returns.
 - Optional stop loss / take profit / max bars are checked on the close and exit next open; the
   same side is not re-entered until the strategy's target changes.
 - Indicators warm up on history before the start date. Buy & hold buys the first bar's close
   with the same costs. A position open on the last bar is marked to market and excluded from
   trade statistics.
-- **CAGR** = (end/start)^(1/years) − 1 with years = days/365.25. **Sharpe** = mean(r − rf) /
+- **CAGR** = (end/start)^(1/years) − 1 with years = days/365.25. **Sharpe** (daily research) = mean(r − rf) /
   stdev(r) × √N, **Sortino** = mean(r − rf) / √mean(min(0, r − rf)²) × √N, where r are bar
   returns of the equity curve and N = bars per year measured from the data (≈252 stocks, ≈365
   crypto, 52 weekly, 12 monthly). **Max drawdown** = min(equity / running peak − 1). **Calmar** =
   CAGR / |max DD|. **Win rate** = closed trades with P&L > 0 after costs / closed trades.
   **Profit factor** = gross profit / gross loss. Also: volatility, longest drawdown, exposure,
   average/best/worst trade, average bars held, beta and correlation to buy & hold.
+- **Sharpe** (points: the stored matrix, and HSI futures daily bars) = mean / sample stdev of the daily net
+  points × √252, with no risk-free rate and with no-trade days included. Weekly and monthly points runs use
+  their measured bars per year. The two are in different units and should not be compared directly.
+- Points drawdown is measured from a running peak that starts at 0.
 
 ### Strategies included
 
-Daily equities keep TD Sequential. ATR SuperTrend is the same kind of plug-in: it emits a direction
-and leaves clocks, confirm, and session flatten to `composition/`. Both are choices in the Strategy
-select. The composition row (entry, exit, clock, after the flip, confirm, session, year or custom
-From–To, plus Entry ATR / Exit ATR when the study has an ATR length) is on the page for every
-strategy. A slot that does not change that run is disabled, with the reason on the control and in
-the row hint. TD Sequential on daily, weekly, and monthly bars uses By year and From–To. Clock,
-exit, confirm, flatten, and point cost apply to HSI futures 1m, 5m, 30m, and 1h ATR SuperTrend.
-1m, 5m, 30m, and 1h read the stored matrix and do not run the minute tape. The first selectable recipe is
+Every strategy is a published textbook rule and emits a direction only. Clocks, confirm, and session
+flatten stay in `composition/`. The session row (dates or year) is on the page for every strategy. The
+lab controls (recipe, exit timeframe, entry, clock, after the flip, ATR, cost, confirm, flatten) appear
+only for HSI futures 1m, 5m, 30m, and 1h ATR SuperTrend, which read the stored matrix. The first selectable recipe is
 SuperTrend Fast Response (ATR 10, factor 2.5, smoothing 2, 5-minute clock at 09:30, re-enter, flatten
 at the day-session close). A second recipe adds a daily SuperTrend confirm as a separate signal.
-That confirm is not in the stored results.
+That confirm is not in the stored results, so the page lists the recipe but does not let it be picked.
 
 | id | Rule |
 | --- | --- |
 | `td-sequential` | DeMark TD Sequential. Setup: 9 consecutive closes below (above) the close 4 bars earlier, started by a price flip; optional perfection filter. Countdown: 13 closes ≤ low (≥ high) 2 bars earlier, bar 13 must reach the close of countdown bar 8 (else deferred "+"), cancelled by an opposite setup or a close through TDST; optional recycling. Trade on Setup 9, Countdown 13, or either; the opposite signal exits (or reverses). |
+| `atr-supertrend` | EMA-smoothed close against a ratcheting ATR band. Long above the line, flat or short below. |
+| `sma-cross` | Long while the fast SMA is above the slow SMA, flat or short below. |
+| `donchian-breakout` | Enter on a close beyond the previous N-bar channel, leave on a close beyond the opposite M-bar channel. |
+| `rsi-reversion` | Buy when Wilder RSI closes below the oversold level, leave above the exit level. An SMA filter gates entries. |
 
 ### Add a strategy
 
@@ -295,6 +316,10 @@ export default {
   },
 };
 ```
+
+Optional: `zh`, `notes: { entry, exit, caution }`, `presets: [{ id, label, params }]`,
+`sensitivity: { x: { key, values }, y: { key, values }, valid? }` for the 5 × 5 grid, and
+`check(params)`, which returns an error message or `''`.
 
 Register it in `backtest/strategies/index.js` (`STRATEGIES`). The form is generated from
 `params` (`number`, `select` with `options`, `boolean`). `npm test` automatically runs the
@@ -337,10 +362,11 @@ applies all of them.
   TD Setup / Countdown / deferral / TDST cancellation cases; fills, costs, shorts, reversals and risk
   exits with exact expected equity; metrics against values computed in Python; compounding of trade
   returns equals the equity change.
+- `backtest/tests/page-browser.test.mjs`: the page in real Chrome with a synthetic score pack.
 - `backtest/tests/reference/reference_check.py`: an independent stdlib-Python implementation of
   the data adjustment, TD Sequential, execution and metrics, compared trade by trade with
-  the engine on real SPY data for four configurations (daily/weekly, long-only/long-short, costs,
-  stop loss), plus a printed walk-through of the first TD trade for checking by hand.
+  the engine on real SPY data for nine configurations (every strategy, daily/weekly, long-only/long-short,
+  costs, borrow, stop loss, ruin), plus a printed walk-through of the first TD trade for checking by hand.
 
 ## Movers
 
