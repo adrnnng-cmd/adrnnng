@@ -63,5 +63,96 @@
       "allowShort": false,
       "stopLossPct": 10
     }
+  },
+  {
+    "name": "ATR SuperTrend 10 x 2.5, long/short, daily, 2005-2025",
+    "strategy": "atr-supertrend",
+    "params": {
+      "atrLength": 10,
+      "factor": 2.5,
+      "smoothing": 2
+    },
+    "timeframe": "1d",
+    "from": "2005-01-01",
+    "to": "2025-12-31",
+    "options": {
+      "capital": 10000,
+      "commissionBps": 5,
+      "slippageBps": 5,
+      "allowShort": true
+    }
+  },
+  {
+    "name": "SMA 50/200, long-only, daily, 2000-2025",
+    "strategy": "sma-cross",
+    "params": {
+      "fast": 50,
+      "slow": 200
+    },
+    "timeframe": "1d",
+    "from": "2000-01-01",
+    "to": "2025-12-31",
+    "options": {
+      "capital": 10000,
+      "commissionBps": 5,
+      "slippageBps": 5,
+      "allowShort": false
+    }
+  },
+  {
+    "name": "Donchian 55/20, long/short, daily, 2000-2025, 2% borrow",
+    "strategy": "donchian-breakout",
+    "params": {
+      "entry": 55,
+      "exit": 20
+    },
+    "timeframe": "1d",
+    "from": "2000-01-01",
+    "to": "2025-12-31",
+    "options": {
+      "capital": 10000,
+      "commissionBps": 5,
+      "slippageBps": 5,
+      "allowShort": true,
+      "shortBorrowPct": 2
+    }
+  },
+  {
+    "name": "RSI 2 10/70 over SMA 200, long-only, daily, 2005-2025",
+    "strategy": "rsi-reversion",
+    "params": {
+      "length": 2,
+      "oversold": 10,
+      "exit": 70,
+      "trend": 200
+    },
+    "timeframe": "1d",
+    "from": "2005-01-01",
+    "to": "2025-12-31",
+    "options": {
+      "capital": 10000,
+      "commissionBps": 5,
+      "slippageBps": 5,
+      "allowShort": false
+    }
+  },
+  {
+    "name": "RSI 14 shorts without a filter, weekly, 2009-2025 (ruin)",
+    "strategy": "rsi-reversion",
+    "params": {
+      "length": 14,
+      "oversold": 49,
+      "exit": 95,
+      "trend": 0
+    },
+    "timeframe": "1w",
+    "from": "2009-06-01",
+    "to": "2025-12-31",
+    "options": {
+      "capital": 10000,
+      "commissionBps": 5,
+      "slippageBps": 5,
+      "allowShort": true
+    }
   }
 ]
