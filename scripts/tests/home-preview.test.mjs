@@ -11,10 +11,12 @@ import {
   HOME_H1,
   HOME_TITLE,
   applyHomePreview,
+  applyHomeRecent,
   buildPreview,
   crawlerDek,
   parseEdition,
   patchNewsArchive,
+  recentEditionLinks,
   serpHookFromTitle,
   syncSite,
 } from '../home-preview.mjs';
@@ -164,4 +166,116 @@ test('committed home, backtest, and redirects are crawlable', async () => {
   assert.match(redirects, /^http:\/\/www\.adrnnng\.com\/\* https:\/\/adrnnng\.com\/:splat 301$/m);
   assert.match(redirects, /^\/backtesting\/\* \/backtest\/:splat 301$/m);
   assert.match(redirects, /^\/backtesting \/backtest\/ 301$/m);
+});
+
+test('committed homepage hub lists seven recent editions and six guides without changing H1 or title', async () => {
+  const home = await read('index.html');
+  assert.match(home, /<title>港股美股盤前早報｜News Chart<\/title>/);
+  assert.match(home, /<h1 id="report-lead"><a href="\/news\/\d{8}\/">港股美股盤前早報<\/a><\/h1>/);
+  const doorsAt = home.indexOf('id="tools"');
+  const hubAt = home.indexOf('class="home-hub wrap"');
+  const newsAt = home.indexOf('id="newsletter"');
+  assert.ok(doorsAt >= 0 && hubAt > doorsAt && newsAt > hubAt, 'hub sits after .doors and before #newsletter');
+  assert.match(home, /<h2 id="home-recent-h">近期晨報 <small>Recent Morning Reports<\/small><\/h2>/);
+  assert.match(home, /<h2 id="home-guides-h">香港股票與環球指數指南 <small>Guides<\/small><\/h2>/);
+  const recent = [...home.matchAll(/<ul id="home-recent-list">([\s\S]*?)<\/ul>/g)][0]?.[1] || '';
+  const recentHrefs = [...recent.matchAll(/href="(\/news\/\d{8}\/)"/g)].map((m) => m[1]);
+  assert.deepEqual(recentHrefs, [
+    '/news/20261223/',
+    '/news/20261222/',
+    '/news/20261221/',
+    '/news/20261218/',
+    '/news/20261217/',
+    '/news/20261216/',
+    '/news/20261215/',
+  ]);
+  assert.match(home, /href="\/news\/">全部往期 →<\/a>/);
+  for (const href of [
+    '/blog/hsi-constituents-weights/',
+    '/blog/hstech-constituents-weights/',
+    '/blog/hk-warrants-cbbc-guide/',
+    '/blog/hk-stock-connect-southbound-guide/',
+    '/blog/hk-ipo-grey-market-fini-guide/',
+    '/blog/hk-adr-black-futures-guide/',
+  ]) {
+    assert.match(home, new RegExp(`href="${href}"`));
+  }
+  assert.match(home, /href="\/blog\/">全部 Blog →<\/a>/);
+  assert.doesNotMatch(home, /爭取/);
+});
+
+test('home-preview rewrites the recent list from /news/ and leaves it alone when editions are absent', async () => {
+  const site = await mkdtemp(join(tmpdir(), 'adrnnng-recent-'));
+  const home = `${HOME_SHELL}
+<section class="home-hub wrap" aria-labelledby="home-recent-h">
+  <h2 id="home-recent-h">近期晨報 <small>Recent Morning Reports</small></h2>
+  <ul id="home-recent-list">
+    <li><a href="/news/20261215/">fallback edition</a></li>
+  </ul>
+  <p><a href="/news/">全部往期 →</a></p>
+  <h2 id="home-guides-h">香港股票與環球指數指南 <small>Guides</small></h2>
+  <ul id="home-guides-list">
+    <li><a href="/blog/hsi-constituents-weights/">恒生指數成分股與權重</a></li>
+  </ul>
+</section>`;
+  await writeFile(join(site, 'index.html'), home);
+  const skipped = syncSite(site);
+  assert.equal(skipped.updated, false);
+  assert.equal(await readFile(join(site, 'index.html'), 'utf8'), home);
+
+  const days = ['20261020', '20261021', '20261022', '20261023', '20261024', '20261026', '20261027', '20261028'];
+  for (const ymd of days) {
+    await mkdir(join(site, 'news', ymd), { recursive: true });
+    const html = EDITION
+      .replaceAll('20261026', ymd)
+      .replace('10月26日', `${Number(ymd.slice(4, 6))}月${Number(ymd.slice(6, 8))}日`)
+      .replace('<h1>晨報摘要｜2026年10月26日（一）</h1>', `<h1>${Number(ymd.slice(4, 6))}月${Number(ymd.slice(6, 8))}日港股美股盤前早報｜fixture ${ymd}</h1>`);
+    await writeFile(join(site, 'news', ymd, 'index.html'), html);
+  }
+  const links = recentEditionLinks(site);
+  assert.deepEqual(links.map((item) => item.ymd), ['20261028', '20261027', '20261026', '20261024', '20261023', '20261022', '20261021']);
+  assert.equal(links[0].title, '10月28日港股美股盤前早報｜fixture 20261028');
+
+  const synced = syncSite(site);
+  assert.equal(synced.updated, true);
+  const updated = await readFile(join(site, 'index.html'), 'utf8');
+  const recent = /<ul id="home-recent-list">([\s\S]*?)<\/ul>/.exec(updated)?.[1] || '';
+  assert.deepEqual([...recent.matchAll(/href="(\/news\/\d{8}\/)"/g)].map((m) => m[1]), [
+    '/news/20261028/',
+    '/news/20261027/',
+    '/news/20261026/',
+    '/news/20261024/',
+    '/news/20261023/',
+    '/news/20261022/',
+    '/news/20261021/',
+  ]);
+  assert.match(updated, /href="\/blog\/hsi-constituents-weights\/">恒生指數成分股與權重<\/a>/);
+  assert.doesNotMatch(updated, /fallback edition/);
+  assert.equal(applyHomeRecent('<p>no list</p>', links), '<p>no list</p>');
+});
+
+test('archive patch keeps a future 重點指南 block on /news/index.html', async () => {
+  const site = await mkdtemp(join(tmpdir(), 'adrnnng-archive-'));
+  await mkdir(join(site, 'news', '20261026'), { recursive: true });
+  await writeFile(join(site, 'news', '20261026', 'index.html'), EDITION);
+  await writeFile(join(site, 'index.html'), HOME_SHELL);
+  const guides = `<section class="related-guides" id="related-guides" aria-labelledby="related-guides-h">
+  <div class="sh"><h2 id="related-guides-h"><span class="zh">重點指南</span>Related Guides</h2></div>
+  <ul class="rg-list">
+    <li><a href="/blog/hsi-constituents-weights/">恒生指數成分股與權重</a></li>
+    <li><a href="/blog/hk-warrants-cbbc-guide/">港股窩輪與牛熊證</a></li>
+  </ul>
+</section>`;
+  const archive = `<html lang="zh-Hant-HK"><head><title>晨報摘要 · 往期 Archive</title></head><body><h1>港股美股盤前早報往期 <small>Archive</small></h1>${guides}<footer class="foot"></footer></body></html>`;
+  await writeFile(join(site, 'news', 'index.html'), archive);
+  const patched = patchNewsArchive(archive);
+  assert.match(patched, /重點指南/);
+  assert.match(patched, /href="\/blog\/hsi-constituents-weights\/"/);
+  assert.match(patched, /href="\/blog\/hk-warrants-cbbc-guide\/"/);
+  syncSite(site);
+  const after = await readFile(join(site, 'news', 'index.html'), 'utf8');
+  assert.match(after, /id="related-guides"/);
+  assert.match(after, /重點指南/);
+  assert.match(after, /href="\/blog\/hsi-constituents-weights\/">恒生指數成分股與權重<\/a>/);
+  assert.match(after, /href="\/blog\/hk-warrants-cbbc-guide\/">港股窩輪與牛熊證<\/a>/);
 });

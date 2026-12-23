@@ -154,6 +154,50 @@ body.has-story-hero .dek a:hover { text-decoration: underline; text-underline-of
 .door-photo span.up { color: var(--up); }
 .door-photo span.down { color: var(--down); }
 
+.home-hub { margin: 28px auto 8px; padding-top: 8px; }
+.home-hub h2 {
+  margin: 28px 0 0;
+  padding-top: 14px;
+  border-top: 3px solid #000;
+  font-size: clamp(22px, 2.2vw, 28px);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.home-hub h2 small {
+  display: inline-block;
+  margin-left: 8px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.home-hub-lead {
+  margin: 10px 0 0;
+  max-width: 40em;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.home-hub ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.home-hub li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.home-hub li a { text-decoration: none; }
+.home-hub li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.home-hub-more { margin: 14px 0 0; }
+.home-hub-more a { color: var(--link); text-decoration: none; font-weight: 600; font-size: 14px; }
+.home-hub-more a:hover { text-decoration: underline; }
+
 @media (max-width: 960px) {
   .cover { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 28px; }
   .cover-rail { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 24px; }
@@ -161,6 +205,7 @@ body.has-story-hero .dek a:hover { text-decoration: underline; text-underline-of
   .door { min-width: 0; }
   .doors .door { border-right: 0; border-top: 0; padding: 20px 0; border-bottom: 1px solid var(--line); }
   .doors .door:last-child { border-bottom-color: transparent; }
+  .home-hub { margin-top: 20px; }
 }
 @media (max-width: 600px) {
   .tape-in { padding: 0 16px; }
@@ -170,4 +215,7 @@ body.has-story-hero .dek a:hover { text-decoration: underline; text-underline-of
   .cover h1 { font-size: 30px; }
   .dek, .front-list li { font-size: 16px; }
   .sc-chart { height: 200px; }
+  .home-hub { padding-left: 16px; padding-right: 16px; }
+  .home-hub h2 { font-size: 22px; }
+  .home-hub li { font-size: 15px; }
 }
