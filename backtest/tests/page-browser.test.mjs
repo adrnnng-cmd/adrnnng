@@ -184,7 +184,7 @@ test('daily research, the lab and the missing daily file, desktop and phone', { 
 
   await t.test('HSImain daily: an explicit missing state that never loads ^HSI', async () => {
     const p = await open('/backtest/#symbol=HSImain&strategy=atr-supertrend&tf=1d');
-    await p.until(`!document.getElementById('empty').hidden`, 'the missing state');
+    await p.until(`document.getElementById('empty')?.hidden === false`, 'the missing state');
     assert.match(await p.text('#empty-title'), /恒指期貨日線未提供/);
     assert.match(await p.text('#empty-text'), /不會自動代替/);
     assert.equal(await p.evaluate(`document.getElementById('results').hidden`), true);
