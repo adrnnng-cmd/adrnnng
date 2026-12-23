@@ -24,8 +24,29 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
   <link rel="stylesheet" href="/assets/css/theme.css">
-  <link rel="stylesheet" href="/backtest/backtest.css">
+  <link rel="stylesheet" href="/backtest/backtest.css?v=nc-2026-12-23">
   <link rel="stylesheet" href="/assets/css/newsletter.css">
+  <!-- Browsers may hold the previous modules for four hours. This maps every module that release changed to a new URL. -->
+  <script type="importmap">
+  { "imports": {
+    "/backtest/chart-style.js": "/backtest/chart-style.js?v=nc-2026-12-23",
+    "/backtest/charts.js": "/backtest/charts.js?v=nc-2026-12-23",
+    "/backtest/composition/assumptions.js": "/backtest/composition/assumptions.js?v=nc-2026-12-23",
+    "/backtest/composition/recipes.js": "/backtest/composition/recipes.js?v=nc-2026-12-23",
+    "/backtest/composition/slots.js": "/backtest/composition/slots.js?v=nc-2026-12-23",
+    "/backtest/engine/backtest.js": "/backtest/engine/backtest.js?v=nc-2026-12-23",
+    "/backtest/engine/bars.js": "/backtest/engine/bars.js?v=nc-2026-12-23",
+    "/backtest/engine/metrics.js": "/backtest/engine/metrics.js?v=nc-2026-12-23",
+    "/backtest/providers/csv-upload.js": "/backtest/providers/csv-upload.js?v=nc-2026-12-23",
+    "/backtest/providers/hsi-futures.js": "/backtest/providers/hsi-futures.js?v=nc-2026-12-23",
+    "/backtest/providers/hsi-results.js": "/backtest/providers/hsi-results.js?v=nc-2026-12-23",
+    "/backtest/providers/static-csv.js": "/backtest/providers/static-csv.js?v=nc-2026-12-23",
+    "/backtest/strategies/atr-supertrend.js": "/backtest/strategies/atr-supertrend.js?v=nc-2026-12-23",
+    "/backtest/strategies/index.js": "/backtest/strategies/index.js?v=nc-2026-12-23",
+    "/backtest/strategies/td-sequential.js": "/backtest/strategies/td-sequential.js?v=nc-2026-12-23",
+    "/backtest/symbols.js": "/backtest/symbols.js?v=nc-2026-12-23"
+  } }
+  </script>
   <link rel="modulepreload" href="/assets/vendor/lightweight-charts.mjs">
   <link rel="preload" href="/backtest/data/prices/manifest.json" as="fetch" crossorigin>
 <meta property="og:locale" content="zh_HK">
@@ -48,216 +69,247 @@
     </div>
   </header>
 
-  <form class="bt-cmd" id="controls" autocomplete="off" onsubmit="return false">
-    <div class="bt-cmd-row">
-      <label class="field cmd-symbol" id="symbol-field"><span>Security</span><select class="select" id="symbol"></select></label>
-      <label class="field cmd-strat"><span>Strategy</span><select class="select" id="strategy"></select></label>
-      <div class="field"><span class="field-label" id="tf-label">Period</span><div class="seg" id="timeframe" role="group" aria-label="Timeframe"></div></div>
-      <div class="field"><span class="field-label">Range</span><div class="seg seg-wrap" id="presets" role="group" aria-label="Range presets"></div></div>
-      <label class="field"><span>From</span><input class="input" type="date" id="from"></label>
-      <label class="field"><span>To</span><input class="input" type="date" id="to"></label>
-      <div class="cmd-actions">
-        <button type="button" class="btn btn-primary" id="run">Update</button>
-        <button type="button" class="btn btn-ghost" id="share">Copy link</button>
-        <button type="button" class="btn btn-ghost" id="settings-toggle" aria-expanded="false" aria-controls="cmd-extra">Settings</button>
+  <main class="bt">
+    <div class="bt-head">
+      <div>
+        <h1 id="run-title">港股美股策略回測 <small>Backtest</small></h1>
+        <p class="bt-lead" id="run-sub">用公開策略重播歷史價格，列出每個假設。日線策略在瀏覽器即時計算；恒指期貨分鐘策略讀取預先計算的成績包。</p>
+      </div>
+      <div class="seg mode" id="mode" role="group" aria-label="模式">
+        <button type="button" data-v="daily" aria-pressed="true">日線研究 <span lang="en">Daily</span></button>
+        <button type="button" data-v="lab" aria-pressed="false">恒指 <span lang="en">Strategy Lab</span></button>
       </div>
     </div>
-    <div class="bt-cmd-extra" id="cmd-extra" hidden>
-      <fieldset>
-        <legend>Data</legend>
-        <label class="field"><span>Source</span><select class="select" id="provider"></select></label>
-        <label class="field" id="file-field" hidden><span>CSV file</span><input class="input" type="file" id="file" accept=".csv,text/csv"><small>Columns: date, open, high, low, close. Read locally.</small></label>
-        <label class="check"><input type="checkbox" id="adjust" checked> Reinvest dividends</label>
-      </fieldset>
-      <fieldset>
-        <legend>Strategy parameters</legend>
-        <p class="strat-summary" id="strategy-summary"></p>
-        <div class="params" id="params"></div>
-      </fieldset>
-      <fieldset>
-        <legend>Execution</legend>
-        <div class="exec-grid">
-          <label class="field"><span>Capital</span><input class="input num" type="number" id="capital" min="100" step="100" value="10000"></label>
-          <label class="field"><span>Risk-free %</span><input class="input num" type="number" id="rf" min="0" max="20" step="0.25" value="0"></label>
-          <label class="field"><span>Commission bps</span><input class="input num" type="number" id="commission" min="0" max="200" step="1" value="5"></label>
-          <label class="field"><span>Slippage bps</span><input class="input num" type="number" id="slippage" min="0" max="200" step="1" value="5"></label>
-          <label class="field"><span>Stop loss %</span><input class="input num" type="number" id="stop" min="0" max="90" step="0.5" value="0" placeholder="off"></label>
-          <label class="field"><span>Take profit %</span><input class="input num" type="number" id="take" min="0" max="1000" step="1" value="0" placeholder="off"></label>
-          <label class="field"><span>Max bars held</span><input class="input num" type="number" id="maxbars" min="0" max="5000" step="1" value="0" placeholder="off"></label>
-        </div>
-        <label class="check"><input type="checkbox" id="short"> Allow short selling</label>
-        <small class="hint" id="exec-hint">0 turns a risk rule off. Fills at the next open after a signal. Costs on each side.</small>
-      </fieldset>
-    </div>
-    <div class="bt-cmd-row bt-compose" id="compose-row">
-      <label class="field cmd-recipe"><span>Recipe</span><select class="select" id="recipe"></select></label>
-      <div class="field"><span class="field-label">Exit</span><div class="seg" id="exit-tf" role="group" aria-label="Exit timeframe"></div></div>
-      <label class="field"><span>Entry</span><select class="select" id="entry-rule"></select></label>
-      <label class="field" id="clock-field"><span>Clock</span><select class="select" id="clock"><option value="09:15">09:15</option><option value="09:30">09:30</option></select></label>
-      <label class="field"><span>After the flip</span><select class="select" id="exit-rule"></select></label>
-      <label class="field"><span>Confirm</span><select class="select" id="confirm"><option value="none">None</option><option value="daily">Daily agrees</option></select></label>
-      <div class="field"><span class="field-label">Session</span><div class="seg" id="session-mode" role="group" aria-label="Session"><button type="button" data-v="year">By year</button><button type="button" data-v="dates">Custom dates</button></div></div>
-      <label class="field" id="year-field"><span>Year</span><select class="select" id="year"></select></label>
-      <label class="field" id="entry-atr-field"><span>Entry ATR</span><input class="input num" type="number" id="entry-atr" min="1" max="200" step="1" value="10"></label>
-      <label class="field" id="exit-atr-field"><span>Exit ATR</span><input class="input num" type="number" id="exit-atr" min="1" max="200" step="1" value="10"></label>
-      <label class="check" id="flatten-wrap"><input type="checkbox" id="flatten" checked> Flatten at session close</label>
-      <label class="field"><span>Cost pts</span><input class="input num" type="number" id="cost-points" min="0" max="100" step="0.5" value="0"></label>
-      <p class="compose-hint" id="compose-hint"></p>
-    </div>
-  </form>
 
-  <div class="bt-desk" id="results" aria-live="polite">
-    <section class="bt-analysis">
+    <form class="bt-setup" id="controls" autocomplete="off" onsubmit="return false" aria-label="回測設定">
+      <div class="bt-row">
+        <label class="field w-symbol" id="symbol-field"><span>標的</span><select class="select" id="symbol"></select></label>
+        <label class="field w-symbol" id="file-field" hidden><span>CSV 檔案</span><input class="input" type="file" id="file" accept=".csv,text/csv"></label>
+        <label class="field w-strategy"><span>策略</span><select class="select" id="strategy"></select></label>
+        <div class="field"><span class="field-label" id="tf-label">週期</span><div class="seg" id="timeframe" role="group" aria-labelledby="tf-label"></div></div>
+        <div class="bt-actions">
+          <button type="button" class="btn" id="settings-toggle" aria-expanded="false" aria-controls="settings">參數與成本</button>
+          <button type="button" class="btn btn-ghost" id="share">複製連結</button>
+        </div>
+      </div>
+      <div class="bt-row bt-compose" id="compose-row">
+        <div class="bt-lab" id="lab-controls" hidden>
+          <label class="field w-recipe"><span>組合</span><select class="select" id="recipe"></select></label>
+          <div class="field"><span class="field-label" id="xtf-label">離場週期</span><div class="seg" id="exit-tf" role="group" aria-labelledby="xtf-label"></div></div>
+          <label class="field"><span>入場</span><select class="select" id="entry-rule"></select></label>
+          <label class="field" id="clock-field"><span>時鐘</span><select class="select" id="clock"></select></label>
+          <label class="field"><span>轉向後</span><select class="select" id="exit-rule"></select></label>
+          <label class="field w-num" id="entry-atr-field"><span>入場 ATR</span><select class="select" id="entry-atr"></select></label>
+          <label class="field w-num" id="exit-atr-field"><span>離場 ATR</span><select class="select" id="exit-atr"></select></label>
+          <label class="field w-num"><span>成本 (點)</span><input class="input num" type="number" id="cost-points" min="0" max="100" step="0.5" value="0"></label>
+          <label class="field"><span>日線確認</span><select class="select" id="confirm"><option value="none">關閉</option><option value="daily">日線同向</option></select></label>
+          <label class="check" id="flatten-wrap"><input type="checkbox" id="flatten" checked> 收市平倉</label>
+        </div>
+        <div class="field"><span class="field-label" id="session-label">時段</span><div class="seg" id="session-mode" role="group" aria-labelledby="session-label"><button type="button" data-v="dates">日期</button><button type="button" data-v="year">按年份</button></div></div>
+        <label class="field w-year" id="year-field"><span>年份</span><select class="select" id="year"></select></label>
+        <div class="bt-dates" id="date-fields">
+          <div class="field"><span class="field-label" id="range-label">範圍</span><div class="seg" id="presets" role="group" aria-labelledby="range-label"></div></div>
+          <label class="field w-date"><span>由</span><input class="input" type="date" id="from"></label>
+          <label class="field w-date"><span>至</span><input class="input" type="date" id="to"></label>
+        </div>
+        <p class="bt-hint" id="compose-hint"></p>
+      </div>
+      <div class="bt-settings" id="settings" hidden>
+        <fieldset>
+          <legend>策略參數</legend>
+          <p class="bt-hint" id="strategy-summary"></p>
+          <div class="seg" id="param-presets" role="group" aria-label="參數預設"></div>
+          <div class="bt-params" id="params"></div>
+          <dl class="bt-rules" id="strategy-rules"></dl>
+        </fieldset>
+        <fieldset id="exec-fields">
+          <legend>資金、成本與風險</legend>
+          <div class="bt-params">
+            <label class="field"><span>本金</span><input class="input num" type="number" id="capital" min="100" step="100"></label>
+            <label class="field"><span>佣金 (基點/邊)</span><input class="input num" type="number" id="commission" min="0" max="200" step="1"></label>
+            <label class="field"><span>滑價 (基點/邊)</span><input class="input num" type="number" id="slippage" min="0" max="200" step="1"></label>
+            <label class="field"><span>止蝕 %</span><input class="input num" type="number" id="stop" min="0" max="90" step="0.5"></label>
+            <label class="field"><span>止賺 %</span><input class="input num" type="number" id="take" min="0" max="1000" step="1"></label>
+            <label class="field"><span>最長持倉 (K 線)</span><input class="input num" type="number" id="maxbars" min="0" max="5000" step="1"></label>
+            <label class="field"><span>無風險利率 %</span><input class="input num" type="number" id="rf" min="0" max="20" step="0.25"></label>
+            <label class="field"><span>借貨費 %/年</span><input class="input num" type="number" id="borrow" min="0" max="100" step="0.25"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="short"> 容許沽空</label>
+          <p class="bt-hint" id="exec-hint"></p>
+        </fieldset>
+        <fieldset>
+          <legend>數據</legend>
+          <label class="field"><span>來源</span><select class="select" id="provider"></select></label>
+          <label class="check"><input type="checkbox" id="adjust" checked> 計入股息（總回報）</label>
+          <p class="bt-hint">CSV 需有 date、open、high、low、close 欄，每日一列。檔案只在本機讀取，不會上載。</p>
+        </fieldset>
+      </div>
+    </form>
+
+    <div id="notices"></div>
+    <p class="sr-only" id="status" role="status"></p>
+
+    <section class="assumptions" id="assumptions" aria-labelledby="assumptions-title">
+      <h2 class="sr-only" id="assumptions-title">假設與數據狀態</h2>
+      <p class="assumptions-line" id="assumptions-line">只按歷史數據模擬成交 (historical fills only)，屬假設結果，並非實時訊號或買賣指令 (not a live order)。</p>
+      <dl>
+        <div><dt>成交</dt><dd id="assumptions-fill">收市出訊號，下一根開市價成交 (next open)。</dd></div>
+        <div><dt>成本</dt><dd id="assumptions-cost">每邊佣金 5 基點、滑價 5 基點 (bps)。</dd></div>
+        <div><dt>時段</dt><dd id="assumptions-session">不適用於日線、週線及月線。</dd></div>
+        <div><dt>數據</dt><dd id="assumptions-data">日線 OHLCV，已調整拆股；週線及月線由日線合成。</dd></div>
+      </dl>
+      <ul class="data-status" id="data-status" aria-label="數據截止日期"></ul>
+    </section>
+
+    <section class="bt-empty" id="empty" hidden>
+      <h2 id="empty-title"></h2>
+      <p id="empty-text"></p>
+      <div class="bt-actions" id="empty-actions"></div>
+    </section>
+
+    <div id="results" class="loading">
       <div class="run-head">
         <div>
-          <p class="run-fn">Research <span class="muted">Backtest</span></p>
-          <h1 id="run-title">港股美股策略回測 <small>Backtest</small></h1>
-          <p class="run-sub" id="run-sub">Backtest Setup 9 and Countdown 13 on daily price history. Fills at the next open. Costs are basis points on each side.</p>
+          <h2 id="result-title">讀取中…</h2>
+          <p class="run-sub" id="result-sub"></p>
         </div>
         <div class="run-badges" id="run-badges"></div>
       </div>
-      <div id="notices"></div>
+      <dl class="kpis" id="kpis"></dl>
 
-      <div class="chart-stack">
-        <div class="panel chart-panel">
-          <div class="panel-head">
-            <div>
-              <h2 class="panel-title" id="price-title">Price &amp; signals</h2>
-              <p class="panel-sub" id="price-sub">Markers are signals. Unless noted, the fill is the next bar’s open.</p>
-            </div>
-            <label class="check sm" id="st-wrap" hidden><input type="checkbox" id="show-supertrend" checked> SuperTrend</label>
+      <section class="charts" aria-label="走勢圖">
+        <div class="chart-bar">
+          <h3 id="price-title">價格與訊號</h3>
+          <div class="chart-tools">
+            <label class="check" id="overlays-wrap"><input type="checkbox" id="show-overlays" checked> <span id="overlays-label">指標線</span></label>
+            <label class="check" id="tdcounts-wrap" hidden><input type="checkbox" id="show-tdcounts"> TD 計數 1–8</label>
+            <div class="seg" id="price-window" role="group" aria-label="價格圖範圍" hidden><button type="button" data-v="recent" aria-pressed="true">近期</button><button type="button" data-v="all" aria-pressed="false">全段</button></div>
           </div>
-          <div class="chart chart-price" id="chart-price"></div>
+          <p class="chart-key" id="price-sub"></p>
         </div>
-        <div class="panel chart-panel">
-          <div class="panel-head">
-            <div>
-              <h2 class="panel-title">Profit curve</h2>
-              <p class="panel-sub" id="equity-sub"><i class="sw sw-strat"></i>Strategy <i class="sw sw-bh"></i>Buy &amp; hold <i class="sw sw-pos"></i>In market</p>
-            </div>
-            <label class="check sm"><input type="checkbox" id="log-equity" checked> Log scale</label>
-          </div>
-          <div class="chart chart-equity" id="chart-equity"></div>
+        <p class="legend" id="legend-price"></p>
+        <div class="chart chart-price" id="chart-price"></div>
+        <div class="chart-bar">
+          <h3 id="equity-title">資金曲線</h3>
+          <div class="chart-tools"><label class="check" id="log-wrap"><input type="checkbox" id="log-equity" checked> 對數軸</label></div>
+          <p class="chart-key" id="equity-sub"></p>
         </div>
-        <div class="panel chart-panel">
-          <div class="panel-head">
-            <div>
-              <h2 class="panel-title">Drawdown</h2>
-              <p class="panel-sub" id="dd-sub"><i class="sw sw-dd"></i>Strategy <i class="sw sw-bh"></i>Buy &amp; hold</p>
-            </div>
-          </div>
-          <div class="chart chart-dd" id="chart-dd"></div>
+        <p class="legend" id="legend-equity"></p>
+        <div class="chart chart-equity" id="chart-equity"></div>
+        <div class="chart-bar">
+          <h3>回撤 <span lang="en">Drawdown</span></h3>
+          <p class="chart-key" id="dd-sub"></p>
         </div>
-      </div>
+        <p class="legend" id="legend-dd"></p>
+        <div class="chart chart-dd" id="chart-dd"></div>
+      </section>
 
-      <div class="bt-sheets">
-        <div class="panel">
-          <div class="panel-head">
-            <div><h2 class="panel-title" id="heat-title">Monthly returns</h2><p class="panel-sub" id="heat-sub">Calendar months in %. Grey months were spent in cash.</p></div>
-            <div class="seg" id="heat-which" role="group" aria-label="Series"><button type="button" data-v="strategy" aria-pressed="true">Strategy</button><button type="button" data-v="bh" aria-pressed="false">Buy &amp; hold</button></div>
-          </div>
-          <div class="panel-body"><div class="heat-wrap" id="heatmap"></div></div>
+      <section class="block" aria-labelledby="perf-title">
+        <div class="block-head"><h2 id="perf-title">表現</h2></div>
+        <div class="cols perf">
+          <div class="table-wrap"><table class="table data" id="performance"></table></div>
+          <div class="table-wrap" id="trade-stats-wrap"><table class="table data" id="trade-stats"></table></div>
+          <div class="table-wrap"><table class="table data" id="annual"></table></div>
         </div>
-        <div class="panel">
-          <div class="panel-head">
-            <div><h2 class="panel-title" id="tradebars-title">Trade returns</h2><p class="panel-sub" id="tradebars-sub">Each closed trade in order. Height is the return after costs.</p></div>
-          </div>
-          <div class="panel-body"><div class="trade-bars" id="trade-bars"></div></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head">
-            <div><h2 class="panel-title">Trades</h2><p class="panel-sub" id="trades-sub">Click a row to zoom the charts to it.</p></div>
-            <button type="button" class="btn btn-sm" id="csv-export">Export</button>
-          </div>
-          <div class="panel-body"><div class="table-wrap trades-wrap"><table class="table trades" id="trades"></table></div></div>
-        </div>
-      </div>
-    </section>
+        <p class="note" id="perf-note"></p>
+      </section>
 
-    <button type="button" class="btn btn-sm side-reopen" id="side-reopen">Statistics</button>
-    <aside class="bt-side" id="stats-side">
-      <div class="side-bar">
-        <div class="seg" id="side-tabs" role="tablist">
-          <button type="button" data-tab="summary" aria-pressed="true">Summary</button>
-          <button type="button" data-tab="more">Additional</button>
-          <button type="button" data-tab="factors">Factors</button>
+      <section class="block" aria-labelledby="heat-title">
+        <div class="block-head">
+          <h2 id="heat-title">每月回報</h2>
+          <div class="seg" id="heat-which" role="group" aria-label="系列"><button type="button" data-v="strategy" aria-pressed="true">策略</button><button type="button" data-v="bh" aria-pressed="false">買入持有</button></div>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm" id="side-toggle" title="Hide statistics">&gt;&gt;</button>
-      </div>
-      <div class="side-pane" data-pane="summary">
-        <p class="side-note">Long / short / total after costs. Open trades included in P&amp;L, not in trade counts.</p>
-        <div class="table-wrap"><table class="table stats compact" id="summary"></table></div>
-      </div>
-      <div class="side-pane" data-pane="more" hidden>
-        <div class="table-wrap"><table class="table stats compact" id="stats"></table></div>
-        <div class="table-wrap" style="margin-top:16px"><table class="table stats compact" id="stats-trades"></table></div>
-      </div>
-      <div class="side-pane" data-pane="factors" hidden>
-        <p class="side-note">Chart studies for this run. TD counts print setup bars 1–8. The SuperTrend line is the study on ATR SuperTrend.</p>
-        <label class="check"><input type="checkbox" id="show-overlays" checked> Overlays / studies</label>
-        <label class="check" id="tdcounts-wrap"><input type="checkbox" id="show-tdcounts"> TD counts 1–8</label>
-      </div>
-    </aside>
-  </div>
+        <div class="table-wrap" id="heatmap"></div>
+        <p class="note" id="heat-note"></p>
+      </section>
 
-  <section class="bt-below">
-    <section class="assumptions" id="assumptions" aria-label="Assumptions">
-      <p class="assumptions-kicker">Assumptions</p>
-      <p class="assumptions-line" id="assumptions-line">Historical fills only. Signal on the close, fill at the next open. Not a live order.</p>
-      <dl>
-        <div class="assumptions-row"><dt>Costs</dt><dd id="assumptions-cost">Commission 5 bps and slippage 5 bps each side. 0 is off.</dd></div>
-        <div class="assumptions-row"><dt>Session</dt><dd id="assumptions-session">Not in force on this run.</dd></div>
-        <div class="assumptions-row"><dt>Data</dt><dd id="assumptions-data">Daily OHLCV, split-adjusted. Weekly and monthly bars are built from the daily bars.</dd></div>
-      </dl>
-    </section>
-    <details class="panel method" id="method">
-      <summary><h2 class="panel-title">Methodology &amp; data</h2><span class="panel-sub">Fills, costs, session, and every metric</span></summary>
-      <div class="panel-body method-body">
+      <section class="block" aria-labelledby="risk-title">
+        <div class="block-head"><h2 id="risk-title">風險與分佈</h2></div>
+        <div class="cols two">
+          <div><h3 id="dist-title"></h3><div class="plot" id="histogram"></div></div>
+          <div><h3 id="rolling-title"></h3><div class="plot" id="rolling"></div></div>
+        </div>
+        <div class="cols">
+          <div><h3>最深回撤</h3><div class="table-wrap"><table class="table data" id="drawdowns"></table></div></div>
+          <div><h3>前後兩段</h3><div class="table-wrap"><table class="table data" id="halves"></table></div></div>
+          <div><h3>分佈統計</h3><div class="table-wrap"><table class="table data" id="distribution"></table></div></div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="robust-title">
+        <div class="block-head">
+          <h2 id="robust-title">穩健度</h2>
+          <button type="button" class="btn btn-sm" id="robust-run">計算 25 組參數</button>
+        </div>
+        <p class="note" id="robust-note"></p>
+        <div class="table-wrap" id="robust"></div>
+      </section>
+
+      <section class="block" aria-labelledby="trades-title">
+        <div class="block-head"><h2 id="trades-title">交易紀錄</h2></div>
+        <div class="plot" id="trade-bars"></div>
+        <div class="table-wrap trades-wrap"><table class="table data trades" id="trades"></table></div>
+        <p class="note" id="trades-note"></p>
+      </section>
+
+      <section class="block" aria-labelledby="export-title">
+        <div class="block-head"><h2 id="export-title">匯出</h2></div>
+        <div class="bt-actions" id="exports"></div>
+      </section>
+    </div>
+
+    <details class="block method" id="method">
+      <summary><h2>計算方法與數據</h2></summary>
+      <div class="method-body">
         <div>
-          <h3>Execution</h3>
+          <h3>成交</h3>
           <ul>
-            <li>Signals are evaluated on each bar's close. Orders fill at the <b>next bar's open</b>.</li>
-            <li>Each entry invests 100% of current equity (fractional units). Commission and slippage are charged in basis points on every entry and exit. The inputs default to 5 bps and 5 bps. 0 turns that leg off.</li>
-            <li>Indicators are warmed up on the history before the start date; trades only happen inside the selected range.</li>
-            <li>Stop loss, take profit and max bars are checked on the close and exit at the next open. 0 leaves that rule off.</li>
-            <li>Buy &amp; hold buys at the close of the first bar with the same costs. An open position on the last bar is marked to market and excluded from trade statistics.</li>
+            <li>訊號以每根 K 線收市計算，於<b>下一根開市價</b>成交，不會用到未來數據。</li>
+            <li>每次入場動用全部資金（可買碎股），不設槓桿。每邊收取佣金及滑價。</li>
+            <li>指標以開始日期之前的歷史暖身，只在所選範圍內交易。</li>
+            <li>止蝕、止賺及最長持倉以收市價檢查，下一根開市離場。0 即關閉。裂口開市時，實際虧損可大於止蝕百分比。</li>
+            <li>沽空虧損達全部本金時，帳戶歸零並停止交易 (ruin)，其後的回報為零，Sharpe 亦包括這些 K 線。</li>
+            <li>借貨費預設為 0，按曆日計算。關閉股息調整時，淡倉不會支付股息。</li>
+            <li>買入持有 (buy &amp; hold) 於第一根 K 線收市價買入，起步資金已扣同一套入場成本。最後未平倉的持倉按市價計算，不列入交易統計。</li>
           </ul>
-          <h4>Session</h4>
+          <h3>恒指 Strategy Lab</h3>
           <ul>
-            <li>The session rules apply to HSI futures 1m, 5m, 30m, and 1h ATR SuperTrend. Daily, weekly, and monthly runs ignore clock, exit timeframe, after the flip, confirm, flatten, and point cost. 1m, 5m, 30m, and 1h read the stored matrix.</li>
-            <li>Day session is 09:15–12:00 and 13:00–16:30 Hong Kong time.</li>
-            <li>Clock state fills at the clock bar’s open, using the direction of the last completed bar. The clock is not used for Any flip.</li>
-            <li>Any flip fills at the next bar’s open. First flip after the clock ignores earlier flips and fills at the next open.</li>
-            <li>After the flip: flat exits on the opposite flip and stays out for the day; re-enter takes a later flip back to the original side; reverse takes the new side on the opposite flip.</li>
-            <li>Flatten exits at that bar’s close. The stored matrix flattens at the session close. Turning flatten off, and Daily agrees, are not in the stored matrix.</li>
-          </ul>
-          <h4>Costs</h4>
-          <ul>
-            <li>Equities: basis points on each side. HSI futures daily, weekly, and monthly: index points for one unit. Basis-point commission is not applied, and point cost is off.</li>
-            <li>HSI futures 1m, 5m, 30m, and 1h ATR SuperTrend: round-trip points, once per closed trade. Default is 8 on a 1-minute exit and 6 on a 5-minute, 30-minute, or 1-hour exit. 0 is price only. Basis-point commission is not applied.</li>
-          </ul>
-          <h4>Data</h4>
-          <ul id="data-notes">
-            <li>Daily OHLCV, dividends and splits, refreshed on a schedule. Weekly and monthly bars are built from the daily bars.</li>
-            <li>Prices are split-adjusted. With dividends on, earlier prices are scaled by (1 − D ÷ previous close).</li>
-            <li>HSI futures 1m, 5m, 30m, and 1h ATR SuperTrend is a stored result. A combination outside that matrix says not computed. The page does not replay the tape. Factor 2.5 and EMA smoothing 2 are the stored study. The score is index points for one unit.</li>
-            <li>Index symbols (^GSPC, ^NDX, ^HSI) are not directly tradable and carry no dividends.</li>
+            <li>恒指期貨 1m、5m、30m、1h 的 ATR SuperTrend 讀取預先計算的成績包，倍數 2.5、EMA 平滑 2。本頁不會重播分鐘 K 線。</li>
+            <li>香港日市 09:15–12:00、13:00–16:30，收市前以該根收市價平倉。</li>
+            <li>定時方向：以時鐘 K 線開市價成交，方向取自上一根已完成 K 線。定時後首次轉向：略過之前的轉向，其後首次轉向於下一根開市成交。任何轉向：不使用時鐘。</li>
+            <li>轉向後：收手即當日不再入場；重入即只跟隨原來方向；反手即轉做相反方向。</li>
+            <li>成本為每宗已平倉交易的來回點數，1m 離場預設 8 點，其他 6 點。</li>
+            <li>成績包只有每日總和，沒有逐宗成交、好淡倉分拆或買入持有。扣成本後的勝率以毛利交易數計算，屬上限估算；利潤因子按每日毛利毛損扣除平均成本，屬近似值。</li>
           </ul>
         </div>
         <div>
-          <h3>Metrics</h3>
+          <h3>指標</h3>
           <dl class="defs">
-            <dt>CAGR</dt><dd>(final ÷ initial equity)<sup>1/years</sup> − 1, years = calendar days ÷ 365.25.</dd>
-            <dt>Sharpe</dt><dd>mean(bar return − risk-free) ÷ stdev(bar return) × √(bars per year).</dd>
-            <dt>Sortino</dt><dd>Same numerator, downside deviation only.</dd>
-            <dt>Max drawdown</dt><dd>Largest fall from a running equity peak. Calmar = CAGR ÷ |max drawdown|.</dd>
-            <dt>Win rate</dt><dd>Closed trades with positive P&amp;L after costs ÷ closed trades.</dd>
-            <dt>Profit factor</dt><dd>Gross profit ÷ gross loss of closed trades.</dd>
+            <dt>CAGR</dt><dd>（期末 ÷ 期初資金）<sup>1/年數</sup> − 1，年數為曆日 ÷ 365.25。</dd>
+            <dt>Sharpe（日線研究）</dt><dd>（每根 K 線回報 − 無風險利率）平均 ÷ 標準差 × √每年 K 線數。每年 K 線數按數據實際計算。</dd>
+            <dt>Sharpe（點數）</dt><dd>每日淨點數平均 ÷ 標準差 × √252，包括沒有交易的日子，不扣無風險利率。週線及月線用實際每年 K 線數。兩個定義單位不同，不宜直接比較。</dd>
+            <dt>Sortino</dt><dd>分子與 Sharpe 相同，分母只計下行偏差。</dd>
+            <dt>最大回撤</dt><dd>由資金高位計的最大跌幅。點數模式由 0 起計，以點數表示。Calmar = CAGR ÷ |最大回撤|。</dd>
+            <dt>勝率</dt><dd>扣成本後賺錢的已平倉交易比例。</dd>
+            <dt>利潤因子</dt><dd>已平倉交易總利潤 ÷ 總虧損。</dd>
+            <dt>VaR / ES 95%</dt><dd>歷史分佈，並非參數模型。VaR 為第 5 百分位；ES 為該水平或以下的平均值。</dd>
           </dl>
+          <h3>數據</h3>
+          <ul>
+            <li>日線 OHLCV、股息及拆股定期更新，週線及月線由日線合成。</li>
+            <li>價格已調整拆股。計入股息時，除淨日前的價格乘以（1 − 股息 ÷ 前收市價）。</li>
+            <li>指數（^GSPC、^NDX、^HSI）不能直接買賣，亦不計股息。^HSI 是現貨指數，不會用來代替恒指期貨。</li>
+            <li>名單由現時仍上市的標的組成，存在倖存者偏差 (survivorship bias)。</li>
+          </ul>
+          <h3>限制</h3>
+          <ul>
+            <li>沒有計算流動性、停牌、漲跌停、稅項及市場衝擊。</li>
+            <li>試得愈多參數，愈容易碰上純屬巧合的好成績 (multiple testing)。過往表現不代表將來。</li>
+          </ul>
         </div>
       </div>
     </details>
-  </section>
+  </main>
 
   <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
     <div class="nl-card-in">
@@ -286,6 +338,6 @@
     </div>
   </footer>
   <script type="module" src="/assets/js/site.js"></script>
-  <script type="module" src="/backtest/app.js"></script>
+  <script type="module" src="/backtest/app.js?v=nc-2026-12-23"></script>
 </body>
 </html>

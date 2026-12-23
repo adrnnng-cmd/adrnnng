@@ -158,7 +158,7 @@ test('committed home, backtest, and redirects are crawlable', async () => {
   assert.match(home, /id="newsletter"/);
   assert.doesNotMatch(home, /Today's Morning Report/);
   assert.match(backtest, /<h1 id="run-title">港股美股策略回測 <small>Backtest<\/small><\/h1>/);
-  assert.match(backtest, /Backtest Setup 9 and Countdown 13 on daily price history/);
+  assert.match(backtest, /用公開策略重播歷史價格，列出每個假設。/);
   assert.doesNotMatch(backtest, /Loading prices/);
   assert.match(redirects, /^https:\/\/www\.adrnnng\.com\/\* https:\/\/adrnnng\.com\/:splat 301$/m);
   assert.match(redirects, /^http:\/\/www\.adrnnng\.com\/\* https:\/\/adrnnng\.com\/:splat 301$/m);
