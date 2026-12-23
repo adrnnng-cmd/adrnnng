@@ -38,11 +38,21 @@ const PUBLISHED = [
   'hk-tick-size-odd-lots-rights-issue-guide',
   'hk-etf-high-dividend-guide',
   'hstech-michael-burry-commentary',
+  'nasdaq-golden-dragon-china-constituents-weights',
+  'hsci-constituents-weights',
+  'sse-composite-index-guide',
+  'msci-emerging-markets-constituents-weights',
+  'nifty-50-constituents-weights',
+  'euro-stoxx-50-constituents-weights',
+  'ftse-100-constituents-weights',
+  'sti-straits-times-index-constituents-weights',
+  'dxy-us-dollar-index-guide',
+  'us-10y-treasury-yield-guide',
 ];
 
-test('all 26 published articles pass description, draft-word, and link preflight', () => {
+test('all 36 published articles pass description, draft-word, and link preflight', () => {
   const posts = loadPosts(join(root, 'blog/posts'));
-  assert.equal(posts.length, 26);
+  assert.equal(posts.length, 36);
   assert.deepEqual(posts.map((post) => post.slug).sort(), [...PUBLISHED].sort());
   assert.deepEqual(blogPreflight(root), []);
   assert.doesNotMatch(read('blog/nikkei-225-constituents-weights/index.html'), /State Street|道瓊斯|DJIA|Dow Jones/);

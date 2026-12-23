@@ -93,6 +93,16 @@ test('About is in the page sitemap and every other URL is unchanged', () => {
     'https://news-chart.com/blog/hk-tick-size-odd-lots-rights-issue-guide/',
     'https://news-chart.com/blog/hk-etf-high-dividend-guide/',
     'https://news-chart.com/blog/hstech-michael-burry-commentary/',
+    'https://news-chart.com/blog/nasdaq-golden-dragon-china-constituents-weights/',
+    'https://news-chart.com/blog/hsci-constituents-weights/',
+    'https://news-chart.com/blog/sse-composite-index-guide/',
+    'https://news-chart.com/blog/msci-emerging-markets-constituents-weights/',
+    'https://news-chart.com/blog/nifty-50-constituents-weights/',
+    'https://news-chart.com/blog/euro-stoxx-50-constituents-weights/',
+    'https://news-chart.com/blog/ftse-100-constituents-weights/',
+    'https://news-chart.com/blog/sti-straits-times-index-constituents-weights/',
+    'https://news-chart.com/blog/dxy-us-dollar-index-guide/',
+    'https://news-chart.com/blog/us-10y-treasury-yield-guide/',
   ]);
   const built = extractLocs(buildSitemaps(root).files['sitemap-pages.xml']);
   assert.ok(built.includes('https://news-chart.com/about/'));

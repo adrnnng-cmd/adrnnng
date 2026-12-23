@@ -1,0 +1,63 @@
+{
+  "slug": "nifty-50-constituents-weights",
+  "title": "印度 Nifty 50 指數成分股與權重拆解｜港股／美股 ETF 點投資 — News Chart",
+  "headline": "印度 Nifty 50 指數 50 隻成分股與權重拆解：對比 SENSEX 同港美股印度 ETF",
+  "description": "拆解印度 Nifty 50 指數點樣揀選 50 隻成分股、用自由流通市值加權及每半年檢討。列出截至 2026 年 11 月 30 日官方全部成分股與權重：HDFC Bank 11.09%、金融服務業 39.18%。對比 SENSEX，並核對港股 3015、2836 及美股 INDY、INDA、EPI 等印度股市 ETF 追蹤邊條指數。",
+  "summary": "印度 Nifty 50 指數點樣由 Nifty 100 揀出 50 隻成分股、點樣用自由流通市值計權重，以及每半年點樣檢討。文中列出 NSE Indices 截至 2026 年 11 月 30 日的全部 50 隻成分股與權重，對比 30 隻成分股的 BSE SENSEX，並逐一核對港股 3015、2836、3184、3084 及美股 INDY、INDA、EPI 實際追蹤邊條指數。",
+  "publishedAt": "2026-12-23",
+  "updatedAt": "2026-12-23",
+  "category": "全球專題",
+  "tags": [
+    "Nifty 50 指數",
+    "印度 Nifty 50",
+    "Nifty 50 成分股",
+    "印度股市 ETF",
+    "SENSEX"
+  ],
+  "topics": [
+    "指數拆解",
+    "印度",
+    "ETF",
+    "Nifty 50"
+  ],
+  "readingMinutes": 12,
+  "breadcrumb": "印度 Nifty 50 指數成分股與權重拆解",
+  "ogImage": "https://news-chart.com/assets/brand/og-image.png",
+  "scripts": [
+    "nifty.js"
+  ],
+  "faq": [
+    {
+      "q": "Nifty 50 指數係咩？有幾多隻成分股？",
+      "a": "Nifty 50 是印度國家證券交易所（NSE）旗下 NSE Indices 編製的旗艦指數，由 50 隻大型而流通的股票組成，按自由流通市值加權。基日為 1995 年 11 月 3 日，基值 1,000 點，1996 年 4 月 22 日推出。成分股由 Nifty 100 中挑選，並須可在 NSE 期貨及期權市場買賣。"
+    },
+    {
+      "q": "Nifty 50 最大成分股係邊隻？權重幾多？",
+      "a": "按 NSE Indices 官方月報，截至 2026 年 11 月 30 日，最大成分股是 HDFC Bank，佔 11.09%；其次是 ICICI Bank 9.99% 及 Reliance Industries 7.65%。前 5 大合計 38.20%，前 10 大合計 54.66%。"
+    },
+    {
+      "q": "Nifty 50 點樣揀成分股？幾時檢討？",
+      "a": "候選股須屬 Nifty 100、可在 NSE 期貨期權市場買賣，並符合流通性要求；平均自由流通市值要最少是指數中最小成分股的 1.5 倍。指數每半年檢討一次，用截至 1 月 31 日及 7 月 31 日的六個月平均數據，更換於 3 月及 9 月最後一個交易日生效，並提前四周通知市場。每個曆年兩次調整合計最多更換 5 隻。最近一次在 2026 年 9 月 30 日生效，由 BSE Ltd. 取代 Wipro。"
+    },
+    {
+      "q": "Nifty 50 同 SENSEX 有咩分別？",
+      "a": "兩者都按自由流通市值加權，龍頭股高度重疊，但 Nifty 50 有 50 隻成分股，由 Nifty 100 挑選，3 月及 9 月調整；BSE SENSEX 只有 30 間公司，由 BSE 100 挑選，6 月及 12 月檢討。截至 2026 年 11 月 30 日，HDFC Bank 在 Nifty 50 佔 11.09%，在 SENSEX 佔 13.22%；前 10 大合計分別為 54.66% 及 65.32%，SENSEX 較集中。"
+    },
+    {
+      "q": "香港買到追蹤 Nifty 50 的 ETF 嗎？",
+      "a": "可以。港交所上市的 3015 Xtrackers Nifty 50 Swap UCITS ETF 追蹤 Nifty 50 淨總回報指數，屬合成 ETF，以掉期合約間接複製，經常性開支 0.85%（發行商頁面，2026 年 12 月 8 日）。美股方面，INDY iShares India 50 ETF 同樣追蹤 Nifty 50，開支比率 0.65%（2026 年 12 月 22 日）。"
+    },
+    {
+      "q": "2836 係咪追蹤 Nifty 50？",
+      "a": "不是。2836／9836 iShares Core SENSEX India ETF 追蹤的是 BSE SENSEX 美元總回報指數，只有 30 隻股票，管理費 0.25%（BlackRock 香港，2026 年 12 月 22 日）。如果想直接追蹤 Nifty 50，港股可考慮 3015。"
+    },
+    {
+      "q": "INDA 同 EPI 追蹤 Nifty 50 嗎？",
+      "a": "都不是。INDA iShares MSCI India ETF 追蹤 MSCI India Index (Net)，截至 2026 年 12 月 22 日有 168 項持倉，開支比率 0.61%，覆蓋面比 Nifty 50 廣。EPI WisdomTree India Earnings Fund 追蹤 WisdomTree India Earnings Index，按盈利加權，涵蓋有盈利的印度公司，開支比率 0.84%。"
+    },
+    {
+      "q": "一隻成分股升 1%，Nifty 50 會升幾多？",
+      "a": "大約等於該股權重乘以升跌幅。以 2026 年 11 月 30 日官方權重計，HDFC Bank 佔 11.09%，若它升 1% 而其他成分股不變，指數大約升 0.11%。這是權重的算術含義，屬簡化估算，不是官方公布的貢獻點數。"
+    }
+  ]
+}

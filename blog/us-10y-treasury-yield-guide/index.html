@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>美國10年期國債孳息率（US10Y／TNX）點睇？對美股港股估值與 TLT 影響 — News Chart</title>
+  <meta name="description" content="美國10年期國債孳息率（US10Y）點睇？以財政部 2026 年 12 月 22 日 10 年期 5.02% 為準，拆解孳息率、殖利率與收益率、TNX 報價、債息點樣殺美股港股估值、息差倒掛，以及 TLT、IEF、SHY 久期分別。附債券價格與久期計算機。">
+  <link rel="canonical" href="https://news-chart.com/blog/us-10y-treasury-yield-guide/">
+  <link rel="prev" href="https://news-chart.com/blog/hstech-michael-burry-commentary/">
+  <link rel="next" href="https://news-chart.com/blog/sti-straits-times-index-constituents-weights/">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:site_name" content="News Chart">
+  <meta property="og:locale" content="zh_HK">
+  <meta property="og:title" content="美國10年期國債孳息率（US10Y／TNX）點睇？對美股港股估值與 TLT 影響 — News Chart">
+  <meta property="og:description" content="美國10年期國債孳息率（US10Y）點睇？以財政部 2026 年 12 月 22 日 10 年期 5.02% 為準，拆解孳息率、殖利率與收益率、TNX 報價、債息點樣殺美股港股估值、息差倒掛，以及 TLT、IEF、SHY 久期分別。附債券價格與久期計算機。">
+  <meta property="og:url" content="https://news-chart.com/blog/us-10y-treasury-yield-guide/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://news-chart.com/assets/brand/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="美國10年期國債孳息率（US10Y／TNX）點睇？對美股港股估值與 TLT 影響 — News Chart">
+  <meta name="twitter:description" content="美國10年期國債孳息率（US10Y）點睇？以財政部 2026 年 12 月 22 日 10 年期 5.02% 為準，拆解孳息率、殖利率與收益率、TNX 報價、債息點樣殺美股港股估值、息差倒掛，以及 TLT、IEF、SHY 久期分別。附債券價格與久期計算機。">
+  <meta name="twitter:image" content="https://news-chart.com/assets/brand/og-image.png">
+  <link rel="icon" href="/assets/brand/favicon.svg?v=nc-2026-11-13" type="image/svg+xml">
+  <link rel="icon" href="/assets/brand/favicon.ico?v=nc-2026-11-13" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/blog.css">
+  <link rel="stylesheet" href="/assets/css/newsletter.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://news-chart.com/blog/us-10y-treasury-yield-guide/#article",
+      "headline": "美國10年期國債孳息率（US10Y）全解：債息點樣殺估值？TLT、IEF、SHY 分別",
+      "name": "美國10年期國債孳息率（US10Y）全解：債息點樣殺估值？TLT、IEF、SHY 分別",
+      "description": "美國10年期國債孳息率（US10Y）點睇？以財政部 2026 年 12 月 22 日 10 年期 5.02% 為準，拆解孳息率、殖利率與收益率、TNX 報價、債息點樣殺美股港股估值、息差倒掛，以及 TLT、IEF、SHY 久期分別。附債券價格與久期計算機。",
+      "inLanguage": "zh-Hant-HK",
+      "datePublished": "2026-12-23",
+      "dateModified": "2026-12-23",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://news-chart.com/blog/us-10y-treasury-yield-guide/"
+      },
+      "url": "https://news-chart.com/blog/us-10y-treasury-yield-guide/",
+      "isAccessibleForFree": true,
+      "author": {
+        "@type": "Organization",
+        "name": "News Chart",
+        "url": "https://news-chart.com/"
+      },
+      "publisher": {
+        "@id": "https://news-chart.com/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://news-chart.com/blog/us-10y-treasury-yield-guide/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://news-chart.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://news-chart.com/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "美國 10 年期國債孳息率",
+          "item": "https://news-chart.com/blog/us-10y-treasury-yield-guide/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://news-chart.com/blog/us-10y-treasury-yield-guide/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "美國 10 年期國債孳息率（US10Y）係咩？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "美國 10 年期國債孳息率是投資者現在買入美國政府十年期債務並持有至到期，按當時價格計算的年化回報率。新聞引用的數字多數是美國財政部每個交易日公佈的 10 年期票面孳息率。最新一個交易日 2026 年 12 月 22 日為 5.02%。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "孳息率、殖利率、收益率有咩分別？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "三者是同一個概念，英文都是 yield，只是不同地區的用語：香港和內地金融報道多用「孳息率」，台灣多用「殖利率」，內地亦常用「收益率」。要分清的是票息率和孳息率：票息率在發行時釐定並固定不變，孳息率則隨債券價格每日變動。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "點解債券價格同孳息率反向移動？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "債券價格等於未來票息和到期本金按市場孳息率折現的總和。債券價格下跌，新買家用較平的價錢取得同樣的票息和本金，孳息率就上升；價格上升，孳息率就下跌。價格對孳息率的敏感度主要取決於久期。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "TNX 係咩？點解顯示 50 左右？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "TNX 是 Cboe 10 年期國庫票據孳息率指數，傳統上以孳息率乘以 10 報價。2026 年 12 月 22 日 TNX 收市 50.11，除以 10 約等於 5.011%，同日財政部 10 年期孳息率為 5.02%。部分網站會自動除以 10 顯示成百分比，所以同一指數在不同平台可能顯示不同單位。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "債息點樣殺估值？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "股票估值可理解為未來現金流按折現率折現回今天的價值，而 10 年期美債孳息率是常用的無風險利率參考。債息上升，折現率傾向上升，未來現金流的現值下降，估值受壓。盈利較多落在較遠將來的增長股和科技股，敏感度通常較高。不過盈利、風險溢價和資金流亦會影響股價，債息上升不一定令股市下跌。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "TLT、IEF、SHY 有咩分別？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "三者都是 iShares 美國國債 ETF，開支比率同為 0.15%，分別在於持倉年期。SHY 持有 1 至 3 年期，有效久期 1.78 年；IEF 持有 7 至 10 年期，有效久期 6.88 年；TLT 持有 20 年以上，有效久期 14.83 年（iShares 產品頁，2026 年 12 月 21 或 22 日）。久期愈長，價格對利率變動愈敏感。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "邊隻 ETF 最貼近 10 年期孳息率？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "IEF 持有剩餘年期 7 至 10 年的美國國債，年期最貼近 10 年期。TLT 持有 20 年以上長債，對利率的敏感度遠高於 IEF，不能視為 10 年期孳息率的直接替代。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "久期點樣估算債券價格變動？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "價格變動估算約等於負修正久期乘以孳息率變動。例如修正久期 7.79 的 10 年期債券，孳息率上升 100 基點，久期估算價格約跌 7.79%；按新孳息率重新計價則跌約 7.44%，差距來自凸性。變動幅度愈大，直線估算的誤差愈明顯。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "美債息差倒掛係咩？而家有冇倒掛？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "倒掛是指短期孳息率高於長期孳息率，曲線向下傾斜，常用 10 年期減 2 年期或 10 年期減 3 個月期息差衡量。按財政部數據，10 年減 2 年息差自 2024 年 9 月 6 日起回到正數。截至 2026 年 12 月 22 日，10 年減 2 年息差為 +0.17 個百分點，10 年減 3 個月息差為 +0.57 個百分點，兩者都未有倒掛。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "美國 10 年期孳息率對港股有咩影響？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "港元與美元掛鈎，香港利率傾向跟隨美元利率，所以美國 10 年期孳息率會透過資金成本和折現率影響港股估值，對估值較高、盈利較依賴將來的科技股影響通常較明顯。實際影響仍要同時看企業盈利、風險胃納和資金流向。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="mast" data-site-header>
+    <div class="wrap mast-in">
+      <a class="logo" href="/" aria-label="News Chart home"><img class="mark" src="/assets/brand/news-chart-white.svg" alt="News Chart" height="17"></a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span></button>
+      <div class="mast-r">
+        <span class="d"></span>
+        <a href="/news/">晨報</a>
+        <a href="/movers/">港股異動</a>
+        <a href="/politician-tracker/">政治人物持股動向</a>
+        <a href="/backtest/">策略回測</a>
+        <a href="/blog/" aria-current="page">Blog</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+<style>
+/* US 10Y guide: calculator, worked-example and noscript styles (page-specific).
+   Live blog.css scopes rules under .hk-playbook, so mobile stacking rules carry that prefix. */
+.hk-playbook .sh[id], .hk-playbook section[id], .hk-playbook .calc[id], .hk-playbook .formula[id], .hk-playbook .worked[id] { scroll-margin-top: 84px; }
+.hk-playbook .calc-out.calc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; align-items: start; }
+.hk-playbook .calc-out.calc-grid .pair { min-width: 0; }
+.hk-playbook #calc-bond .field { min-width: 0; flex: 1 1 150px; }
+.hk-playbook #calc-bond .calc-row { gap: 10px 14px; }
+.hk-playbook #calc-bond .field select.select { width: 100%; min-width: 0; }
+.hk-playbook .calc .field input::placeholder { color: #999; }
+.hk-playbook .formula { overflow-wrap: anywhere; }
+.hk-playbook .formula sub, .hk-playbook .formula sup { font-size: 0.75em; }
+.hk-playbook .worked { margin: 4px 0 14px; padding: 12px 16px; border-left: 3px solid #111; background: var(--bg-2); max-width: var(--measure); }
+.hk-playbook .worked-k { font: 700 10.5px/1.3 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.hk-playbook .worked ol { margin: 0; padding-left: 20px; }
+.hk-playbook .worked li { font-size: 14px; line-height: 1.65; margin: 0 0 4px; }
+.hk-playbook .noscript-note { margin: 0 0 16px; padding: 10px 14px; border: 1px dashed var(--line-2); font-size: 13px; line-height: 1.6; color: var(--muted); max-width: var(--measure); }
+.hk-playbook .steps-list { max-width: var(--measure); margin: 4px 0 16px; padding-left: 22px; }
+.hk-playbook .steps-list li { line-height: 1.7; margin: 0 0 6px; }
+.hk-playbook .steps-list a, .hk-playbook .worked a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+/* Live blog.css puts the timeline line higher; keep the line through the dots below the year labels. */
+@media (min-width: 701px) { .hk-playbook .timeline::before { top: 52.5px; } }
+.hk-playbook td .nw { white-space: nowrap; }
+.hk-playbook .sens-table td.num, .hk-playbook .sens-table th.num { font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) {
+  .hk-playbook .calc-out.calc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hk-playbook .calc .field, .hk-playbook #calc-bond .field { flex: 1 1 100%; min-width: 0; }
+  .hk-playbook .calc-out .big { font-size: 24px; }
+  .hk-playbook .preset-row button { font-size: 12px; }
+}
+@media (max-width: 420px) {
+  .hk-playbook .calc-out.calc-grid { grid-template-columns: 1fr; }
+}
+</style>
+<div class="hk-playbook">
+<nav class="crumbs" aria-label="麵包屑">
+      <a href="/">首頁</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog/">Blog</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">美國 10 年期國債孳息率</span>
+    </nav>
+    <header class="hero">
+      <p class="kicker">Blog · 環球宏觀 · 美國10年期國債孳息率／US10Y／TNX</p>
+      <h1>美國10年期國債孳息率（US10Y）全解：債息點樣殺估值？TLT、IEF、SHY 分別</h1>
+      <p class="lede">美國 10 年期國債孳息率（US10Y）是環球市場最常引用的長債利率，台灣叫「殖利率」，內地叫「收益率」，講的都是同一件事。美國財政部最新公佈的 10 年期票面孳息率，在 2026 年 12 月 22 日（美國時間）為 5.02%。本文拆解這個數字點樣計、TNX 點解顯示 50 左右、債息上升點樣透過折現率壓低股票估值，並比較 TLT、IEF、SHY 三隻美國國債 ETF 的久期，附債券價格與久期計算機。</p>
+      <p class="byline">News Chart · 2026 年 12 月 23 日整理 · 孳息率核對美國財政部每日票面孳息率曲線（最新數據 2026 年 12 月 22 日）；TLT、IEF、SHY 數據核對 iShares 發行人產品頁（截至 2026 年 12 月 21 或 22 日）</p>
+      <nav class="postnav" aria-label="文章導航">
+        <a class="postnav-prev" href="/blog/hstech-michael-burry-commentary/">← 上一篇</a>
+        <a class="postnav-next" href="/blog/sti-straits-times-index-constituents-weights/">下一篇 →</a>
+      </nav>
+    </header>
+    <div class="kpi-strip" role="group" aria-label="本篇重點數字">
+      <div class="kpi"><div class="kpi-val">5.02<span class="u">%</span></div><div class="kpi-lab">美國 10 年期票面孳息率（財政部每日票面孳息率曲線，2026-12-22）</div></div>
+      <div class="kpi"><div class="kpi-val">50.11</div><div class="kpi-lab">Cboe TNX 同日收市值，約等於孳息率乘以 10（2026-12-22）</div></div>
+      <div class="kpi"><div class="kpi-val">+0.17<span class="u">個百分點</span></div><div class="kpi-lab">10 年期減 2 年期息差（5.02% − 4.85%），曲線維持正斜率，未有倒掛</div></div>
+      <div class="kpi"><div class="kpi-val">14.83<span class="u">年</span></div><div class="kpi-lab">TLT 有效久期（2026-12-21）；IEF 6.88 年、SHY 1.78 年（2026-12-22）</div></div>
+    </div>
+    <nav class="secnav" aria-label="本文章節">
+      <ul>
+        <li><a href="#tldr">摘要<span class="e">TL;DR</span></a></li>
+        <li><a href="#what">孳息率係咩<span class="e">Basics</span></a></li>
+        <li><a href="#curve">最新曲線<span class="e">Curve</span></a></li>
+        <li><a href="#tnx">TNX 係咩<span class="e">TNX</span></a></li>
+        <li><a href="#history">2026 走勢<span class="e">2026</span></a></li>
+        <li><a href="#price">債價與久期<span class="e">Duration</span></a></li>
+        <li><a href="#calc">計算機<span class="e">Calc</span></a></li>
+        <li><a href="#valuation">債息與估值<span class="e">Valuation</span></a></li>
+        <li><a href="#etf">TLT／IEF／SHY<span class="e">ETFs</span></a></li>
+        <li><a href="#inversion">息差倒掛<span class="e">Inversion</span></a></li>
+        <li><a href="#fun-facts">冷知識<span class="e">Facts</span></a></li>
+        <li><a href="#pitfalls">五大避坑<span class="e">Risks</span></a></li>
+        <li><a href="#faq">常見問題<span class="e">FAQ</span></a></li>
+        <li><a href="#sources">資料來源<span class="e">Sources</span></a></li>
+      </ul>
+    </nav>
+
+    <section class="tldr" id="tldr">
+      <div class="tldr-in">
+        <p class="k">TL;DR</p>
+        <p>美國 10 年期國債孳息率（US10Y）是市場為借錢給美國政府十年所要求的年回報率。美國財政部每個交易日公佈票面孳息率曲線，最新一個交易日 2026 年 12 月 22 日的 10 年期為 5.02%，與 2026 年 12 月 23 日晨報顯示的約 5.02% 一致。同日 2 年期 4.85%、30 年期 5.41%，10 年期通脹保值國債（TIPS）實質孳息率 2.86%。</p>
+        <p>孳息率與債券價格反向移動：孳息率上升，舊債券價格下跌。跌多少主要看久期，久期愈長，價格對利率愈敏感。iShares 產品頁顯示，TLT（20 年以上）有效久期 14.83 年，IEF（7–10 年）6.88 年，SHY（1–3 年）1.78 年，所以同樣利率變動，TLT 的價格波幅最大。</p>
+        <p>對股票而言，10 年期孳息率常被當作折現率的一部分。債息上升，未來盈利折現回今天的價值下降，盈利較多落在較遠將來的增長股和科技股，估值通常較受壓。不過股價同時受盈利、風險溢價和資金流影響，債息與股市沒有固定的一對一關係。想直接試算，可跳去<a href="#calc-bond">債券價格與久期計算機</a>。</p>
+      </div>
+    </section>
+
+    <aside class="tool-callout" id="risk-note">
+      <p class="k">教育用途 · 非投資建議</p>
+      <p>本文只作教育與研究，並非投資建議、買賣邀約或任何產品推介。孳息率每個交易日都會變動，文內數字以美國財政部及發行人頁面所列日期為準。頁內計算機是教育試算，假設每半年付息一次、剩餘年期為半年的整數倍，並不反映個別債券或 ETF 的實際報價。</p>
+    </aside>
+
+    <header class="sh" id="what">
+      <h2>一、美國 10 年期國債孳息率係咩？孳息率、殖利率、收益率<span>Yield basics</span></h2>
+    </header>
+    <div class="prose">
+      <p>美國 10 年期國債孳息率，是投資者現在買入美國政府十年期債務、並持有至到期，按當時價格計算出來的年化回報率。香港和內地金融報道多用「孳息率」，台灣多用「殖利率」，內地亦常用「收益率」，三者指的是同一個概念，英文都是 yield。</p>
+      <p>要分清兩個容易混淆的數字。票息率（coupon rate）在發行拍賣時釐定，之後固定不變；美國國庫票據（Treasury Notes）每半年按票息率派息一次。孳息率則跟隨市場價格每日變動：債券價格跌，新買家用較平的價錢買入同樣的票息和到期本金，孳息率就上升；價格升，孳息率就下跌。所以「債息上升」和「債價下跌」其實是同一件事的兩面。</p>
+      <p>新聞常說的「美國 10 年期國債孳息率」，多數指美國財政部公佈的 10 年期票面孳息率（par yield），而不是某一隻債券的成交價。財政部的方法說明（2025 年 2 月 18 日修訂）指出，官方孳息率曲線以紐約聯邦儲備銀行在每個交易日約下午 3:30（美國東部時間）取得的最近期拍賣證券買入報價為輸入，再用單調凸性（monotone convex）方法推算出固定年期的票面孳息率。數據通常在美國東部時間下午 6:00 前上載，即香港時間翌日早上約 7:00 前。</p>
+      <p>「票面」的意思是：假設一隻債券以面值發行，它的票息率就等於孳息率。所以當市場孳息率高於某隻舊債券的票息率，那隻債券的價格就會低於面值；反過來就高於面值。</p>
+    </div>
+    <ol class="steps-list">
+      <li><strong>票息率：</strong>發行時定好，固定不變，決定每期派多少利息。</li>
+      <li><strong>價格：</strong>在二手市場每日變動，受利率預期、通脹、避險需求等影響。</li>
+      <li><strong>孳息率：</strong>由票息、價格和剩餘年期一起決定；價格跌，孳息率升。</li>
+      <li><strong>到期：</strong>持有至到期可取回面值（前提是發行人如期還款），期間價格上落不影響到期收回的本金。</li>
+    </ol>
+
+    <header class="sh" id="curve">
+      <h2>二、最新美國國債孳息率曲線：10 年期 5.02%<span>Yield curve</span></h2>
+    </header>
+    <div class="prose">
+      <p>下表是美國財政部每日票面孳息率曲線，最新一個交易日為 2026 年 12 月 22 日（美國時間）。12 月 23 日是星期三，美國當日的數據要到香港時間 12 月 24 日早上才會公佈，所以撰文時（12 月 23 日晚上，香港時間）最新官方數字仍是 12 月 22 日的 5.02%。</p>
+    </div>
+    <div class="table-wrap no-xscroll">
+      <table class="table" id="curve-table">
+        <thead>
+          <tr>
+            <th class="cell-wrap">年期</th>
+            <th class="cell-wrap">2026-12-22</th>
+            <th class="cell-wrap">2026-12-21</th>
+            <th class="cell-wrap">2025-12-31</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-wrap">3 個月</td><td class="cell-wrap">4.45%</td><td class="cell-wrap">4.45%</td><td class="cell-wrap">3.67%</td></tr>
+          <tr><td class="cell-wrap">2 年</td><td class="cell-wrap">4.85%</td><td class="cell-wrap">4.86%</td><td class="cell-wrap">3.47%</td></tr>
+          <tr><td class="cell-wrap">5 年</td><td class="cell-wrap">4.86%</td><td class="cell-wrap">4.86%</td><td class="cell-wrap">3.73%</td></tr>
+          <tr><td class="cell-wrap">10 年</td><td class="cell-wrap">5.02%</td><td class="cell-wrap">5.02%</td><td class="cell-wrap">4.18%</td></tr>
+          <tr><td class="cell-wrap">30 年</td><td class="cell-wrap">5.41%</td><td class="cell-wrap">5.41%</td><td class="cell-wrap">4.84%</td></tr>
+          <tr><td class="cell-wrap">10 年期 TIPS 實質孳息率</td><td class="cell-wrap">2.86%</td><td class="cell-wrap">2.87%</td><td class="cell-wrap">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-hint">來源：美國財政部每日票面孳息率曲線及每日票面實質孳息率曲線。2025-12-31 一欄為上一個年度最後一個交易日，用來比較今年以來的變化。</p>
+    <div class="prose">
+      <p>由上表可以讀出三點。第一，曲線由短至長向上傾斜，10 年期比 2 年期高 0.17 個百分點，沒有倒掛。第二，與 2025 年底相比，10 年期由 4.18% 升至 5.02%，上升 0.84 個百分點；2 年期則由 3.47% 升至 4.85%，升幅更大。第三，10 年期名義孳息率 5.02% 減去 10 年期 TIPS 實質孳息率 2.86%，相差 2.16 個百分點。這個差距常被稱為「盈虧平衡通脹率」，粗略反映市場對未來十年平均通脹的定價，但它不是官方通脹預測，亦包含流動性等因素。</p>
+      <p>孳息率變動通常以「基點」（bp）表示，1 個百分點等於 100 基點。例如由 4.18% 升至 5.02%，就是上升 84 基點。</p>
+    </div>
+
+    <header class="sh" id="tnx">
+      <h2>三、TNX 係咩？點解顯示 50 而不是 5<span>TNX</span></h2>
+    </header>
+    <div class="prose">
+      <p>TNX 是 Cboe 10 年期國庫票據孳息率指數（Cboe 10-Year Treasury Note Yield Index），不少報價網站和圖表工具以 ^TNX 顯示美國 10 年期債息。Cboe 官方歷史數據顯示，2026 年 12 月 22 日 TNX 收市為 50.11，而同日財政部 10 年期孳息率為 5.02%。</p>
+      <p>兩者相差約十倍，是因為 TNX 傳統上以「孳息率乘以 10」報價：50.11 除以 10 約等於 5.01%。部分網站會自動除以 10，直接顯示成百分比，所以同一個 TNX 在不同平台可能顯示 50.11 或 5.011。看圖表前，先確認單位是指數點還是百分比。</p>
+      <p>另外，TNX 在美國交易時段會隨 10 年期國債價格即時變動，而財政部數字是按約下午 3:30（美國東部時間）的報價計算的每日定點數據，兩者時間點不同，小數位出現輕微差異是正常的。做研究或回測時，最好固定使用同一個來源。</p>
+    </div>
+    <div class="formula" role="note">
+      <span class="k">TNX 與孳息率換算 · 按 Cboe 歷史數據對照</span>
+      孳息率（%）≈ TNX ÷ 10；TNX ≈ 孳息率（%）× 10。<br>
+      例子：2026-12-22 TNX 收市 50.11，50.11 ÷ 10 = 5.011%，同日財政部 10 年期孳息率 5.02%。
+    </div>
+
+    <header class="sh" id="history">
+      <h2>四、2026 年 10 年期孳息率點樣走到 5%<span>2026 path</span></h2>
+    </header>
+    <div class="prose">
+      <p>2026 年 10 年期孳息率先跌後升。年初第一個交易日 1 月 2 日為 4.19%，2 月 27 日跌至年內低位 3.97%；之後逐步回升，9 月底升至 5.29%，10 月 5 日見年內高位 5.31%。其後在 5% 附近上落，12 月 22 日收在 5.02%。以下時間軸列出財政部數據中的關鍵日期。</p>
+    </div>
+    <ol class="timeline" id="timeline">
+      <li><span class="yr">2025 底</span><span class="cap">12 月 31 日<br>10 年期 4.18%</span></li>
+      <li><span class="yr">2026/02</span><span class="cap">2 月 27 日<br>年內低位 3.97%</span></li>
+      <li><span class="yr">2026/09</span><span class="cap">9 月 30 日<br>升至 5.29%</span></li>
+      <li><span class="yr">2026/10</span><span class="cap">10 月 5 日<br>年內高位 5.31%</span></li>
+      <li><span class="yr">2026/12</span><span class="cap">12 月 22 日<br>10 年期 5.02%</span></li>
+    </ol>
+    <div class="table-wrap no-xscroll">
+      <table class="table" id="month-table">
+        <thead>
+          <tr>
+            <th class="cell-wrap">日期</th>
+            <th class="cell-wrap">2 年期</th>
+            <th class="cell-wrap">10 年期</th>
+            <th class="cell-wrap">30 年期</th>
+            <th class="cell-wrap">10 年減 2 年</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-wrap"><span class="nw">2026-01-30</span></td><td class="cell-wrap">3.52%</td><td class="cell-wrap">4.26%</td><td class="cell-wrap">4.87%</td><td class="cell-wrap">+0.74</td></tr>
+          <tr><td class="cell-wrap"><span class="nw">2026-02-27</span></td><td class="cell-wrap">3.38%</td><td class="cell-wrap">3.97%</td><td class="cell-wrap">4.64%</td><td class="cell-wrap">+0.59</td></tr>
+          <tr><td class="cell-wrap"><span class="nw">2026-03-31</span></td><td class="cell-wrap">3.79%</td><td class="cell-wrap">4.30%</td><td class="cell-wrap">4.88%</td><td class="cell-wrap">+0.51</td></tr>
+          <tr><td class="cell-wrap"><span class="nw">2026-04-30</span></td><td class="cell-wrap">3.88%</td><td class="cell-wrap">4.40%</td><td class="cell-wrap">4.98%</td><td class="cell-wrap">+0.52</td></tr>
+          <tr><td class="cell-wrap"><span class="nw">2026-05-29</span></td><td class="cell-wrap">3.98%</td><td class="cell-wrap">4.45%</td><td class="cell-wrap">4.99%</td><td class="cell-wrap">+0.47</td></tr>
+          <tr><td class="cell-wrap"><span class="nw">2026-06-30</span></td><td class="cell-wrap">4.14%</td><td class="cell-wrap">4.44%</td><td class="cell-wrap">4.91%</td><td class="cell-wrap">+0.30</td></tr>
+          <tr><td class="cell-wrap"><span class="nw">2026-07-31</span></td><td class="cell-wrap">4.28%</td><td class="cell-wrap">4.75%</td><td class="cell-wrap">5.27%</td><td class="cell-wrap">+0.47</td></tr>
+          <tr><td class="cell-wrap"><span class="nw">2026-08-31</span></td><td class="cell-wrap">4.34%</td><td class="cell-wrap">4.75%</td><td class="cell-wrap">5.25%</td><td class="cell-wrap">+0.41</td></tr>
+          <tr><td class="cell-wrap"><span class="nw">2026-09-30</span></td><td class="cell-wrap">4.88%</td><td class="cell-wrap">5.29%</td><td class="cell-wrap">5.64%</td><td class="cell-wrap">+0.41</td></tr>
+          <tr><td class="cell-wrap"><span class="nw">2026-10-30</span></td><td class="cell-wrap">4.56%</td><td class="cell-wrap">4.94%</td><td class="cell-wrap">5.31%</td><td class="cell-wrap">+0.38</td></tr>
+          <tr><td class="cell-wrap"><span class="nw">2026-11-30</span></td><td class="cell-wrap">4.74%</td><td class="cell-wrap">4.93%</td><td class="cell-wrap">5.31%</td><td class="cell-wrap">+0.19</td></tr>
+          <tr><td class="cell-wrap"><span class="nw">2026-12-22</span></td><td class="cell-wrap">4.85%</td><td class="cell-wrap">5.02%</td><td class="cell-wrap">5.41%</td><td class="cell-wrap">+0.17</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-hint">來源：美國財政部每日票面孳息率曲線。除最後一列外，各列為該月最後一個交易日；息差單位為百分點。</p>
+
+    <header class="sh" id="price">
+      <h2>五、債券價格與孳息率反向：久期點樣量度敏感度<span>Price &amp; duration</span></h2>
+    </header>
+    <div class="prose">
+      <p>債券價格等於未來所有票息和到期本金，按市場孳息率折現後的總和。折現率（即孳息率）上升，每一筆未來現金流的現值都會下降，所以債券價格下跌；孳息率下跌，債券價格上升。</p>
+      <p>跌多少，主要看「久期」（duration）。麥考利久期（Macaulay duration）是收回現金流所需時間的加權平均，以年表示：票息愈低、年期愈長，現金流愈遲收回，久期愈長。修正久期（modified duration）則把麥考利久期除以（1 + 每期孳息率），用來估算孳息率變動對價格的影響：修正久期 7.8，代表孳息率上升 1 個百分點，價格大約下跌 7.8%。</p>
+      <p>這個估算是直線近似。債券價格與孳息率的關係其實是一條曲線，這種彎曲程度叫「凸性」（convexity）。因為有凸性，孳息率下跌時價格上升的幅度，會略大於孳息率上升時價格下跌的幅度；孳息率變動愈大，直線估算的誤差愈明顯。</p>
+    </div>
+    <div class="formula" role="note" id="formula">
+      <span class="k">債券價格、麥考利久期與修正久期 · 半年付息</span>
+      價格 P = Σ [C ÷ (1 + y ÷ 2)<sup>k</sup>] + 面值 ÷ (1 + y ÷ 2)<sup>N</sup>，k = 1 至 N<br>
+      麥考利久期 = Σ [(k ÷ 2) × 第 k 期現金流現值] ÷ P；修正久期 = 麥考利久期 ÷ (1 + y ÷ 2)<br>
+      價格變動估算 ≈ −修正久期 × 孳息率變動<br>
+      C 為每期票息 = 面值 × 票息率 ÷ 2；y 為年孳息率；N 為剩餘半年期數。
+    </div>
+
+    <header class="sh" id="calc">
+      <h2>六、債券價格與久期計算機<span>Calculator</span></h2>
+    </header>
+    <div class="prose">
+      <p>輸入票息率、到期孳息率、剩餘年期和假設的孳息率變動，計算機會算出每 100 面值的債券價格、麥考利久期、修正久期，以及孳息率變動後的價格變化。預設值是一隻票息率 5% 的 10 年期債券，孳息率用 2026 年 12 月 22 日的 5.02%，並假設孳息率再升 100 基點。</p>
+    </div>
+    <aside class="calc" id="calc-bond" aria-labelledby="bond-title">
+      <p class="calc-k" id="bond-title">債券價格與久期計算機</p>
+      <p class="calc-hint" style="margin-top:0">假設每半年付息一次、面值 100，剩餘年期須為 0.5 的倍數（0.5 至 30）。教育試算，不反映個別債券或 ETF 的實際報價。</p>
+      <div class="calc-row">
+        <div class="field">
+          <label for="bd-coupon">票息率（%／年）</label>
+          <input id="bd-coupon" class="input num" type="text" inputmode="decimal" value="5">
+        </div>
+        <div class="field">
+          <label for="bd-yield">到期孳息率（%／年）</label>
+          <input id="bd-yield" class="input num" type="text" inputmode="decimal" value="5.02">
+        </div>
+        <div class="field">
+          <label for="bd-years">剩餘年期（年）</label>
+          <input id="bd-years" class="input num" type="text" inputmode="decimal" value="10">
+        </div>
+        <div class="field">
+          <label for="bd-shift">孳息率變動（基點）</label>
+          <input id="bd-shift" class="input num" type="text" inputmode="decimal" value="100">
+        </div>
+      </div>
+      <div class="preset-row" role="group" aria-label="試算情境">
+        <button type="button" data-preset="base" aria-pressed="true">10 年期 票息 5%，債息升 100 點</button>
+        <button type="button" data-preset="par" aria-pressed="false">票息 = 孳息率（平價）</button>
+        <button type="button" data-preset="down" aria-pressed="false">債息跌 100 點</button>
+        <button type="button" data-preset="short" aria-pressed="false">2 年期短債 升 100 點</button>
+        <button type="button" data-preset="zero" aria-pressed="false">10 年期零息債券</button>
+      </div>
+      <div class="calc-out calc-grid" id="bd-out" aria-live="polite">
+        <div class="pair"><span class="lbl">債券價格（每 100 面值）</span><span id="bd-price" class="big num">99.84</span></div>
+        <div class="pair"><span class="lbl">麥考利久期</span><span id="bd-mac" class="big num">7.99 年</span></div>
+        <div class="pair"><span class="lbl">修正久期</span><span id="bd-mod" class="big num">7.79</span></div>
+        <div class="pair"><span class="lbl">久期估算價格變動</span><span id="bd-est" class="big num">−7.79%</span></div>
+        <div class="pair"><span class="lbl">重新計價後價格</span><span id="bd-new" class="big num">92.42</span></div>
+        <div class="pair"><span class="lbl">重新計價價格變動</span><span id="bd-act" class="big num">−7.44%</span></div>
+      </div>
+      <p class="calc-hint" id="bd-hint" aria-live="polite">票息率 5% 低於孳息率 5.02%，所以價格 99.84 略低於面值。孳息率升 100 基點至 6.02%，重新計價價格 92.42，跌 7.44%；久期直線估算為 −7.79%，差距來自凸性。</p>
+    </aside>
+    <div class="worked" id="bond-example">
+      <p class="worked-k">逐步例子 · 與預設值一致</p>
+      <ol>
+        <li>10 年期債券，票息率 5%，每半年派息 2.5；孳息率 5.02%，每半年折現率 2.51%；共 20 期。</li>
+        <li>把 20 期票息和到期本金 100 逐期折現並加總，價格 = 99.84（每 100 面值）。</li>
+        <li>以各期現金流現值按時間加權，麥考利久期 = 7.99 年；修正久期 = 7.99 ÷ 1.0251 = 7.79。</li>
+        <li>假設孳息率升 100 基點至 6.02%：久期估算 = −7.79 × 1% = −7.79%。</li>
+        <li>用 6.02% 重新逐期折現，價格 = 92.42，實際變動 = 92.42 ÷ 99.84 − 1 = −7.44%，比直線估算少跌約 0.36 個百分點，差額來自凸性。</li>
+        <li>對照：孳息率跌 100 基點至 4.02%，重新計價價格 108.00，升 8.17%，升幅大於同樣幅度上升時的跌幅。</li>
+      </ol>
+    </div>
+    <noscript>
+      <p class="noscript-note">未啟用 JavaScript 時，債券價格與久期計算機不會運作，但可用以上公式自行計算：價格 = Σ [C ÷ (1 + y ÷ 2)<sup>k</sup>] + 面值 ÷ (1 + y ÷ 2)<sup>N</sup>；修正久期 = 麥考利久期 ÷ (1 + y ÷ 2)；價格變動估算 ≈ −修正久期 × 孳息率變動。例子：票息率 5%、孳息率 5.02%、10 年期，價格 99.84，修正久期 7.79；孳息率升 100 基點後重新計價為 92.42，跌 7.44%。</p>
+    </noscript>
+
+    <header class="sh" id="valuation">
+      <h2>七、債息點樣殺估值？對美股、港股科技股的影響<span>Yields &amp; valuation</span></h2>
+    </header>
+    <div class="prose">
+      <p>股票估值的基本思路，是把公司未來的現金流折現回今天。折現率一般可以理解為「無風險利率 + 風險溢價」，而美國 10 年期國債孳息率是市場最常用的無風險利率參考。10 年期孳息率上升，折現率傾向上升，同樣的未來現金流折現後就變得較少，合理估值因此下降。這就是市場說「債息殺估值」的意思。</p>
+      <p>影響大小與現金流的時間分佈有關。成熟企業較多盈利在眼前幾年實現；增長股、科技股的盈利較多預期在較遠的將來，現金流的「久期」較長，對折現率變動更敏感。所以債息急升時，市場往往先關注高估值的科技股。以科技股為主的指數，可參考<a href="/blog/qqq-nasdaq-100-constituents-weights/">納斯達克 100 指數成分股與權重</a>和<a href="/blog/hstech-constituents-weights/">恒生科技指數成分股與權重</a>；大市層面可參考<a href="/blog/sp500-constituents-weights/">標普 500 指數成分股與權重</a>。</p>
+      <p>不過，債息上升不一定等於股市下跌。要看債息上升的原因：如果是因為經濟強勁、企業盈利預期改善，盈利上升可以抵銷折現率上升的壓力；如果是因為通脹或財政憂慮推高利率，而盈利沒有同步改善，估值壓力就較明顯。風險溢價亦會變動，可以用<a href="/blog/vix-volatility-index-guide/">VIX 恐慌指數</a>觀察市場避險情緒。</p>
+      <p>港股方面，港元與美元掛鈎，香港利率傾向跟隨美元利率，所以美國 10 年期孳息率亦會透過資金成本和折現率影響港股估值。美元本身的強弱，可參考<a href="/blog/dxy-us-dollar-index-guide/">美匯指數（DXY）全解</a>。每日的美債孳息率、美股和港股表現，可在 <a href="/news/">News Chart 晨報</a> 查看。</p>
+    </div>
+    <aside class="tool-callout" id="valuation-note">
+      <p class="k">估值渠道 · 重點</p>
+      <p>債息上升 → 折現率上升 → 未來現金流現值下降 → 估值受壓。現金流愈集中在遙遠將來的公司，敏感度通常愈高。但盈利、風險溢價和資金流同時影響股價，債息只是其中一個因素。</p>
+    </aside>
+
+    <header class="sh" id="etf">
+      <h2>八、TLT、IEF、SHY 分別：久期決定利率敏感度<span>Treasury ETFs</span></h2>
+    </header>
+    <div class="prose">
+      <p>想透過交易所買賣美國國債，最常見的是 iShares 的三隻美國國債 ETF：TLT、IEF 和 SHY。三者都在 NASDAQ 上市，每月派息，開支比率同為 0.15%，分別在於持有國債的剩餘年期，因此久期和利率敏感度不同。</p>
+    </div>
+    <div class="table-wrap no-xscroll">
+      <table class="table" id="etf-table">
+        <thead>
+          <tr>
+            <th class="cell-wrap">項目</th>
+            <th class="cell-wrap">SHY</th>
+            <th class="cell-wrap">IEF</th>
+            <th class="cell-wrap">TLT</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-wrap">基金名稱</td><td class="cell-wrap">iShares 1-3 Year Treasury Bond ETF</td><td class="cell-wrap">iShares 7-10 Year Treasury Bond ETF</td><td class="cell-wrap">iShares 20+ Year Treasury Bond ETF</td></tr>
+          <tr><td class="cell-wrap">追蹤指數</td><td class="cell-wrap">ICE U.S. Treasury 1-3 Year Bond Index</td><td class="cell-wrap">ICE US Treasury 7-10 Year Bond Index</td><td class="cell-wrap">ICE US Treasury 20+ Year Bond Index</td></tr>
+          <tr><td class="cell-wrap">持倉剩餘年期</td><td class="cell-wrap">1 至 3 年</td><td class="cell-wrap">7 至 10 年</td><td class="cell-wrap">20 年以上</td></tr>
+          <tr><td class="cell-wrap">有效久期</td><td class="cell-wrap">1.78 年（<span class="nw">2026-12-22</span>）</td><td class="cell-wrap">6.88 年（<span class="nw">2026-12-22</span>）</td><td class="cell-wrap">14.83 年（<span class="nw">2026-12-21</span>）</td></tr>
+          <tr><td class="cell-wrap">加權平均年期</td><td class="cell-wrap">1.89 年</td><td class="cell-wrap">8.45 年</td><td class="cell-wrap">26.01 年</td></tr>
+          <tr><td class="cell-wrap">平均到期孳息率</td><td class="cell-wrap">4.85%</td><td class="cell-wrap">4.97%</td><td class="cell-wrap">5.47%（<span class="nw">2026-12-21</span>）</td></tr>
+          <tr><td class="cell-wrap">30 天 SEC 收益率</td><td class="cell-wrap">4.67%（<span class="nw">2026-12-21</span>）</td><td class="cell-wrap">4.84%（<span class="nw">2026-12-21</span>）</td><td class="cell-wrap">5.37%（<span class="nw">2026-12-21</span>）</td></tr>
+          <tr><td class="cell-wrap">持倉數目</td><td class="cell-wrap">88（<span class="nw">2026-12-22</span>）</td><td class="cell-wrap">14（<span class="nw">2026-12-22</span>）</td><td class="cell-wrap">41（<span class="nw">2026-12-22</span>）</td></tr>
+          <tr><td class="cell-wrap">開支比率</td><td class="cell-wrap">0.15%</td><td class="cell-wrap">0.15%</td><td class="cell-wrap">0.15%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-hint">來源：iShares 發行人產品頁，2026 年 12 月 23 日（香港時間）查閱。未註明日期的數字與同一欄的有效久期日期相同。</p>
+    <div class="prose">
+      <p>三隻之中，IEF 持有 7 至 10 年期國債，年期最貼近 10 年期孳息率；TLT 持有 20 年以上長債，有效久期 14.83 年，遠高於 IEF 的 6.88 年和 SHY 的 1.78 年。可以用久期粗略估算：如果相關年期孳息率同步上升 1 個百分點，TLT 價格約跌 14.8%，IEF 約跌 6.9%，SHY 約跌 1.8%；如果孳息率下跌，長債 ETF 的價格升幅亦較大。</p>
+    </div>
+    <div class="table-wrap no-xscroll">
+      <table class="table sens-table" id="sens-table">
+        <thead>
+          <tr>
+            <th class="cell-wrap">孳息率變動（假設同步平移）</th>
+            <th class="cell-wrap">SHY（久期 1.78）</th>
+            <th class="cell-wrap">IEF（久期 6.88）</th>
+            <th class="cell-wrap">TLT（久期 14.83）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-wrap">上升 100 基點</td><td class="cell-wrap">約 −1.78%</td><td class="cell-wrap">約 −6.88%</td><td class="cell-wrap">約 −14.83%</td></tr>
+          <tr><td class="cell-wrap">上升 25 基點</td><td class="cell-wrap">約 −0.45%</td><td class="cell-wrap">約 −1.72%</td><td class="cell-wrap">約 −3.71%</td></tr>
+          <tr><td class="cell-wrap">下跌 50 基點</td><td class="cell-wrap">約 +0.89%</td><td class="cell-wrap">約 +3.44%</td><td class="cell-wrap">約 +7.42%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-hint">以「−有效久期 × 孳息率變動」作直線估算，未計凸性、派息和不同年期孳息率變動幅度不一的情況，只作教育用途。</p>
+    <div class="prose">
+      <p>要注意，ETF 不等於一隻持有至到期的債券。基金會隨指數規則賣出年期跌出範圍的債券並買入新債，所以久期大致維持在一個區間，不會像單一債券般隨時間縮短。ETF 價格亦會隨利率每日上落，即使最終孳息率回到原位，期間仍可能出現帳面虧損。</p>
+    </div>
+
+    <header class="sh" id="inversion">
+      <h2>九、美債息差倒掛係咩？而家有冇倒掛<span>Yield curve inversion</span></h2>
+    </header>
+    <div class="prose">
+      <p>正常情況下，借錢年期愈長，投資者要求的利率愈高，孳息率曲線向上傾斜。如果短期孳息率反而高於長期孳息率，曲線向下傾斜，就叫「倒掛」（inversion）。常用的兩個息差是 10 年期減 2 年期，以及 10 年期減 3 個月期。</p>
+      <p>按美國財政部數據，10 年期減 2 年期息差在 2022 年 7 月 6 日轉為負數，之後大致維持倒掛，至 2024 年 9 月 6 日起回到正數，其後未再倒掛。10 年期減 3 個月期息差最後一次倒掛在 2025 年 10 月 16 日，之後一直是正數。</p>
+      <p>截至 2026 年 12 月 22 日，10 年期 5.02%、2 年期 4.85%，息差 +0.17 個百分點；3 個月期 4.45%，10 年減 3 個月息差 +0.57 個百分點。兩個息差都是正數，但 10 年減 2 年息差已由 2026 年 1 月 30 日的 +0.74 個百分點收窄，即長短債息差距縮窄，曲線變得較平坦。</p>
+      <p>倒掛過去多次出現在美國經濟衰退之前，所以常被視為警號。但它只是市場對未來利率和經濟的定價結果，出現倒掛與衰退之間的時間差距可以很長，亦不能單獨用來判斷股市方向。</p>
+    </div>
+
+    <header class="sh" id="fun-facts">
+      <h2>十、冷知識<span>Fun facts</span></h2>
+    </header>
+    <div class="fact-grid">
+      <article class="fact-card">
+        <p class="fact-stat">10 年 = Note</p>
+        <h3>「10 年期國債」其實是國庫票據，不是國庫債券</h3>
+        <p>美國財政部把年期 2、3、5、7、10 年的債務稱為 Treasury Notes（國庫票據），只有 20 年和 30 年期才叫 Treasury Bonds（國庫債券）。兩者都每半年派息一次，分別主要在年期。中文報道統稱「國債」或「美債」，但嚴格來說，10 年期屬於 Notes。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">5.000%</p>
+        <h3>票息率可以剛好是整數，但孳息率幾乎每日不同</h3>
+        <p>2026 年 11 月發行、2036 年 11 月 15 日到期的 10 年期國庫票據，票息率定為 5.000%。12 月 8 日再發行同一隻票據時，最高得標孳息率為 4.977%，即市場願意以略高於面值的價格買入。票息率定了就不會變，孳息率則隨價格每日變動。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">10.00 年</p>
+        <h3>零息債券的久期等於年期，有票息的債券久期一定較短</h3>
+        <p>久期是收回現金流所需時間的加權平均。零息債券只在到期時一次過還本，所以久期等於剩餘年期，例如 10 年期零息債券久期為 10 年。有票息的債券中途已陸續收回部分現金，久期就短於年期；票息率 5%、孳息率 5.02% 的 10 年期債券，麥考利久期約 7.99 年。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">2.86%</p>
+        <h3>名義孳息率包含通脹補償，TIPS 孳息率則是扣除通脹後的實質回報</h3>
+        <p>通脹保值國債（TIPS）的本金會按通脹調整，所以它的孳息率是實質回報。2026 年 12 月 22 日，10 年期名義孳息率 5.02%，10 年期 TIPS 實質孳息率 2.86%，相差 2.16 個百分點。如果名義孳息率上升主要來自實質孳息率上升，代表實際資金成本上升；如果主要來自通脹補償擴大，則代表市場預期通脹較高。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">約 3:30 PM ET</p>
+        <h3>財政部孳息率是每日一個定點，不是收市價</h3>
+        <p>財政部說明，曲線輸入是紐約聯邦儲備銀行在每個交易日約下午 3:30（美國東部時間）取得的最近期拍賣證券買入報價，而且是指示性報價，不是實際成交。數據通常在下午 6:00 前上載。因此財政部數字與 TNX 或其他平台的「收市」孳息率，可能有輕微差別。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">14</p>
+        <h3>IEF 只有 14 隻持倉，SHY 卻有 88 隻</h3>
+        <p>截至 2026 年 12 月 22 日，IEF 持倉 14 隻，TLT 41 隻，SHY 88 隻。原因是美國財政部發行短期國庫票據較頻密，1 至 3 年期範圍內有較多不同到期日的債券；而 7 至 10 年期範圍較窄，符合條件的債券較少。持倉數目少不代表流動性差，美國國債本身是全球交投最活躍的債券市場之一。</p>
+      </article>
+    </div>
+
+    <header class="sh" id="pitfalls">
+      <h2>十一、五大常見誤區<span>Five pitfalls</span></h2>
+    </header>
+    <div class="prose">
+      <p>以下五項是閱讀美債孳息率、或考慮美國國債 ETF 時最容易混淆的地方。</p>
+    </div>
+    <ol class="pitfalls">
+      <li>
+        <div class="n">01 · 單位</div>
+        <h3>把 TNX 的 50 當成 50% 孳息率</h3>
+        <p>TNX 傳統上以孳息率乘以 10 報價，50.11 代表約 5.01%。不同平台可能顯示指數點或百分比，閱讀前先確認單位。</p>
+      </li>
+      <li>
+        <div class="n">02 · 價格方向</div>
+        <h3>以為債息上升時，債券 ETF 價格也會上升</h3>
+        <p>孳息率與價格反向移動。孳息率上升，已發行債券價格下跌；而且久期愈長，跌幅愈大。只有持有至到期的單一債券，才可以鎖定到期收回面值。</p>
+      </li>
+      <li>
+        <div class="n">03 · 久期</div>
+        <h3>以為 TLT 追蹤 10 年期孳息率</h3>
+        <p>TLT 持有 20 年以上長債，有效久期 14.83 年；較貼近 10 年期的是持有 7 至 10 年期國債的 IEF，有效久期 6.88 年。長債對利率的敏感度明顯較高。</p>
+      </li>
+      <li>
+        <div class="n">04 · 估值</div>
+        <h3>以為債息上升，科技股一定下跌</h3>
+        <p>債息上升會透過折現率壓低估值，但股價同時受盈利、風險溢價和資金流影響。債息上升的原因是經濟強勁還是通脹憂慮，結果可以很不同。</p>
+      </li>
+      <li>
+        <div class="n">05 · 倒掛</div>
+        <h3>把息差倒掛當成即時的衰退或股市訊號</h3>
+        <p>倒掛反映市場對未來利率的定價，過去多次在衰退前出現，但時間差距不固定。截至 2026 年 12 月 22 日，10 年減 2 年息差為 +0.17 個百分點，未有倒掛，但較年初收窄。</p>
+      </li>
+    </ol>
+
+    <header class="sh" id="faq">
+      <h2>十二、常見問題<span>FAQ</span></h2>
+    </header>
+    <div class="faq" id="faq-list">
+      <details>
+        <summary>美國 10 年期國債孳息率（US10Y）係咩？</summary>
+        <div class="ans"><p>美國 10 年期國債孳息率是投資者現在買入美國政府十年期債務並持有至到期，按當時價格計算的年化回報率。新聞引用的數字多數是美國財政部每個交易日公佈的 10 年期票面孳息率。最新一個交易日 2026 年 12 月 22 日為 5.02%。</p></div>
+      </details>
+      <details>
+        <summary>孳息率、殖利率、收益率有咩分別？</summary>
+        <div class="ans"><p>三者是同一個概念，英文都是 yield，只是不同地區的用語：香港和內地金融報道多用「孳息率」，台灣多用「殖利率」，內地亦常用「收益率」。要分清的是票息率和孳息率：票息率在發行時釐定並固定不變，孳息率則隨債券價格每日變動。</p></div>
+      </details>
+      <details>
+        <summary>點解債券價格同孳息率反向移動？</summary>
+        <div class="ans"><p>債券價格等於未來票息和到期本金按市場孳息率折現的總和。債券價格下跌，新買家用較平的價錢取得同樣的票息和本金，孳息率就上升；價格上升，孳息率就下跌。價格對孳息率的敏感度主要取決於久期。</p></div>
+      </details>
+      <details>
+        <summary>TNX 係咩？點解顯示 50 左右？</summary>
+        <div class="ans"><p>TNX 是 Cboe 10 年期國庫票據孳息率指數，傳統上以孳息率乘以 10 報價。2026 年 12 月 22 日 TNX 收市 50.11，除以 10 約等於 5.011%，同日財政部 10 年期孳息率為 5.02%。部分網站會自動除以 10 顯示成百分比，所以同一指數在不同平台可能顯示不同單位。</p></div>
+      </details>
+      <details>
+        <summary>債息點樣殺估值？</summary>
+        <div class="ans"><p>股票估值可理解為未來現金流按折現率折現回今天的價值，而 10 年期美債孳息率是常用的無風險利率參考。債息上升，折現率傾向上升，未來現金流的現值下降，估值受壓。盈利較多落在較遠將來的增長股和科技股，敏感度通常較高。不過盈利、風險溢價和資金流亦會影響股價，債息上升不一定令股市下跌。</p></div>
+      </details>
+      <details>
+        <summary>TLT、IEF、SHY 有咩分別？</summary>
+        <div class="ans"><p>三者都是 iShares 美國國債 ETF，開支比率同為 0.15%，分別在於持倉年期。SHY 持有 1 至 3 年期，有效久期 1.78 年；IEF 持有 7 至 10 年期，有效久期 6.88 年；TLT 持有 20 年以上，有效久期 14.83 年（iShares 產品頁，2026 年 12 月 21 或 22 日）。久期愈長，價格對利率變動愈敏感。</p></div>
+      </details>
+      <details>
+        <summary>邊隻 ETF 最貼近 10 年期孳息率？</summary>
+        <div class="ans"><p>IEF 持有剩餘年期 7 至 10 年的美國國債，年期最貼近 10 年期。TLT 持有 20 年以上長債，對利率的敏感度遠高於 IEF，不能視為 10 年期孳息率的直接替代。</p></div>
+      </details>
+      <details>
+        <summary>久期點樣估算債券價格變動？</summary>
+        <div class="ans"><p>價格變動估算約等於負修正久期乘以孳息率變動。例如修正久期 7.79 的 10 年期債券，孳息率上升 100 基點，久期估算價格約跌 7.79%；按新孳息率重新計價則跌約 7.44%，差距來自凸性。變動幅度愈大，直線估算的誤差愈明顯。</p></div>
+      </details>
+      <details>
+        <summary>美債息差倒掛係咩？而家有冇倒掛？</summary>
+        <div class="ans"><p>倒掛是指短期孳息率高於長期孳息率，曲線向下傾斜，常用 10 年期減 2 年期或 10 年期減 3 個月期息差衡量。按財政部數據，10 年減 2 年息差自 2024 年 9 月 6 日起回到正數。截至 2026 年 12 月 22 日，10 年減 2 年息差為 +0.17 個百分點，10 年減 3 個月息差為 +0.57 個百分點，兩者都未有倒掛。</p></div>
+      </details>
+      <details>
+        <summary>美國 10 年期孳息率對港股有咩影響？</summary>
+        <div class="ans"><p>港元與美元掛鈎，香港利率傾向跟隨美元利率，所以美國 10 年期孳息率會透過資金成本和折現率影響港股估值，對估值較高、盈利較依賴將來的科技股影響通常較明顯。實際影響仍要同時看企業盈利、風險胃納和資金流向。</p></div>
+      </details>
+    </div>
+
+    <header class="sh" id="sources">
+      <h2>十三、資料來源與整理說明<span>Sources</span></h2>
+    </header>
+    <p>以下來源均在 2026 年 12 月 23 日（香港時間）核對。孳息率以美國財政部每日票面孳息率曲線為準；TLT、IEF、SHY 數據以 iShares 發行人產品頁為準；TNX 數值以 Cboe 官方歷史數據為準。</p>
+    <div class="table-wrap no-xscroll">
+      <table class="table sources" id="sources-table">
+        <thead>
+          <tr>
+            <th class="cell-wrap">來源</th>
+            <th class="cell-wrap">用在哪裡</th>
+            <th class="cell-wrap">截至／刊發</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-wrap"><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026" rel="noopener">美國財政部：每日票面孳息率曲線（2026）</a></td><td class="cell-wrap">10 年期 5.02%、2 年期 4.85%、3 個月 4.45%、30 年期 5.41%；2026 年內低位 3.97%、高位 5.31%；各月底數據；10 年減 2 年、10 年減 3 個月息差。</td><td class="cell-wrap">最新數據 <span class="nw">2026-12-22</span></td></tr>
+          <tr><td class="cell-wrap"><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2025" rel="noopener">美國財政部：每日票面孳息率曲線（2025）</a></td><td class="cell-wrap"><span class="nw">2025-12-31</span> 各年期孳息率。</td><td class="cell-wrap"><span class="nw">2025-12-31</span></td></tr>
+          <tr><td class="cell-wrap"><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2024" rel="noopener">美國財政部：每日票面孳息率曲線（2022–2024）</a></td><td class="cell-wrap">10 年減 2 年息差倒掛及回復正數的日期；10 年減 3 個月息差最後倒掛日期。</td><td class="cell-wrap">2022 至 2025 年</td></tr>
+          <tr><td class="cell-wrap"><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve&amp;field_tdr_date_value=2026" rel="noopener">美國財政部：每日票面實質孳息率曲線</a></td><td class="cell-wrap">10 年期 TIPS 實質孳息率 2.86%；實質孳息率定義。</td><td class="cell-wrap">最新數據 <span class="nw">2026-12-22</span></td></tr>
+          <tr><td class="cell-wrap"><a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/treasury-yield-curve-methodology" rel="noopener">美國財政部：孳息率曲線方法說明</a></td><td class="cell-wrap">票面孳息率定義、紐約聯邦儲備銀行約下午 3:30 取得的買入報價、單調凸性方法、通常下午 6:00 前上載。</td><td class="cell-wrap">2025 年 2 月 18 日修訂</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.treasurydirect.gov/marketable-securities/treasury-notes/" rel="noopener">TreasuryDirect：Treasury Notes</a></td><td class="cell-wrap">Notes 年期 2 至 10 年、固定票息、每半年派息一次。</td><td class="cell-wrap"><span class="nw">2026-12-23</span> 查閱</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.treasurydirect.gov/marketable-securities/treasury-bonds/" rel="noopener">TreasuryDirect：Treasury Bonds</a></td><td class="cell-wrap">Bonds 年期 20 或 30 年。</td><td class="cell-wrap"><span class="nw">2026-12-23</span> 查閱</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.treasurydirect.gov/marketable-securities/tips/" rel="noopener">TreasuryDirect：TIPS</a></td><td class="cell-wrap">TIPS 本金按通脹調整。</td><td class="cell-wrap"><span class="nw">2026-12-23</span> 查閱</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.treasurydirect.gov/auctions/upcoming/" rel="noopener">TreasuryDirect：拍賣結果數據</a></td><td class="cell-wrap">2036 年 11 月 15 日到期 10 年期票據票息率 5.000%；2026 年 12 月 8 日再發行最高得標孳息率 4.977%。</td><td class="cell-wrap">2026 年 11 至 12 月</td></tr>
+          <tr><td class="cell-wrap"><a href="https://cdn.cboe.com/api/global/us_indices/daily_prices/TNX_History.csv" rel="noopener">Cboe：TNX 歷史數據</a></td><td class="cell-wrap">TNX <span class="nw">2026-12-22</span> 收市 50.11。</td><td class="cell-wrap"><span class="nw">2026-12-22</span></td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.ishares.com/us/products/239454/ishares-20-year-treasury-bond-etf" rel="noopener">iShares：TLT 產品頁</a></td><td class="cell-wrap">TLT 追蹤指數、有效久期、加權平均年期、平均到期孳息率、SEC 收益率、持倉數目、開支比率。</td><td class="cell-wrap"><span class="nw">2026-12-21</span> 至 12-22</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.ishares.com/us/products/239456/ishares-710-year-treasury-bond-etf" rel="noopener">iShares：IEF 產品頁</a></td><td class="cell-wrap">IEF 追蹤指數、有效久期、加權平均年期、平均到期孳息率、SEC 收益率、持倉數目、開支比率。</td><td class="cell-wrap"><span class="nw">2026-12-21</span> 至 12-22</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.ishares.com/us/products/239452/ishares-13-year-treasury-bond-etf" rel="noopener">iShares：SHY 產品頁</a></td><td class="cell-wrap">SHY 追蹤指數、有效久期、加權平均年期、平均到期孳息率、SEC 收益率、持倉數目、開支比率。</td><td class="cell-wrap"><span class="nw">2026-12-21</span> 至 12-22</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-hint">美國 10 年期國債孳息率及相關產品資料只作研究與教育用途，不構成投資建議。日常環球市場行情可參閱 <a href="/news/">News Chart 晨報</a>，口號是「港股美股早報，每朝 9 點前」。</p>
+
+<nav class="postnav-cards" aria-label="更多文章">
+  <a class="postnav-card postnav-card-prev" href="/blog/hstech-michael-burry-commentary/"><span class="postnav-k">← 上一篇</span><span class="postnav-title">Michael Burry 唱好恒生科技指數｜點名京東、京東物流與美團</span></a>
+  <a class="postnav-card postnav-card-next" href="/blog/sti-straits-times-index-constituents-weights/"><span class="postnav-k">下一篇 →</span><span class="postnav-title">新加坡海峽時報指數成分股與權重</span></a>
+</nav>
+
+<div class="nl-slot">
+      <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
+        <div class="nl-card-in">
+          <p class="nl-eye">News Chart · NEWSLETTER</p>
+          <h2 id="nl-heading">每朝 9 點前，港美股早報直送信箱</h2>
+          <p class="nl-lead">News Chart — 隔夜美股、港股盤前、經濟數據與異動股，5 分鐘掌握開市前重點。</p>
+          <form class="nl-form" action="https://buttondown.com/api/emails/embed-subscribe/news-chart" method="post">
+            <label class="nl-sr" for="nl-email">Email</label>
+            <input id="nl-email" class="nl-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="200" placeholder="Email" spellcheck="false">
+            <input type="hidden" name="embed" value="1">
+            <button type="submit">免費訂閱</button>
+          </form>
+          <p class="nl-fine">免費 · 隨時取消 · 由 <a href="https://buttondown.com/news-chart">Buttondown</a> 寄送</p>
+          <p class="nl-disc">本報僅供參考，不構成投資建議</p>
+        </div>
+      </aside>
+    </div>
+</div>
+  </main>
+
+  <footer data-site-footer></footer>
+  <script type="module" src="/assets/js/blog.js"></script>
+  <script type="module" src="/blog/us-10y-treasury-yield-guide/us10y.js"></script>
+  <script type="module" src="/assets/js/site.js"></script>
+</body>
+</html>

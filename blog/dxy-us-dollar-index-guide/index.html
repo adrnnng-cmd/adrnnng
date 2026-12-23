@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>美匯指數（DXY／美元指數）計算公式與 6 大貨幣權重全解｜對港股影響 — News Chart</title>
+  <meta name="description" content="美匯指數（DXY／美元指數）點樣計？拆解 ICE 公式與歐元 57.6% 等 6 大貨幣權重，比較彭博美元指數 BBDXY 的 12 隻貨幣，並講解 UUP 美元 ETF 及港元聯繫匯率 7.75–7.85 對港股的影響。附美匯指數計算機。">
+  <link rel="canonical" href="https://news-chart.com/blog/dxy-us-dollar-index-guide/">
+  <link rel="prev" href="https://news-chart.com/blog/euro-stoxx-50-constituents-weights/">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:site_name" content="News Chart">
+  <meta property="og:locale" content="zh_HK">
+  <meta property="og:title" content="美匯指數（DXY／美元指數）計算公式與 6 大貨幣權重全解｜對港股影響 — News Chart">
+  <meta property="og:description" content="美匯指數（DXY／美元指數）點樣計？拆解 ICE 公式與歐元 57.6% 等 6 大貨幣權重，比較彭博美元指數 BBDXY 的 12 隻貨幣，並講解 UUP 美元 ETF 及港元聯繫匯率 7.75–7.85 對港股的影響。附美匯指數計算機。">
+  <meta property="og:url" content="https://news-chart.com/blog/dxy-us-dollar-index-guide/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://news-chart.com/assets/brand/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="美匯指數（DXY／美元指數）計算公式與 6 大貨幣權重全解｜對港股影響 — News Chart">
+  <meta name="twitter:description" content="美匯指數（DXY／美元指數）點樣計？拆解 ICE 公式與歐元 57.6% 等 6 大貨幣權重，比較彭博美元指數 BBDXY 的 12 隻貨幣，並講解 UUP 美元 ETF 及港元聯繫匯率 7.75–7.85 對港股的影響。附美匯指數計算機。">
+  <meta name="twitter:image" content="https://news-chart.com/assets/brand/og-image.png">
+  <link rel="icon" href="/assets/brand/favicon.svg?v=nc-2026-11-13" type="image/svg+xml">
+  <link rel="icon" href="/assets/brand/favicon.ico?v=nc-2026-11-13" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/blog.css">
+  <link rel="stylesheet" href="/assets/css/newsletter.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://news-chart.com/blog/dxy-us-dollar-index-guide/#article",
+      "headline": "美匯指數（DXY）點樣計？歐元佔 57.6%、UUP 點買同聯繫匯率影響全解",
+      "name": "美匯指數（DXY）點樣計？歐元佔 57.6%、UUP 點買同聯繫匯率影響全解",
+      "description": "美匯指數（DXY／美元指數）點樣計？拆解 ICE 公式與歐元 57.6% 等 6 大貨幣權重，比較彭博美元指數 BBDXY 的 12 隻貨幣，並講解 UUP 美元 ETF 及港元聯繫匯率 7.75–7.85 對港股的影響。附美匯指數計算機。",
+      "inLanguage": "zh-Hant-HK",
+      "datePublished": "2026-12-23",
+      "dateModified": "2026-12-23",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://news-chart.com/blog/dxy-us-dollar-index-guide/"
+      },
+      "url": "https://news-chart.com/blog/dxy-us-dollar-index-guide/",
+      "isAccessibleForFree": true,
+      "author": {
+        "@type": "Organization",
+        "name": "News Chart",
+        "url": "https://news-chart.com/"
+      },
+      "publisher": {
+        "@id": "https://news-chart.com/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://news-chart.com/blog/dxy-us-dollar-index-guide/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://news-chart.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://news-chart.com/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "美匯指數（DXY）全解",
+          "item": "https://news-chart.com/blog/dxy-us-dollar-index-guide/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://news-chart.com/blog/dxy-us-dollar-index-guide/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "美匯指數（DXY）係咩？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "美匯指數是 ICE 編製的美元指數，量度美元相對歐元、日圓、英鎊、加元、瑞典克朗和瑞士法郎六隻貨幣的強弱，以 1973 年 3 月為 100。ICE 交易所代號是 DX，市場常用的 DXY 是彭博等數據商的代號。指數約每 15 秒按成分貨幣現貨匯率的買賣中間價計算。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "美匯指數點樣計？公式是甚麼？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ICE 公式是 USDX = 50.14348112 × EURUSD 的 −0.576 次方 × USDJPY 的 0.136 次方 × GBPUSD 的 −0.119 次方 × USDCAD 的 0.091 次方 × USDSEK 的 0.042 次方 × USDCHF 的 0.036 次方。以美元為基礎貨幣的匯率用正指數，以美元為報價貨幣的匯率用負指數。以聯儲局 H.10 在 2026 年 12 月 18 日的參考匯率代入，試算結果約 106.244。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "DXY 六大貨幣權重是幾多？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "歐元 57.6%、日圓 13.6%、英鎊 11.9%、加拿大元 9.1%、瑞典克朗 4.2%、瑞士法郎 3.6%。Invesco UUP 產品頁截至 2026 年 11 月 30 日列出的 USDX 期貨成分權重相同。ICE 表示指數沒有定期調整或重組，只在歐元推出時調整過一次。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "DXY 與彭博美元指數 BBDXY 有咩分別？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "DXY 只有 6 隻貨幣，權重固定，歐元佔 57.6%。BBDXY 按貿易流量和外匯流通量每年 6 月底重組，2026 年 6 月 30 日收市後生效的權重有 12 隻貨幣，包括墨西哥披索、離岸人民幣、澳元、韓圜、印度盧比、新加坡元和新台幣，歐元只佔 29.01%。DXY 以 1973 年 3 月為 100，BBDXY 以 2004 年 12 月 31 日為 1,000，點數不能直接比較。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "UUP 是甚麼？買 UUP 等於買美匯指數嗎？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "UUP 是 Invesco DB US Dollar Index Bullish Fund，2007 年 2 月 20 日在 NYSE Arca 上市。它追蹤只由 USDX 期貨長倉組成的 Deutsche Bank 指數，加上國庫券等持倉收入，再扣費用，淨開支比率 0.70%。因為持有期貨並要轉倉，UUP 的回報不會與現貨 DXY 完全一致。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "港元在美匯指數裏面嗎？美匯上升港元會怎樣？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "港元不在 DXY 或 BBDXY 之內；BBDXY 方法學更明確剔除與美元掛鈎的貨幣，並以港元為例。聯繫匯率下，港元兌美元維持在 7.75 至 7.85 之間，所以美匯變動不會令港元兌美元大幅上落，但港元兌歐元、日圓等其他貨幣會大致跟隨美元變動。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "美匯指數對港股有咩影響？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "主要有兩條渠道。第一是匯價：港元跟隨美元對其他貨幣變動，影響進口成本、出口競爭力和資金流向。第二是利率：聯繫匯率下港元利率傾向跟隨美元利率，影響估值和借貸成本。美匯與港股沒有固定的一對一關係，應同時參考美債孳息、美股夜期和資金流等其他因素。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "點解歐元升 DXY 不一定跌同樣幅度？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因為歐元權重是 57.6%，不是 100%。如果其他五隻貨幣不變，歐元兌美元升 1%，DXY 大約跌 0.57%；如果同時日圓、英鎊等亦有變動，DXY 就是六隻貨幣變動的加權幾何平均。可以用本頁的美匯指數計算機逐一試算。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="mast" data-site-header>
+    <div class="wrap mast-in">
+      <a class="logo" href="/" aria-label="News Chart home"><img class="mark" src="/assets/brand/news-chart-white.svg" alt="News Chart" height="17"></a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span></button>
+      <div class="mast-r">
+        <span class="d"></span>
+        <a href="/news/">晨報</a>
+        <a href="/movers/">港股異動</a>
+        <a href="/politician-tracker/">政治人物持股動向</a>
+        <a href="/backtest/">策略回測</a>
+        <a href="/blog/" aria-current="page">Blog</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+<style>
+/* DXY guide: calculator, worked-example and noscript styles (page-specific).
+   Live blog.css scopes rules under .hk-playbook, so mobile stacking rules carry that prefix. */
+.hk-playbook .sh[id], .hk-playbook section[id], .hk-playbook .calc[id], .hk-playbook .formula[id] { scroll-margin-top: 84px; }
+.hk-playbook .calc-out.calc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; align-items: start; }
+.hk-playbook .calc-out.calc-grid .pair { min-width: 0; }
+.hk-playbook #calc-dxy .field { min-width: 0; flex: 1 1 150px; }
+.hk-playbook #calc-dxy .calc-row { gap: 10px 14px; }
+.hk-playbook .calc .field input::placeholder { color: #999; }
+.hk-playbook .formula { overflow-wrap: anywhere; }
+.hk-playbook .formula sub { font-size: 0.75em; }
+.hk-playbook .worked { margin: 4px 0 14px; padding: 12px 16px; border-left: 3px solid #111; background: var(--bg-2); max-width: var(--measure); }
+.hk-playbook .worked-k { font: 700 10.5px/1.3 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.hk-playbook .worked ol { margin: 0; padding-left: 20px; }
+.hk-playbook .worked li { font-size: 14px; line-height: 1.65; margin: 0 0 4px; }
+.hk-playbook .noscript-note { margin: 0 0 16px; padding: 10px 14px; border: 1px dashed var(--line-2); font-size: 13px; line-height: 1.6; color: var(--muted); max-width: var(--measure); }
+.hk-playbook #uup-table th:first-child, .hk-playbook #uup-table td:first-child { width: 16%; min-width: 4.5em; white-space: nowrap; }
+.hk-playbook .contrib { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (min-width: 701px) {
+  .hk-playbook .timeline::before { top: 52.5px; }
+}
+@media (max-width: 700px) {
+  .hk-playbook .calc-out.calc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hk-playbook .calc .field, .hk-playbook #calc-dxy .field { flex: 1 1 100%; min-width: 0; }
+  .hk-playbook .calc-out .big { font-size: 24px; }
+  .hk-playbook .preset-row button { font-size: 12px; }
+}
+@media (max-width: 420px) {
+  .hk-playbook .calc-out.calc-grid { grid-template-columns: 1fr; }
+}
+</style>
+<div class="hk-playbook">
+<nav class="crumbs" aria-label="麵包屑">
+      <a href="/">首頁</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog/">Blog</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">美匯指數（DXY）全解</span>
+    </nav>
+    <header class="hero">
+      <p class="kicker">Blog · 環球宏觀 · 美匯指數／美元指數／DXY</p>
+      <h1>美匯指數（DXY）點樣計？歐元佔 57.6%、UUP 點買同聯繫匯率影響全解</h1>
+      <p class="lede">美匯指數（DXY，又叫美元指數）是 ICE 編製的美元匯價指標，把美元對歐元、日圓、英鎊、加元、瑞典克朗和瑞士法郎六隻貨幣的匯率，按固定權重做幾何平均。歐元一隻已佔 57.6%，所以 DXY 很大程度是「美元兌歐元」的倒影。本文拆解官方公式與權重、附美匯指數計算機，並分清 DXY 與晨報常見的彭博美元指數 BBDXY，再講 UUP 這類美元 ETF 和港元聯繫匯率 7.75–7.85 的關係。</p>
+      <p class="byline">News Chart · 2026 年 12 月 23 日整理 · 權重與公式核對 ICE 官方合約規格（頁面日期 2026 年 12 月 23 日）及 ICE《USDX FAQ》；BBDXY 權重按 Bloomberg 2026 年 6 月 23 日重組公告；匯率參考聯儲局 H.10（2026 年 12 月 21 日發佈）</p>
+      <nav class="postnav" aria-label="文章導航">
+        <a class="postnav-prev" href="/blog/euro-stoxx-50-constituents-weights/">← 上一篇</a>
+        <span class="postnav-next is-disabled" aria-disabled="true">下一篇 →</span>
+      </nav>
+    </header>
+    <div class="kpi-strip" role="group" aria-label="本篇重點數字">
+      <div class="kpi"><div class="kpi-val">57.6<span class="u">%</span></div><div class="kpi-lab">歐元在 ICE 美匯指數的權重，其餘五隻貨幣合計 42.4%</div></div>
+      <div class="kpi"><div class="kpi-val">6</div><div class="kpi-lab">DXY 成分貨幣數目；彭博美元指數 BBDXY 2026 年重組後有 12 隻</div></div>
+      <div class="kpi"><div class="kpi-val">100</div><div class="kpi-lab">1973 年 3 月基準，當時主要貿易國貨幣開始自由浮動</div></div>
+      <div class="kpi"><div class="kpi-val">7.75<span class="u">–</span>7.85</div><div class="kpi-lab">港元兌美元的兌換保證範圍，港元不在 DXY 或 BBDXY 之內</div></div>
+    </div>
+    <nav class="secnav" aria-label="本文章節">
+      <ul>
+        <li><a href="#tldr">摘要<span class="e">TL;DR</span></a></li>
+        <li><a href="#what">DXY 係咩<span class="e">Basics</span></a></li>
+        <li><a href="#weights">公式與權重<span class="e">Weights</span></a></li>
+        <li><a href="#calc">計算機<span class="e">Calc</span></a></li>
+        <li><a href="#bbdxy">DXY vs BBDXY<span class="e">Compare</span></a></li>
+        <li><a href="#uup">UUP 點買<span class="e">UUP</span></a></li>
+        <li><a href="#hkd">聯繫匯率與港股<span class="e">HKD</span></a></li>
+        <li><a href="#fun-facts">冷知識<span class="e">Facts</span></a></li>
+        <li><a href="#faq">常見問題<span class="e">FAQ</span></a></li>
+        <li><a href="#sources">資料來源<span class="e">Sources</span></a></li>
+      </ul>
+    </nav>
+
+    <section class="tldr" id="tldr">
+      <div class="tldr-in">
+        <p class="k">重點摘要 TL;DR</p>
+        <p><strong>美匯指數</strong>（ICE U.S. Dollar Index，代號 USDX／DX，市場亦叫<strong>美元指數</strong>或 <strong>DXY</strong>）量度美元相對一籃子貨幣的強弱。ICE 官方公式是：USDX = 50.14348112 × EURUSD<sup>−0.576</sup> × USDJPY<sup>0.136</sup> × GBPUSD<sup>−0.119</sup> × USDCAD<sup>0.091</sup> × USDSEK<sup>0.042</sup> × USDCHF<sup>0.036</sup>。指數以 1973 年 3 月為 100，讀數高於 100 代表美元比當年強。</p>
+        <p>權重是固定的：歐元 57.6%、日圓 13.6%、英鎊 11.9%、加元 9.1%、瑞典克朗 4.2%、瑞士法郎 3.6%。ICE 說明指數沒有定期調整或重組，只在歐元推出時調整過一次。所以 DXY 升跌，多數先看歐元。</p>
+        <p>晨報提到的「美元指數」很多時是<strong>彭博美元指數 BBDXY</strong>，兩者不同：BBDXY 按貿易與外匯成交比重每年 6 月底重組，2026 年 6 月 30 日收市後生效的權重有 12 隻貨幣，歐元只佔 29.01%，並包括離岸人民幣（CNH）、墨西哥披索等 DXY 沒有的貨幣。港元因與美元掛鈎，兩個指數都不包括。港元聯繫匯率把港元兌美元限制在 7.75 至 7.85，所以美匯強弱，主要透過港元跟隨美元對其他貨幣的變動，以及港息跟隨美息的渠道影響香港。</p>
+      </div>
+    </section>
+
+    <header class="sh" id="what">
+      <h2>一、美匯指數（DXY）是甚麼<span>What is DXY</span></h2>
+    </header>
+    <div class="prose">
+      <p>美匯指數是甚麼？ICE 的官方 FAQ 寫明，美國聯邦儲備局在 1973 年設立這個指數，當時主要貨幣剛開始自由浮動，當局需要一個按雙邊貿易加權、反映美元對外價值的指標。指數最初有十隻貨幣：現時的日圓、英鎊、加元、瑞典克朗、瑞士法郎，加上西德馬克、法國法郎、意大利里拉、荷蘭盾和比利時法郎。歐元推出後，取代了後面五隻歐洲貨幣，變成今日的六隻。</p>
+      <p>名字方面，ICE 交易所對美元指數本身（現貨指數）的代號是 DX；ICE 的貨幣指數列表亦把「ICE U.S. Dollar Index」的代號列為 DXY。ICE FAQ 指出，DXY 是彭博常用的代號之一，所以市場有時把指數稱為「Dixie」。DX 期貨在 1985 年 11 月 20 日上市，期貨期權則在 1986 年 9 月 3 日開始買賣。</p>
+      <p>指數本身是計算出來的數字，不能直接買入。ICE 按多個報價來源的現貨匯率，大約每 15 秒計算一次，用的是最佳買入價與賣出價的中間價。想交易美元指數，可以用 ICE 的 DX 期貨，或者下文介紹的 UUP 等交易所買賣產品。DX 期貨每張合約價值是 1,000 美元乘以指數，最小跳動 0.005 點（即 5 美元），按 3、6、9、12 月季度月份上市；與不少指數期貨不同，DX 期貨到期時以六隻成分貨幣按權重實物交收。</p>
+    </div>
+    <ol class="timeline" id="history">
+      <li><span class="yr">1973</span><span class="cap">3 月<br>聯儲局設立，基準 100</span></li>
+      <li><span class="yr">1983</span><span class="cap">10 月 17 日<br>港元聯繫匯率實施</span></li>
+      <li><span class="yr">1985</span><span class="cap">11 月 20 日<br>DX 期貨上市</span></li>
+      <li><span class="yr">1999</span><span class="cap">歐元推出<br>取代五隻歐洲貨幣</span></li>
+      <li><span class="yr">2005</span><span class="cap">5 月<br>7.75–7.85 兌換範圍</span></li>
+      <li><span class="yr">2007</span><span class="cap">2 月 20 日<br>UUP 成立</span></li>
+      <li><span class="yr">2026</span><span class="cap">6 月 30 日收市後<br>BBDXY 新權重生效</span></li>
+    </ol>
+
+    <header class="sh" id="weights">
+      <h2>二、美匯指數計算公式與 6 大貨幣權重<span>Formula &amp; weights</span></h2>
+    </header>
+    <div class="prose">
+      <p>美匯指數點計？它是六個匯率的<strong>幾何平均</strong>，每個匯率以權重作為指數（次方）。ICE FAQ 說明了正負號規則：匯率以美元作基礎貨幣（即 1 美元兌幾多外幣）時，指數為正；以美元作報價貨幣（即 1 外幣兌幾多美元）時，指數為負。所以歐元和英鎊用負指數，美元轉強、EURUSD 下跌時，指數反而上升。</p>
+    </div>
+    <div class="formula" role="note" id="formula">
+      <span class="k">ICE 美匯指數公式 · ICE《USDX FAQ》</span>
+      USDX = 50.14348112 × EURUSD<sup>−0.576</sup> × USDJPY<sup>0.136</sup> × GBPUSD<sup>−0.119</sup> × USDCAD<sup>0.091</sup> × USDSEK<sup>0.042</sup> × USDCHF<sup>0.036</sup>
+    </div>
+    <div class="table-wrap no-xscroll" style="max-width:var(--measure)">
+      <table class="table review-table" id="weights-table">
+        <thead>
+          <tr>
+            <th class="cell-wrap">貨幣</th>
+            <th class="cell-wrap">公式中的匯率</th>
+            <th class="nowrap">權重（指數）</th>
+            <th class="cell-wrap">該匯率上升 1%，DXY 約變</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-wrap">歐元（EUR）</td><td class="cell-wrap">EURUSD，1 歐元兌幾多美元</td><td class="nowrap">−0.576（57.6%）</td><td class="cell-wrap">−0.57%</td></tr>
+          <tr><td class="cell-wrap">日圓（JPY）</td><td class="cell-wrap">USDJPY，1 美元兌幾多日圓</td><td class="nowrap">+0.136（13.6%）</td><td class="cell-wrap">+0.14%</td></tr>
+          <tr><td class="cell-wrap">英鎊（GBP）</td><td class="cell-wrap">GBPUSD，1 英鎊兌幾多美元</td><td class="nowrap">−0.119（11.9%）</td><td class="cell-wrap">−0.12%</td></tr>
+          <tr><td class="cell-wrap">加拿大元（CAD）</td><td class="cell-wrap">USDCAD，1 美元兌幾多加元</td><td class="nowrap">+0.091（9.1%）</td><td class="cell-wrap">+0.09%</td></tr>
+          <tr><td class="cell-wrap">瑞典克朗（SEK）</td><td class="cell-wrap">USDSEK，1 美元兌幾多克朗</td><td class="nowrap">+0.042（4.2%）</td><td class="cell-wrap">+0.04%</td></tr>
+          <tr><td class="cell-wrap">瑞士法郎（CHF）</td><td class="cell-wrap">USDCHF，1 美元兌幾多法郎</td><td class="nowrap">+0.036（3.6%）</td><td class="cell-wrap">+0.04%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-hint">權重取自 ICE《USDX FAQ》；Invesco UUP 產品頁「Components of USDX Futures Contract」（截至 2026 年 11 月 30 日）同樣列出 57.60%、13.60%、11.90%、9.10%、4.20%、3.60%。最後一欄是按公式計算：匯率乘 1.01 的權重次方，再減 1，屬近似值。</p>
+    <div class="prose">
+      <p>留意報價方向。EURUSD 和 GBPUSD 上升，代表歐元、英鎊兌美元<strong>升值</strong>，美元相對轉弱，DXY 下跌；USDJPY、USDCAD、USDSEK、USDCHF 上升，代表 1 美元可以換更多日圓、加元等，美元<strong>轉強</strong>，DXY 上升。同一個「匯率上升」，對 DXY 的方向可以相反。</p>
+      <p>六個權重相加剛好是 1（57.6 + 13.6 + 11.9 + 9.1 + 4.2 + 3.6 = 100）。所以如果六隻貨幣兌美元同時升值或貶值同一個百分比，DXY 大致會反向變動同一個百分比；實際市場中各貨幣幅度不同，DXY 就是它們的加權幾何平均。</p>
+    </div>
+
+    <header class="sh" id="calc">
+      <h2>三、美匯指數計算機：輸入六個匯率試算 DXY<span>DXY calculator</span></h2>
+    </header>
+    <div class="prose">
+      <p>下面的美匯指數計算機把 ICE 公式直接套用在你輸入的六個匯率上，並顯示每個匯率相對預設值的變動對 DXY 的貢獻。預設值是聯儲局 H.10 週報（2026 年 12 月 21 日發佈）中 2026 年 12 月 18 日的紐約午市買入價。這些是聯儲局的參考匯率，並非 ICE 計算指數時用的報價，所以結果只屬試算，可能與市場上顯示的 DXY 有少許差距。</p>
+    </div>
+    <aside class="calc" id="calc-dxy" aria-labelledby="dxy-title">
+      <p class="calc-k" id="dxy-title">美匯指數計算機</p>
+      <p class="calc-hint" style="margin-top:0">輸入六個匯率，按 ICE 官方公式計算 DXY。歐元、英鎊請輸入「1 外幣兌幾多美元」；日圓、加元、瑞典克朗、瑞士法郎請輸入「1 美元兌幾多外幣」。</p>
+      <div class="calc-row">
+        <div class="field">
+          <label for="dxy-eur">EURUSD（歐元）</label>
+          <input id="dxy-eur" class="input num" type="text" inputmode="decimal" value="1.0693">
+        </div>
+        <div class="field">
+          <label for="dxy-jpy">USDJPY（日圓）</label>
+          <input id="dxy-jpy" class="input num" type="text" inputmode="decimal" value="161.67">
+        </div>
+        <div class="field">
+          <label for="dxy-gbp">GBPUSD（英鎊）</label>
+          <input id="dxy-gbp" class="input num" type="text" inputmode="decimal" value="1.2787">
+        </div>
+        <div class="field">
+          <label for="dxy-cad">USDCAD（加元）</label>
+          <input id="dxy-cad" class="input num" type="text" inputmode="decimal" value="1.4418">
+        </div>
+        <div class="field">
+          <label for="dxy-sek">USDSEK（瑞典克朗）</label>
+          <input id="dxy-sek" class="input num" type="text" inputmode="decimal" value="10.5236">
+        </div>
+        <div class="field">
+          <label for="dxy-chf">USDCHF（瑞士法郎）</label>
+          <input id="dxy-chf" class="input num" type="text" inputmode="decimal" value="0.8683">
+        </div>
+      </div>
+      <div class="preset-row" role="group" aria-label="試算情境">
+        <button type="button" data-preset="base" aria-pressed="true">2026-12-18 參考匯率</button>
+        <button type="button" data-preset="eur-up" aria-pressed="false">歐元兌美元升 1%</button>
+        <button type="button" data-preset="jpy-weak" aria-pressed="false">日圓兌美元跌 1%</button>
+        <button type="button" data-preset="all-usd-up" aria-pressed="false">美元兌六幣齊升 1%</button>
+      </div>
+      <div class="calc-out calc-grid" id="dxy-out" aria-live="polite">
+        <div class="pair"><span class="lbl">試算 DXY</span><span id="dxy-value" class="big num">106.244</span></div>
+        <div class="pair"><span class="lbl">相對預設值</span><span id="dxy-change" class="big num">0.00%</span></div>
+        <div class="pair"><span class="lbl">相對 1973 年 3 月基準 100</span><span id="dxy-base" class="big num">高 6.24%</span></div>
+      </div>
+      <p class="calc-hint" id="dxy-hint" aria-live="polite">以預設匯率計算：50.14348112 × 1.0693<sup>−0.576</sup> × 161.67<sup>0.136</sup> × 1.2787<sup>−0.119</sup> × 1.4418<sup>0.091</sup> × 10.5236<sup>0.042</sup> × 0.8683<sup>0.036</sup> ≈ 106.244。</p>
+    </aside>
+    <div class="worked" id="dxy-example">
+      <p class="worked-k">逐步例子 · 歐元兌美元升 1%</p>
+      <ol>
+        <li>預設匯率試算 DXY ≈ 106.244。</li>
+        <li>只把 EURUSD 由 1.0693 升 1% 至 1.079993，其餘五個匯率不變。</li>
+        <li>歐元部分變成 1.01<sup>−0.576</sup> ≈ 0.99428，即 DXY 乘以約 0.9943。</li>
+        <li>106.244 × 0.99428 ≈ 105.637，DXY 下跌約 0.57%，而不是 1%，因為歐元權重是 57.6%。</li>
+      </ol>
+    </div>
+    <noscript>
+      <p class="noscript-note">未啟用 JavaScript 時，美匯指數計算機不會運作，但可用 ICE 公式自行計算：DXY = 50.14348112 × EURUSD<sup>−0.576</sup> × USDJPY<sup>0.136</sup> × GBPUSD<sup>−0.119</sup> × USDCAD<sup>0.091</sup> × USDSEK<sup>0.042</sup> × USDCHF<sup>0.036</sup>。例子：EURUSD 1.0693、USDJPY 161.67、GBPUSD 1.2787、USDCAD 1.4418、USDSEK 10.5236、USDCHF 0.8683，DXY ≈ 106.244。單一匯率變動的影響約等於（新匯率 ÷ 舊匯率）的權重次方。</p>
+    </noscript>
+
+    <header class="sh" id="bbdxy">
+      <h2>四、DXY 與彭博美元指數 BBDXY 有咩分別<span>DXY vs BBDXY</span></h2>
+    </header>
+    <div class="prose">
+      <p>Bloomberg 的貨幣指數方法學（2021 年 11 月 23 日版）說明，彭博美元指數（Bloomberg Dollar Spot Index，BBDXY）追蹤美元相對一籃子主要環球貨幣的表現，成分同時考慮<strong>貿易流量</strong>和<strong>外匯市場流通量</strong>。每年重組時，它先找出與美元貿易最多的貨幣（按聯儲局廣義美元指數所用的定義）和外匯成交最活躍的貨幣（按國際結算銀行三年一度調查），取兩份名單各自首 10 隻的聯集，剔除與美元掛鈎的貨幣（方法學舉例：港元、沙特里亞爾），再按貿易權重與流通量權重的平均分配比重。</p>
+      <p>所以 BBDXY 的成分和權重會變。Bloomberg 2026 年 6 月 23 日的年度重組公告列出，新權重在 2026 年 6 月 30 日收市後生效，BBDXY 有 12 隻貨幣。人民幣方面，方法學指 2013 年 5 月底起改用離岸人民幣 CNH；人民幣權重上限原本是 3%，2022 年 6 月重組起改為 7%，2026 年 CNH 權重剛好是 7.00%。</p>
+    </div>
+    <div class="table-wrap no-xscroll" style="max-width:var(--measure)">
+      <table class="table review-table" id="compare-table">
+        <thead>
+          <tr>
+            <th class="cell-wrap">比較項目</th>
+            <th class="cell-wrap">ICE 美匯指數（DXY）</th>
+            <th class="cell-wrap">彭博美元指數（BBDXY）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-wrap">編製機構</td><td class="cell-wrap">ICE（1973 年由美國聯邦儲備局設立）</td><td class="cell-wrap">Bloomberg Index Services Limited</td></tr>
+          <tr><td class="cell-wrap">成分貨幣數目</td><td class="cell-wrap">6 隻</td><td class="cell-wrap">12 隻（2026 年重組後）</td></tr>
+          <tr><td class="cell-wrap">成分貨幣</td><td class="cell-wrap">歐元、日圓、英鎊、加元、瑞典克朗、瑞士法郎</td><td class="cell-wrap">歐元、日圓、加元、墨西哥披索、英鎊、離岸人民幣、瑞士法郎、澳元、韓圜、印度盧比、新加坡元、新台幣</td></tr>
+          <tr><td class="cell-wrap">歐元權重</td><td class="cell-wrap">57.6%（固定）</td><td class="cell-wrap">29.01%（2026 年 6 月 30 日收市後生效）</td></tr>
+          <tr><td class="cell-wrap">權重方法</td><td class="cell-wrap">固定貿易權重，沒有定期重組</td><td class="cell-wrap">貿易與流通量平均，每年 6 月最後交易日收市後重組</td></tr>
+          <tr><td class="cell-wrap">基準</td><td class="cell-wrap">1973 年 3 月 = 100</td><td class="cell-wrap">2004 年 12 月 31 日 = 1,000</td></tr>
+          <tr><td class="cell-wrap">亞洲貨幣</td><td class="cell-wrap">只有日圓</td><td class="cell-wrap">日圓、離岸人民幣、韓圜、印度盧比、新加坡元、新台幣</td></tr>
+          <tr><td class="cell-wrap">港元</td><td class="cell-wrap">不包括</td><td class="cell-wrap">不包括（與美元掛鈎的貨幣被剔除）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap no-xscroll" style="max-width:var(--measure)">
+      <table class="table review-table" id="bbdxy-weights">
+        <thead>
+          <tr>
+            <th class="cell-wrap">BBDXY 成分貨幣</th>
+            <th class="nowrap">2026 年權重</th>
+            <th class="nowrap">2025 年權重</th>
+            <th class="nowrap">DXY 權重</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-wrap">歐元（EUR）</td><td class="nowrap">29.01%</td><td class="nowrap">29.47%</td><td class="nowrap">57.6%</td></tr>
+          <tr><td class="cell-wrap">日圓（JPY）</td><td class="nowrap">12.80%</td><td class="nowrap">12.38%</td><td class="nowrap">13.6%</td></tr>
+          <tr><td class="cell-wrap">加拿大元（CAD）</td><td class="nowrap">11.01%</td><td class="nowrap">11.65%</td><td class="nowrap">9.1%</td></tr>
+          <tr><td class="cell-wrap">墨西哥披索（MXN）</td><td class="nowrap">9.83%</td><td class="nowrap">9.62%</td><td class="nowrap">—</td></tr>
+          <tr><td class="cell-wrap">英鎊（GBP）</td><td class="nowrap">8.98%</td><td class="nowrap">10.27%</td><td class="nowrap">11.9%</td></tr>
+          <tr><td class="cell-wrap">離岸人民幣（CNH）</td><td class="nowrap">7.00%</td><td class="nowrap">7.00%</td><td class="nowrap">—</td></tr>
+          <tr><td class="cell-wrap">瑞士法郎（CHF）</td><td class="nowrap">5.41%</td><td class="nowrap">4.47%</td><td class="nowrap">3.6%</td></tr>
+          <tr><td class="cell-wrap">澳元（AUD）</td><td class="nowrap">4.37%</td><td class="nowrap">4.39%</td><td class="nowrap">—</td></tr>
+          <tr><td class="cell-wrap">韓圜（KRW）</td><td class="nowrap">3.22%</td><td class="nowrap">3.16%</td><td class="nowrap">—</td></tr>
+          <tr><td class="cell-wrap">印度盧比（INR）</td><td class="nowrap">3.14%</td><td class="nowrap">2.83%</td><td class="nowrap">—</td></tr>
+          <tr><td class="cell-wrap">新加坡元（SGD）</td><td class="nowrap">2.73%</td><td class="nowrap">2.61%</td><td class="nowrap">—</td></tr>
+          <tr><td class="cell-wrap">新台幣（TWD）</td><td class="nowrap">2.50%</td><td class="nowrap">2.15%</td><td class="nowrap">—</td></tr>
+          <tr><td class="cell-wrap">瑞典克朗（SEK）</td><td class="nowrap">—</td><td class="nowrap">—</td><td class="nowrap">4.2%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-hint">BBDXY 權重取自 Bloomberg《2026 Annual Rebalance of Bloomberg Currency Indices》（2026 年 6 月 23 日），2026 年權重於 2026 年 6 月 30 日收市後生效，12 隻合計 100.00%。DXY 權重取自 ICE。</p>
+    <div class="prose">
+      <p>兩個指數最大的分別在歐元。DXY 超過一半權重在歐元，歐元區數據或歐洲央行消息往往主導 DXY；BBDXY 的歐元權重不足三成，墨西哥披索、離岸人民幣等新興市場及亞洲貨幣合共佔不少比重，所以人民幣或新興市場貨幣急升急跌時，BBDXY 的反應可以和 DXY 不同。看新聞或晨報時，先確認寫的是哪一個「美元指數」，才不會把兩個讀數直接比較：DXY 以 1973 年為 100，BBDXY 以 2004 年底為 1,000，兩者的點數本身沒有可比性，應比較變動百分比。</p>
+      <p>聯儲局亦有自己的美元指數。聯儲局 H.10 週報列出名義廣義美元指數（Broad），以 2006 年 1 月 = 100，涵蓋美國主要貿易夥伴的貨幣；2026 年 12 月 18 日為 125.8799。它和 DXY、BBDXY 的籃子都不同，同樣不宜直接比較點數。</p>
+    </div>
+
+    <header class="sh" id="uup">
+      <h2>五、UUP 點買：用 ETF 參與美元指數<span>UUP</span></h2>
+    </header>
+    <div class="prose">
+      <p>UUP 是 Invesco DB US Dollar Index Bullish Fund，在 NYSE Arca 上市，2007 年 2 月 20 日成立。Invesco 產品頁說明，基金目標是追蹤 Deutsche Bank Long USD Currency Portfolio Index – Excess Return 的變動，加上基金持有的美國國庫券、貨幣市場基金和短期國庫券 ETF 的收入，再扣除費用。該指數是規則為本的指數，只由 ICE Futures U.S. 的美元指數期貨（USDX 期貨）長倉組成。換言之，UUP 買的是 DX 期貨，不是一籃子現貨貨幣。</p>
+      <p>因為持有期貨，UUP 要定期轉倉：期貨到期前賣出近月、買入下一個月份。DX 期貨價格反映美元與成分貨幣之間的息差，轉倉時兩個月份的價差會帶來收益或成本，所以 UUP 的回報不會與現貨 DXY 完全一致。費用方面，產品頁列出管理費 0.75%、估計期貨經紀費 0.02%，總開支比率 0.78%，淨開支比率 0.70%。截至 2026 年 12 月 22 日，基金市值約 5.727 億美元，收市價 29.68 美元，資產淨值 29.67 美元。</p>
+    </div>
+    <div class="table-wrap no-xscroll" style="max-width:var(--measure)">
+      <table class="table review-table" id="uup-table">
+        <thead>
+          <tr>
+            <th class="cell-wrap">項目</th>
+            <th class="cell-wrap">UUP（Invesco DB US Dollar Index Bullish Fund）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-wrap">交易所</td><td class="cell-wrap">NYSE Arca</td></tr>
+          <tr><td class="cell-wrap">成立</td><td class="cell-wrap">2007 年 2 月 20 日</td></tr>
+          <tr><td class="cell-wrap">指數</td><td class="cell-wrap">Deutsche Bank Long USD Currency Portfolio Index – Excess Return（彭博指數代號 DBUSDLE），只持有 USDX 期貨長倉</td></tr>
+          <tr><td class="cell-wrap">費用</td><td class="cell-wrap">管理費 0.75%；總開支比率 0.78%；淨開支比率 0.70%</td></tr>
+          <tr><td class="cell-wrap">市值</td><td class="cell-wrap">5.7269 億美元（2026 年 12 月 22 日）</td></tr>
+          <tr><td class="cell-wrap">價格</td><td class="cell-wrap">收市價 29.68 美元；資產淨值 29.67 美元（2026 年 12 月 22 日）</td></tr>
+          <tr><td class="cell-wrap">權重</td><td class="cell-wrap">歐元 57.60%、日圓 13.60%、英鎊 11.90%、加元 9.10%、瑞典克朗 4.20%、瑞士法郎 3.60%（2026 年 11 月 30 日）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-hint">資料取自 Invesco 官方 UUP 產品頁，2026 年 12 月 23 日（香港時間）查閱。香港投資者一般經可買賣美股的券商參與，交易時段、匯率兌換、稅務和產品結構要自行了解。以上只作教育用途，不構成投資建議。</p>
+
+    <header class="sh" id="hkd">
+      <h2>六、港元聯繫匯率 7.75–7.85 與美匯對港股的影響<span>HKD peg &amp; Hong Kong</span></h2>
+    </header>
+    <div class="prose">
+      <p>港元自 1983 年 10 月 17 日起實施聯繫匯率制度，與美元掛鈎。金管局說明，聯繫匯率透過貨幣發行局制度，使港元兌美元匯率穩定在 7.75 至 7.85 港元兌 1 美元的範圍內。金管局向銀行作出兌換保證：港元轉強至強方兌換保證 7.75 時，金管局準備向銀行賣出港元；港元轉弱至弱方兌換保證 7.85 時，金管局準備向銀行買入港元。2005 年 5 月，金管局推出強方兌換保證 7.75，並把原有弱方兌換保證由 7.80 移至 7.85，令範圍以 7.8 為中心對稱。</p>
+      <p>這代表港元兌美元<strong>不會</strong>跟隨美匯指數大幅上落，只會在 7.75 至 7.85 之間移動。聯儲局 H.10 顯示，2026 年 12 月 14 日至 18 日港元兌美元在 7.8334 至 7.8351 之間，貼近弱方。不過，港元兌美元穩定，不等於港元兌其他貨幣穩定：美元兌歐元、日圓升值，港元兌歐元、日圓也會大致同步升值。所以美匯上升時，香港從歐洲、日本進口的貨品以港元計可能變平，但香港出口到這些市場的價格競爭力則可能受壓。</p>
+      <p>另一條渠道是利率。聯繫匯率下，港元與美元之間的套戥活動，令港元利率傾向跟隨美元利率。美元利率變化如何影響估值，可參考<a href="/blog/us-10y-treasury-yield-guide/">美國 10 年期國債孳息率指南</a>；隔夜美股和匯率消息如何傳到翌日港股開市，可參考<a href="/blog/hk-adr-black-futures-guide/">港股 ADR、夜期與黑期指南</a>；市場避險情緒則可對照<a href="/blog/vix-volatility-index-guide/">VIX 恐慌指數全解</a>。美匯與港股之間沒有固定的一對一關係，本文只說明傳導渠道，不構成走勢預測。</p>
+    </div>
+    <aside class="tool-callout" id="hkd-note">
+      <p class="k">港元與美元指數 · 重點</p>
+      <p>港元與美元掛鈎，所以港元既不在 DXY，也不在 BBDXY 的籃子內。美匯指數變動，改變的是港元相對歐元、日圓、人民幣等其他貨幣的匯價，而不是港元兌美元的匯價。</p>
+    </aside>
+
+    <header class="sh" id="fun-facts">
+      <h2>七、美匯指數冷知識<span>Fun facts</span></h2>
+    </header>
+    <div class="fact-grid">
+      <article class="fact-card">
+        <p class="fact-stat">57.6%</p>
+        <h3>歐元權重這麼高，因為它一次過接收了五隻歐洲貨幣的份額</h3>
+        <p>DXY 最初有十隻貨幣，其中西德馬克、法國法郎、意大利里拉、荷蘭盾和比利時法郎五隻是歐洲貨幣。歐元推出後取代這五隻，它們原本的貿易權重合併成歐元的 57.6%。ICE 表示指數只在歐元推出時調整過一次，之後沒有定期重組，所以這個比例一直沿用，即使美國今天的貿易結構已經不同。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">正負號</p>
+        <h3>公式裡歐元、英鎊用負指數，是因為報價方向不同</h3>
+        <p>EURUSD 和 GBPUSD 報的是「1 外幣兌幾多美元」，數字上升代表美元轉弱；其他四個匯率報「1 美元兌幾多外幣」，數字上升代表美元轉強。負指數把前兩者的方向倒轉，令所有成分都以「美元強、指數升」計入。輸入計算機時如果把 EURUSD 寫成 USDEUR，結果就會出錯。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">實物交收</p>
+        <h3>DX 期貨到期不是收現金，而是交收六隻貨幣</h3>
+        <p>ICE 合約規格寫明，美元指數期貨在到期月份第三個星期三，按指數中六隻成分貨幣的權重實物交收。持有長倉至最終結算的一方，要交付按權重組成的一籃子貨幣，換取美元；淡倉一方則付出美元、收取籃子貨幣。最後交易日是結算日前兩個交易日，美東時間 10:16 停止買賣。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">12 隻</p>
+        <h3>BBDXY 每年換權重，DXY 就幾十年不變</h3>
+        <p>BBDXY 每年按貿易量和外匯成交量重新挑選成分並分配權重，新權重在 6 月最後交易日收市後生效。2026 年重組後有 12 隻貨幣，歐元 29.01%，比 2025 年的 29.47% 略低。DXY 則沒有定期重組。兩者反映的「美元」籃子不同，同一日的升跌幅可以不一樣。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">7.00%</p>
+        <h3>BBDXY 的人民幣權重有上限，而且用離岸人民幣</h3>
+        <p>Bloomberg 方法學規定，人民幣在彭博美元指數的權重上限為 7%；2022 年 6 月重組前上限是 3%。2013 年 5 月底起，指數改用離岸人民幣 CNH，原因是 CNH 市場流通量增加，外國投資者較易參與。2026 年 CNH 權重是 7.00%，剛好在上限。</p>
+      </article>
+      <article class="fact-card">
+        <p class="fact-stat">期貨</p>
+        <h3>UUP 追蹤的是美元指數期貨，回報包含轉倉和利息</h3>
+        <p>UUP 的指數只由 USDX 期貨長倉組成。期貨價格反映兩地息差，轉倉到下一個月份時會有價差損益；基金同時把抵押品投放在美國國庫券等工具賺取收入。因此 UUP 即使方向與現貨 DXY 一致，長期累積回報仍會有差距，不能把 UUP 當成「買入 DXY 現貨」。</p>
+      </article>
+    </div>
+
+    <header class="sh" id="faq">
+      <h2>八、常見問題<span>FAQ</span></h2>
+    </header>
+    <div class="faq">
+      <details>
+        <summary>美匯指數（DXY）係咩？</summary>
+        <div class="ans"><p>美匯指數是 ICE 編製的美元指數，量度美元相對歐元、日圓、英鎊、加元、瑞典克朗和瑞士法郎六隻貨幣的強弱，以 1973 年 3 月為 100。ICE 交易所代號是 DX，市場常用的 DXY 是彭博等數據商的代號。指數約每 15 秒按成分貨幣現貨匯率的買賣中間價計算。</p></div>
+      </details>
+      <details>
+        <summary>美匯指數點樣計？公式是甚麼？</summary>
+        <div class="ans"><p>ICE 公式是 USDX = 50.14348112 × EURUSD 的 −0.576 次方 × USDJPY 的 0.136 次方 × GBPUSD 的 −0.119 次方 × USDCAD 的 0.091 次方 × USDSEK 的 0.042 次方 × USDCHF 的 0.036 次方。以美元為基礎貨幣的匯率用正指數，以美元為報價貨幣的匯率用負指數。以聯儲局 H.10 在 2026 年 12 月 18 日的參考匯率代入，試算結果約 106.244。</p></div>
+      </details>
+      <details>
+        <summary>DXY 六大貨幣權重是幾多？</summary>
+        <div class="ans"><p>歐元 57.6%、日圓 13.6%、英鎊 11.9%、加拿大元 9.1%、瑞典克朗 4.2%、瑞士法郎 3.6%。Invesco UUP 產品頁截至 2026 年 11 月 30 日列出的 USDX 期貨成分權重相同。ICE 表示指數沒有定期調整或重組，只在歐元推出時調整過一次。</p></div>
+      </details>
+      <details>
+        <summary>DXY 與彭博美元指數 BBDXY 有咩分別？</summary>
+        <div class="ans"><p>DXY 只有 6 隻貨幣，權重固定，歐元佔 57.6%。BBDXY 按貿易流量和外匯流通量每年 6 月底重組，2026 年 6 月 30 日收市後生效的權重有 12 隻貨幣，包括墨西哥披索、離岸人民幣、澳元、韓圜、印度盧比、新加坡元和新台幣，歐元只佔 29.01%。DXY 以 1973 年 3 月為 100，BBDXY 以 2004 年 12 月 31 日為 1,000，點數不能直接比較。</p></div>
+      </details>
+      <details>
+        <summary>UUP 是甚麼？買 UUP 等於買美匯指數嗎？</summary>
+        <div class="ans"><p>UUP 是 Invesco DB US Dollar Index Bullish Fund，2007 年 2 月 20 日在 NYSE Arca 上市。它追蹤只由 USDX 期貨長倉組成的 Deutsche Bank 指數，加上國庫券等持倉收入，再扣費用，淨開支比率 0.70%。因為持有期貨並要轉倉，UUP 的回報不會與現貨 DXY 完全一致。</p></div>
+      </details>
+      <details>
+        <summary>港元在美匯指數裏面嗎？美匯上升港元會怎樣？</summary>
+        <div class="ans"><p>港元不在 DXY 或 BBDXY 之內；BBDXY 方法學更明確剔除與美元掛鈎的貨幣，並以港元為例。聯繫匯率下，港元兌美元維持在 7.75 至 7.85 之間，所以美匯變動不會令港元兌美元大幅上落，但港元兌歐元、日圓等其他貨幣會大致跟隨美元變動。</p></div>
+      </details>
+      <details>
+        <summary>美匯指數對港股有咩影響？</summary>
+        <div class="ans"><p>主要有兩條渠道。第一是匯價：港元跟隨美元對其他貨幣變動，影響進口成本、出口競爭力和資金流向。第二是利率：聯繫匯率下港元利率傾向跟隨美元利率，影響估值和借貸成本。美匯與港股沒有固定的一對一關係，應同時參考美債孳息、美股夜期和資金流等其他因素。</p></div>
+      </details>
+      <details>
+        <summary>點解歐元升 DXY 不一定跌同樣幅度？</summary>
+        <div class="ans"><p>因為歐元權重是 57.6%，不是 100%。如果其他五隻貨幣不變，歐元兌美元升 1%，DXY 大約跌 0.57%；如果同時日圓、英鎊等亦有變動，DXY 就是六隻貨幣變動的加權幾何平均。可以用本頁的美匯指數計算機逐一試算。</p></div>
+      </details>
+    </div>
+
+    <header class="sh" id="sources">
+      <h2>九、資料來源與整理說明<span>Sources</span></h2>
+    </header>
+    <p>以下來源均在 2026 年 12 月 23 日（香港時間）核對。DXY 公式與權重以 ICE 官方資料為準，並以 Invesco UUP 產品頁的成分權重交叉核對；BBDXY 權重以 Bloomberg 2026 年重組公告為準。</p>
+    <div class="table-wrap no-xscroll">
+      <table class="table sources" id="sources-table">
+        <thead>
+          <tr>
+            <th class="cell-wrap">來源</th>
+            <th class="cell-wrap">用在哪裡</th>
+            <th class="cell-wrap">截至／刊發</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-wrap"><a href="https://www.ice.com/publicdocs/futures_us/ICE_Dollar_Index_FAQ.pdf" rel="noopener">ICE《U.S. Dollar Index Contracts FAQ》</a></td><td class="cell-wrap">公式、六隻貨幣權重、正負號規則、1973 年起源、原本十隻貨幣、沒有定期重組、每 15 秒計算、1985／1986 年期貨與期權上市、DXY 代號、實物交收。</td><td class="cell-wrap">2015 年 6 月（PDF 建立 2016 年 8 月）</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.ice.com/products/194/US-Dollar-Index-Futures" rel="noopener">ICE US Dollar Index Futures 合約規格</a></td><td class="cell-wrap">合約價值 1,000 美元乘指數、最小跳動 0.005、季度月份、六隻貨幣實物交收、最後交易日。</td><td class="cell-wrap">規格頁日期 2026 年 12 月 23 日</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.ice.com/fixed-income-data-services/index-solutions/currency-indices" rel="noopener">ICE Currency Indices</a></td><td class="cell-wrap">ICE U.S. Dollar Index 代號 DXY。</td><td class="cell-wrap">2026-12-23 查閱</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.invesco.com/us/financial-products/etfs/product-detail?audienceType=Investor&amp;ticker=UUP" rel="noopener">Invesco UUP 產品頁</a></td><td class="cell-wrap">UUP 追蹤指數、成立日期、費用、市值、價格、USDX 成分權重。</td><td class="cell-wrap">市值及價格截至 2026-12-22；成分截至 2026-11-30</td></tr>
+          <tr><td class="cell-wrap"><a href="https://assets.bbhub.io/professional/sites/27/2026-Bloomberg-Currency-Indices-Rebalance-Announcement.pdf" rel="noopener">Bloomberg 2026 年貨幣指數年度重組公告</a></td><td class="cell-wrap">BBDXY 12 隻成分貨幣、2026 與 2025 年權重、生效時間。</td><td class="cell-wrap">2026 年 6 月 23 日；生效於 2026 年 6 月 30 日收市後</td></tr>
+          <tr><td class="cell-wrap"><a href="https://assets.bbhub.io/professional/sites/27/Currency-Index-Methodology-23-November-2021.pdf" rel="noopener">Bloomberg Currency Index Methodology</a></td><td class="cell-wrap">BBDXY 成分挑選、貿易與流通量權重、剔除掛鈎貨幣、人民幣上限、改用 CNH、基準 1,000、6 月重組。</td><td class="cell-wrap">2021 年 11 月 23 日版</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.hkma.gov.hk/eng/key-functions/money/linked-exchange-rate-system" rel="noopener">金管局：聯繫匯率制度</a></td><td class="cell-wrap">1983 年 10 月 17 日實施、7.75–7.85 範圍。</td><td class="cell-wrap">頁面最後修訂 2024 年 6 月 27 日</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.hkma.gov.hk/eng/key-functions/money/linked-exchange-rate-system/how-does-the-lers-work/" rel="noopener">金管局：聯繫匯率如何運作</a></td><td class="cell-wrap">強方 7.75、弱方 7.85 兌換保證及自動利率調節機制。</td><td class="cell-wrap">2026-12-23 查閱</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.hkma.gov.hk/eng/key-functions/money/linked-exchange-rate-system/milestones-of-monetary-reform/" rel="noopener">金管局：貨幣改革里程碑</a></td><td class="cell-wrap">1983 年 7.8 掛鈎、2005 年 5 月三項優化措施。</td><td class="cell-wrap">2026-12-23 查閱</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.federalreserve.gov/releases/h10/current/default.htm" rel="noopener">聯儲局 H.10 匯率週報</a></td><td class="cell-wrap">計算機預設匯率、港元兌美元 7.8334–7.8351、廣義美元指數 125.8799。</td><td class="cell-wrap">2026 年 12 月 21 日發佈；數據為 2026 年 12 月 14–18 日</td></tr>
+          <tr><td class="cell-wrap"><a href="https://www.ecb.europa.eu/euro/intro/html/index.en.html" rel="noopener">歐洲央行：歐元簡介</a></td><td class="cell-wrap">歐元於 1999 年 1 月 1 日推出。</td><td class="cell-wrap">2026-12-23 查閱</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-hint">美匯指數、美元指數及相關產品資料只作研究與教育用途，不構成投資建議。日常環球市場行情可參閱 <a href="/news/">News Chart 晨報</a>，口號是「港股美股早報，每朝 9 點前」；策略驗證可使用 <a href="/backtest/">策略回測</a>。</p>
+
+<nav class="postnav-cards" aria-label="更多文章">
+  <a class="postnav-card postnav-card-prev" href="/blog/euro-stoxx-50-constituents-weights/"><span class="postnav-k">← 上一篇</span><span class="postnav-title">歐洲斯托克50指數成分股與國家權重拆解</span></a>
+  <span class="postnav-card postnav-card-next is-disabled" aria-disabled="true"><span class="postnav-k">下一篇 →</span><span class="postnav-title">已是最新一篇</span></span>
+</nav>
+
+<div class="nl-slot">
+      <aside class="nl-card" id="newsletter" aria-labelledby="nl-heading">
+        <div class="nl-card-in">
+          <p class="nl-eye">News Chart · NEWSLETTER</p>
+          <h2 id="nl-heading">每朝 9 點前，港美股早報直送信箱</h2>
+          <p class="nl-lead">News Chart — 隔夜美股、港股盤前、經濟數據與異動股，5 分鐘掌握開市前重點。</p>
+          <form class="nl-form" action="https://buttondown.com/api/emails/embed-subscribe/news-chart" method="post">
+            <label class="nl-sr" for="nl-email">Email</label>
+            <input id="nl-email" class="nl-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="200" placeholder="Email" spellcheck="false">
+            <input type="hidden" name="embed" value="1">
+            <button type="submit">免費訂閱</button>
+          </form>
+          <p class="nl-fine">免費 · 隨時取消 · 由 <a href="https://buttondown.com/news-chart">Buttondown</a> 寄送</p>
+          <p class="nl-disc">本報僅供參考，不構成投資建議</p>
+        </div>
+      </aside>
+    </div>
+</div>
+  </main>
+
+  <footer data-site-footer></footer>
+  <script type="module" src="/assets/js/blog.js"></script>
+  <script type="module" src="/blog/dxy-us-dollar-index-guide/dxy.js"></script>
+  <script type="module" src="/assets/js/site.js"></script>
+</body>
+</html>
