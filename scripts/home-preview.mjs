@@ -1,7 +1,8 @@
 // Publish-time home lead. assemble-deploy.sh runs this after news/ is copied in.
 // It rewrites assets/news-preview.json and the static cover in index.html from the
-// newest /news/YYYYMMDD/ edition, and patches /news/index.html (approved archive
-// title and description, static newsletter card).
+// newest /news/YYYYMMDD/ edition, updates the homepage 近期晨報 list from the latest
+// seven editions, and patches /news/index.html (approved archive title and
+// description, static newsletter card). It does not rewrite archive body copy.
 //
 // Daily edition <title> / og:title / twitter:title / JSON-LD headline are owned by
 // News Analyst (digest serp_hook → day page). This script only reads them.
@@ -84,16 +85,39 @@ function editionIso(compact) {
 }
 
 export function findLatestEdition(siteDir) {
+  const editions = listEditions(siteDir);
+  return editions[0] || null;
+}
+
+export function listEditions(siteDir) {
   const news = join(siteDir, 'news');
-  if (!existsSync(news)) return null;
-  let best = null;
+  if (!existsSync(news)) return [];
+  const editions = [];
   for (const name of readdirSync(news)) {
     if (!editionIso(name)) continue;
     const file = join(news, name, 'index.html');
     if (!existsSync(file)) continue;
-    if (!best || name > best.ymd) best = { ymd: name, file };
+    editions.push({ ymd: name, file });
   }
-  return best;
+  editions.sort((a, b) => (a.ymd < b.ymd ? 1 : a.ymd > b.ymd ? -1 : 0));
+  return editions;
+}
+
+export function editionHeading(html, ymd) {
+  const h1 = visibleText(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1] || '');
+  if (h1) return h1;
+  const title = pageTitleText(html).replace(/\s+[—–-]\s+News Chart\s*$/i, '').trim();
+  if (title) return title;
+  if (/^\d{8}$/.test(ymd || '')) return `${Number(ymd.slice(4, 6))}月${Number(ymd.slice(6, 8))}日港股美股盤前早報`;
+  return '港股美股盤前早報';
+}
+
+export function recentEditionLinks(siteDir, limit = 7) {
+  return listEditions(siteDir).slice(0, limit).map(({ ymd, file }) => ({
+    ymd,
+    href: `/news/${ymd}/`,
+    title: editionHeading(readFileSync(file, 'utf8'), ymd),
+  }));
 }
 
 export function pageTitleText(html) {
@@ -289,6 +313,16 @@ export function applyHomePreview(html, preview) {
   return out;
 }
 
+export function applyHomeRecent(html, editions) {
+  if (!Array.isArray(editions) || !editions.length) return html;
+  const re = /<ul\b[^>]*\bid=["']home-recent-list["'][^>]*>[\s\S]*?<\/ul>/i;
+  if (!re.test(html)) return html;
+  const items = editions
+    .map((edition) => `        <li><a href="${escAttr(edition.href)}">${escText(edition.title)}</a></li>`)
+    .join('\n');
+  return html.replace(re, `<ul id="home-recent-list">\n${items}\n      </ul>`);
+}
+
 function upsertMeta(html, { kind, key, content }) {
   const attr = kind === 'property' ? 'property' : 'name';
   const tag = `<meta ${attr}="${key}" content="${escAttr(content)}">`;
@@ -349,7 +383,8 @@ export function syncSite(siteDir, { digestDir } = {}) {
   writeFileSync(join(siteDir, 'assets', 'news-preview.json'), `${JSON.stringify(preview, null, 2)}\n`);
   const indexPath = join(siteDir, 'index.html');
   if (existsSync(indexPath)) {
-    writeFileSync(indexPath, applyHomeChrome(applyHomePreview(readFileSync(indexPath, 'utf8'), preview)));
+    const home = applyHomeChrome(applyHomePreview(readFileSync(indexPath, 'utf8'), preview));
+    writeFileSync(indexPath, applyHomeRecent(home, recentEditionLinks(siteDir)));
   }
   const archivePath = join(siteDir, 'news', 'index.html');
   if (existsSync(archivePath)) {
@@ -375,7 +410,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const digest = flag(args, '--digest') || process.env.ADRRR_DIGEST_DIR || '';
   const result = syncSite(site, { digestDir: digest || undefined });
   if (!result.updated) {
-    console.log('home preview: no /news/YYYYMMDD/ edition; left the committed cover in place');
+    console.log('home preview: no /news/YYYYMMDD/ edition; left the committed cover and recent list in place');
   } else {
     const hook = result.preview.serp_hook ? `${result.preview.serp_hook.length} chars` : 'empty';
     console.log(`home preview: ${result.preview.href} serp_hook=${hook} stories=${result.preview.stories.length}`);

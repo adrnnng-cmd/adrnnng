@@ -11,13 +11,44 @@ The public site is https://news-chart.com. Pages are static HTML on Cloudflare P
 - [Movers](https://news-chart.com/movers/): 港股異動與板塊熱力圖. Hang Seng Index (恒生指數), Hang Seng Tech Index (恒生科技指數) constituents, and the whole Hong Kong stock market, with 12 sector heat map groups, top 10 gainers and losers, and one related news item per mover. Static market snapshots are rendered in raw HTML in Traditional Chinese. Approximate impact is price change times market cap, not official index points.
 - [Backtest](https://news-chart.com/backtest/): 港股美股策略回測. Daily, weekly, and monthly runs in the browser with five published strategies (TD Sequential, ATR SuperTrend, SMA cross, Donchian breakout, RSI reversion). HSI futures ATR SuperTrend on 1-minute, 5-minute, 30-minute, and 1-hour bars reads precomputed daily scores, with the score cutoff date shown on the page. Results are hypothetical, based on historical fills, and are not trading signals.
 - [Politician Tracker](https://news-chart.com/politician-tracker/): STOCK Act disclosures from a VIP list of members of Congress, plus any member's trade in a Watchlist ticker. Refreshed about 07:05 HKT. Members are listed on this one page; there is no separate URL per member unless a static member page is published later.
+- [Blog](https://news-chart.com/blog/): 港美亞指數成分股與權重拆解，以及香港股票實戰指南（港股通、除淨收息、交易費用等）。
 - [About](https://news-chart.com/about/): About News Chart (by ADRRR), public positioning, data sources, update schedule (每朝 9 點前), and disclaimer.
 - [Morning Report RSS](https://news-chart.com/news/feed.xml): One item per edition that exists under `/news/YYYYMMDD/`. Titles, links, and descriptions come from those pages. A publish time is included only when the page already has one.
 
 `/hsi-lab/` redirects to [Backtest](https://news-chart.com/backtest/) with the HSI futures SuperTrend recipe. That is the only strategy lab URL.
 
+## Blog guides
+
+- [恒生指數成分股與權重](https://news-chart.com/blog/hsi-constituents-weights/)
+- [恒生科技指數成分股與權重](https://news-chart.com/blog/hstech-constituents-weights/)
+- [恒生國企指數成分股與權重](https://news-chart.com/blog/hscei-constituents-weights/)
+- [滬深300指數成分股與權重](https://news-chart.com/blog/csi-300-constituents-weights/)
+- [富時中國A50指數成分股與權重](https://news-chart.com/blog/ftse-china-a50-constituents-weights/)
+- [日經225指數成分股與權重](https://news-chart.com/blog/nikkei-225-constituents-weights/)
+- [KOSPI 權值股與權重](https://news-chart.com/blog/kospi-constituents-weights/)
+- [台灣加權指數權值股與權重](https://news-chart.com/blog/taiex-constituents-weights/)
+- [標普500指數成分股與權重](https://news-chart.com/blog/sp500-constituents-weights/)
+- [納斯達克100指數成分股與權重](https://news-chart.com/blog/qqq-nasdaq-100-constituents-weights/)
+- [道瓊斯指數成分股與權重](https://news-chart.com/blog/dow-jones-djia-constituents-weights/)
+- [費城半導體指數成分股與權重](https://news-chart.com/blog/sox-semiconductor-constituents-weights/)
+- [羅素2000指數成分股與權重](https://news-chart.com/blog/russell-2000-iwm-constituents-weights/)
+- [MSCI 世界指數成分股與國家權重](https://news-chart.com/blog/msci-world-constituents-weights/)
+- [VIX 恐慌指數](https://news-chart.com/blog/vix-volatility-index-guide/)
+- [港股 ADR 折溢價與恒指黑期](https://news-chart.com/blog/hk-adr-black-futures-guide/)
+- [港股開市前競價、收市競價與 VCM](https://news-chart.com/blog/hk-auction-pos-cas-vcm-guide/)
+- [港股 ETF 與高息 ETF](https://news-chart.com/blog/hk-etf-high-dividend-guide/)
+- [港股 IPO 抽新股與暗盤](https://news-chart.com/blog/hk-ipo-grey-market-fini-guide/)
+- [港股沽空機制與沽空比率](https://news-chart.com/blog/hk-short-selling-ratio-guide/)
+- [港股通與北水南向資金](https://news-chart.com/blog/hk-stock-connect-southbound-guide/)
+- [港股除淨日與股息稅](https://news-chart.com/blog/hk-stock-ex-dividend-tax-guide/)
+- [港股交易費用與印花稅](https://news-chart.com/blog/hk-stock-trading-fees-guide/)
+- [港股最低上落價位、碎股與供股合股](https://news-chart.com/blog/hk-tick-size-odd-lots-rights-issue-guide/)
+- [港股窩輪與牛熊證](https://news-chart.com/blog/hk-warrants-cbbc-guide/)
+- [Michael Burry 唱好恒生科技指數](https://news-chart.com/blog/hstech-michael-burry-commentary/)
+
 ## Discovery
 
 - [Sitemap index](https://news-chart.com/sitemap.xml): Points at the page sitemap and, when editions exist, the news archive sitemap. A Google News sitemap is added for editions from today or yesterday in Hong Kong.
+- [Page sitemap](https://news-chart.com/sitemap-pages.xml): Core sections and every `/blog/` article.
 - [RSS](https://news-chart.com/news/feed.xml): Morning Report editions only. Written when the site is assembled with `news/`.
 - [robots.txt](https://news-chart.com/robots.txt): Allows all crawlers, names the major search and AI crawlers, and disallows `/api/`.
