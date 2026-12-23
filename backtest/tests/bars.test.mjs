@@ -24,6 +24,18 @@ test('parseCsv accepts Yahoo/Stooq-style headers and slash dates', () => {
   assert.throws(() => parseCsv('when,price\n2024-01-01,1\n'), /missing/);
 });
 
+test('parseCsv widens a missing or impossible high and low to the open and close', () => {
+  const [a, b] = parseCsv('date,open,high,low,close\n2024-01-02,10,,,11\n2024-01-03,10,9,12,11\n');
+  assert.deepEqual([a.high, a.low], [11, 10]);
+  assert.deepEqual([b.high, b.low], [11, 10]);
+});
+
+test('a daily read rejects minute rows instead of keeping the last one of each day', () => {
+  const csv = 'time,open,high,low,close\n2024-01-02 09:30,1,1,1,1\n2024-01-02 09:31,2,2,2,2\n';
+  assert.equal(parseCsv(csv).length, 1);
+  assert.throws(() => parseCsv(csv, { daily: true }), /日線/);
+});
+
 test('adjustForDividends uses the (1 - D / previous close) back-adjustment', () => {
   const raw = [
     { time: '2024-01-02', open: 100, high: 100, low: 100, close: 100, dividend: 0 },
