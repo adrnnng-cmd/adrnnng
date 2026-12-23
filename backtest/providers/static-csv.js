@@ -9,16 +9,21 @@ let manifestPromise = null;
 const cache = new Map();
 
 function getManifest() {
-  manifestPromise ??= fetch(new URL('manifest.json', BASE), { cache: 'no-cache' }).then((r) => {
-    if (!r.ok) throw new Error(`price manifest HTTP ${r.status}`);
-    return r.json();
-  });
+  manifestPromise ??= fetch(new URL('manifest.json', BASE), { cache: 'no-cache' })
+    .then((r) => {
+      if (!r.ok) throw new Error(`價格清單讀取失敗 (HTTP ${r.status})`);
+      return r.json();
+    })
+    .catch((e) => {
+      manifestPromise = null;
+      throw e;
+    });
   return manifestPromise;
 }
 
 export default {
   id: 'site',
-  name: 'Daily history',
+  name: '本站日線數據',
   kind: 'catalog',
   description: 'Daily OHLCV with dividends and splits, refreshed on a schedule and served as static files.',
 
@@ -35,12 +40,12 @@ export default {
   async load(symbol) {
     const m = await getManifest();
     const entry = m.symbols.find((s) => s.symbol === symbol);
-    if (!entry) throw new Error(`${symbol} is not in the site's price set`);
+    if (!entry) throw new Error(`本站沒有 ${symbol} 的日線數據`);
     if (!cache.has(symbol)) {
       cache.set(
         symbol,
         fetch(new URL(entry.file, BASE)).then(async (r) => {
-          if (!r.ok) throw new Error(`${symbol} prices HTTP ${r.status}`);
+          if (!r.ok) throw new Error(`${symbol} 價格檔讀取失敗 (HTTP ${r.status})`);
           return parseCsv(await r.text());
         }),
       );
@@ -58,7 +63,7 @@ export default {
       currency: entry.currency,
       exchange: entry.exchange,
       bars,
-      hasDividends: true,
+      hasDividends: bars.some((b) => b.dividend > 0),
       source: { ...m.source, asOf: entry.last, stale: entry.stale, fetchedAt: m.generated_at },
       sample: false,
     };

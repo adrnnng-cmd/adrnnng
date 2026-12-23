@@ -77,16 +77,31 @@ export default {
   id: 'atr-supertrend',
   name: 'ATR SuperTrend',
   short: 'SuperTrend',
-  summary: 'Long while the smoothed close holds above a ratcheting ATR band, short while it holds below. On HSI futures, 1m, 5m, 30m, and 1h add the session clock.',
-  tags: ['Trend'],
+  zh: '波幅趨勢線',
+  summary: '平滑收市價守在 ATR 趨勢線之上持好倉，跌穿則離場或反手。恒指期貨 1m、5m、30m、1h 另加時段與時鐘規則。',
+  tags: ['趨勢'],
+  notes: {
+    entry: '平滑收市價升穿下行趨勢線，方向轉為向上。第一根有值的 K 線以向上起步。',
+    exit: '平滑收市價跌穿趨勢線。容許沽空時反手，否則轉持現金。',
+    caution: '橫行市會反覆轉向 (whipsaw)，成本影響大。',
+  },
+  presets: [
+    { id: 'default', label: '預設 10 × 2.5', params: {} },
+    { id: 'tight', label: '貼身 7 × 2', params: { atrLength: 7, factor: 2 } },
+    { id: 'wide', label: '闊距 14 × 3.5', params: { atrLength: 14, factor: 3.5 } },
+  ],
+  sensitivity: {
+    x: { key: 'atrLength', values: [7, 10, 14, 20, 28] },
+    y: { key: 'factor', values: [1.5, 2, 2.5, 3, 4] },
+  },
   capabilities: {
     timeframes: ['1d', '1w', '1mo', '1m', '5m', '30m', '1h'],
     session: true,
   },
   params: [
-    { key: 'atrLength', label: 'ATR length', type: 'number', default: 10, min: 1, max: 200, step: 1 },
-    { key: 'factor', label: 'Factor', type: 'number', default: 2.5, min: 0.1, max: 20, step: 0.1 },
-    { key: 'smoothing', label: 'EMA smoothing', type: 'number', default: 2, min: 1, max: 100, step: 1 },
+    { key: 'atrLength', label: 'ATR 長度', type: 'number', default: 10, min: 1, max: 200, step: 1 },
+    { key: 'factor', label: 'ATR 倍數', type: 'number', default: 2.5, min: 0.1, max: 20, step: 0.1 },
+    { key: 'smoothing', label: 'EMA 平滑', type: 'number', default: 2, min: 1, max: 100, step: 1 },
   ],
   run(bars, p) {
     const st = atrSupertrend(bars, p);

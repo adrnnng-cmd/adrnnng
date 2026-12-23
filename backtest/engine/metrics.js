@@ -23,9 +23,9 @@ function yearsBetween(t0, t1) {
   return (parseBarTime(t1) - parseBarTime(t0)) / DAY_MS / 365.25;
 }
 
-/** Peak-to-trough in the same units as `equity` (index points, not a ratio). */
+/** Peak-to-trough in the same units as `equity` (index points, not a ratio). A points run starts from 0. */
 export function pointsDrawdown(equity) {
-  let peak = -Infinity;
+  let peak = 0;
   return equity.map((v) => {
     if (v > peak) peak = v;
     return v - peak;
@@ -49,7 +49,7 @@ export function computeMetrics({ times, equity, trades = [], positions = [], ris
   // Bars per year estimated from the data: ~252 for US daily, ~365 for crypto, ~52 weekly, ~12 monthly.
   const periodsPerYear = years > 0 ? (n - 1) / years : NaN;
   const rets = [];
-  for (let i = 1; i < n; i++) rets.push(equity[i] / equity[i - 1] - 1);
+  for (let i = 1; i < n; i++) rets.push(equity[i - 1] > 0 ? equity[i] / equity[i - 1] - 1 : 0);
   const rfPer = Math.pow(1 + riskFreeRate, 1 / periodsPerYear) - 1;
   const excess = rets.map((r) => r - rfPer);
   const sd = sampleStd(rets);
@@ -82,7 +82,7 @@ export function computeMetrics({ times, equity, trades = [], positions = [], ris
   let correlation = NaN;
   if (benchmark && benchmark.length === n && n > 2) {
     const b = [];
-    for (let i = 1; i < n; i++) b.push(benchmark[i] / benchmark[i - 1] - 1);
+    for (let i = 1; i < n; i++) b.push(benchmark[i - 1] > 0 ? benchmark[i] / benchmark[i - 1] - 1 : 0);
     const ma = mean(rets);
     const mb = mean(b);
     let cov = 0;
@@ -126,13 +126,14 @@ export function computeMetrics({ times, equity, trades = [], positions = [], ris
 }
 
 /** Calendar-month returns of an equity curve: [{ year, month (0-11), ret }], plus yearly totals.
- *  `absolute: true` stores point changes instead of ratios. */
+ *  `absolute: true` stores point changes from 0 instead of ratios. A period that starts at zero equity
+ *  (after ruin) has no return and is null. */
 export function periodReturns(times, equity, { absolute = false } = {}) {
   const months = [];
   const years = [];
-  let mStart = equity[0];
-  let yStart = equity[0];
-  const delta = (end, start) => (absolute ? end - start : end / start - 1);
+  let mStart = absolute ? 0 : equity[0];
+  let yStart = mStart;
+  const delta = (end, start) => (absolute ? end - start : start > 0 ? end / start - 1 : null);
   for (let i = 1; i <= times.length; i++) {
     const prev = times[i - 1];
     const cur = times[i];

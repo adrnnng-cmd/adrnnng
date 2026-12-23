@@ -5,14 +5,14 @@ import { parseCsv } from '../engine/bars.js';
 
 export default {
   id: 'csv',
-  name: 'Your CSV file',
+  name: '自備 CSV 檔案',
   kind: 'file',
   description: 'Read a local CSV (date, open, high, low, close[, volume, dividend]) in the browser. Nothing leaves your device.',
 
   async load(file) {
     const text = await file.text();
-    const bars = parseCsv(text);
-    if (bars.length < 30) throw new Error(`${file.name}: need at least 30 rows, found ${bars.length}`);
+    const bars = parseCsv(text, { daily: true });
+    if (bars.length < 30) throw new Error(`${file.name}: 最少需要 30 列數據，現有 ${bars.length} 列`);
     const symbol = file.name.replace(/\.[^.]+$/, '').toUpperCase().slice(0, 24) || 'CSV';
     return {
       symbol,
@@ -21,7 +21,7 @@ export default {
       exchange: '',
       bars,
       hasDividends: bars.some((b) => b.dividend > 0),
-      source: { name: `Your file: ${file.name}`, note: 'User-supplied data, read locally. Not verified by this site.', asOf: bars[bars.length - 1].time },
+      source: { name: '自備檔案', note: '只在瀏覽器內讀取，本站沒有核實。', asOf: bars[bars.length - 1].time },
       sample: false,
       userSupplied: true,
     };

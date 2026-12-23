@@ -203,7 +203,7 @@ test('ticker timeframe policy: 1m, 5m, 30m, and 1h only for HSI futures', () => 
   assert.equal(spy.find((t) => t.id === '15m'), undefined);
   for (const id of ['1m', '5m', '30m', '1h']) {
     assert.equal(spy.find((t) => t.id === id).disabled, true, id);
-    assert.match(spy.find((t) => t.id === id).reason, /1m, 5m, 30m, and 1h are only available for HSI futures/);
+    assert.match(spy.find((t) => t.id === id).reason, /1m、5m、30m、1h 只提供恒指期貨/);
     assert.equal(lockedSymbol(id), 'HSImain');
   }
   const hsi = timeframeChoices('HSImain');

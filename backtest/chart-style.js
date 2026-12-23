@@ -7,7 +7,7 @@ export const CHART = {
   up: '#0b8a3e',
   down: '#d0182a',
   accent: '#111111',
-  bh: '#8a8a8a',
+  bh: '#7a7a7a',
   long: '#1a3fd1',
   short: '#d0182a',
   exit: '#111111',
@@ -17,9 +17,11 @@ export const CHART = {
   areaBottom: 'rgba(17,17,17,0.0)',
   ddFill1: 'rgba(208,24,42,0.04)',
   ddFill2: 'rgba(208,24,42,0.28)',
-  bhDrawdown: 'rgba(148,163,184,0.7)',
+  bhDrawdown: '#7a7a7a',
   exposureLong: 'rgba(26,63,209,0.45)',
   exposureShort: 'rgba(208,24,42,0.45)',
+  study1: '#1a3fd1',
+  study2: '#b06a00',
   histUp: 'rgba(11,138,62,0.45)',
   histDown: 'rgba(208,24,42,0.45)',
 };
@@ -42,7 +44,7 @@ export function strategyAreaOptions() {
     topColor: CHART.areaTop,
     bottomColor: CHART.areaBottom,
     priceLineVisible: false,
-    title: 'Strategy',
+    title: '',
   };
 }
 
@@ -55,7 +57,7 @@ export function drawdownSeriesOptions() {
     topLineColor: CHART.down,
     lineWidth: 1.5,
     priceLineVisible: false,
-    title: 'Strategy',
+    title: '',
   };
 }
 
@@ -64,7 +66,7 @@ export function buyHoldLineOptions() {
     color: CHART.bh,
     lineWidth: 1.5,
     priceLineVisible: false,
-    title: 'Buy & hold',
+    title: '',
   };
 }
 
@@ -78,28 +80,4 @@ export function supertrendLabel(side) {
     text: buy ? 'Buy' : 'Sell',
     size: 1.4,
   };
-}
-
-export function isSupertrendOverlay(name) {
-  return name === 'SuperTrend up' || name === 'SuperTrend down';
-}
-
-/** One candle per stored session day. Open is the previous close, so a rising day is green. */
-export function pointCandles(points) {
-  const out = [];
-  let prev = 0;
-  for (const point of points) {
-    const close = point?.value;
-    if (close == null || !Number.isFinite(close)) continue;
-    const open = prev;
-    out.push({
-      time: point.time,
-      open,
-      high: Math.max(open, close),
-      low: Math.min(open, close),
-      close,
-    });
-    prev = close;
-  }
-  return out;
 }

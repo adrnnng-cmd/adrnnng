@@ -4,8 +4,8 @@
 
 export const HSI_FUTURES = Object.freeze({
   symbol: 'HSImain',
-  name: 'HSI Futures',
-  group: 'Futures',
+  name: '恒指期貨 HSI Futures',
+  group: '期貨 Futures',
   currency: 'pts',
   exchange: 'HKFE',
 });
@@ -21,14 +21,16 @@ export const INTRADAY_MINUTES = Object.freeze({
 export const INTRADAY_TIMEFRAMES = Object.freeze(Object.keys(INTRADAY_MINUTES));
 
 export const TIMEFRAME_CHOICES = Object.freeze([
-  { id: '1d', label: 'Daily', intraday: false },
-  { id: '1w', label: 'Weekly', intraday: false },
-  { id: '1mo', label: 'Monthly', intraday: false },
+  { id: '1d', label: '日線', intraday: false },
+  { id: '1w', label: '週線', intraday: false },
+  { id: '1mo', label: '月線', intraday: false },
   { id: '1m', label: '1m', intraday: true },
   { id: '5m', label: '5m', intraday: true },
   { id: '30m', label: '30m', intraday: true },
   { id: '1h', label: '1h', intraday: true },
 ]);
+
+export const INTRADAY_ONLY = '1m、5m、30m、1h 只提供恒指期貨。';
 
 export function isHsiFutures(symbol) {
   return symbol === HSI_FUTURES.symbol;
@@ -44,7 +46,7 @@ export function timeframeChoices(symbol) {
   return TIMEFRAME_CHOICES.map((tf) => ({
     ...tf,
     disabled: tf.intraday && !allowed,
-    reason: tf.intraday && !allowed ? '1m, 5m, 30m, and 1h are only available for HSI futures' : '',
+    reason: tf.intraday && !allowed ? INTRADAY_ONLY : '',
   }));
 }
 

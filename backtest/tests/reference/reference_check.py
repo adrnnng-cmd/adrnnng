@@ -3,7 +3,7 @@
     node backtest/tests/reference/run-engine.mjs SPY > /tmp/engine-SPY.json
     python3 backtest/tests/reference/reference_check.py SPY /tmp/engine-SPY.json
 
-This file re-implements dividend adjustment, resampling, TD Sequential, order
+This file re-implements dividend adjustment, resampling, every strategy, order
 execution and every metric from the written rules in README.md (Backtest section), using only the Python
 standard library and without sharing code with the JavaScript engine. It then compares trade
 lists and metrics case by case and prints a hand-checkable walk-through of the first TD trade.
@@ -122,23 +122,136 @@ def td_target(rows, entry):
     return {i: (1 if i in buys else -1) for i in buys ^ sells}  # bars with both signals are ignored
 
 
+# ---------------------------------------------------------------- the other strategies
+def supertrend_target(rows, length, factor, smoothing):
+    """Trend per bar from the written rules: EMA seeded with the first close, Wilder ATR, ratcheting line."""
+    n = len(rows)
+    a = 2 / (smoothing + 1)
+    smooth = []
+    for r in rows:
+        smooth.append(r["c"] if not smooth else a * r["c"] + (1 - a) * smooth[-1])
+    tr = [rows[0]["h"] - rows[0]["l"]] + [
+        max(rows[i]["h"], rows[i - 1]["c"]) - min(rows[i]["l"], rows[i - 1]["c"]) for i in range(1, n)
+    ]
+    width = [None] * n
+    avg = sum(tr[:length]) / length
+    width[length - 1] = avg * factor
+    for i in range(length, n):
+        avg = avg + (tr[i] - avg) / length
+        width[i] = avg * factor
+    out, up, line = {}, True, smooth[length - 1] - width[length - 1]
+    out[length - 1] = 1
+    for i in range(length, n):
+        if up:
+            line = max(line, smooth[i] - width[i])
+            if smooth[i] < line:
+                up, line = False, smooth[i] + width[i]
+        else:
+            line = min(line, smooth[i] + width[i])
+            if smooth[i] > line:
+                up, line = True, smooth[i] - width[i]
+        out[i] = 1 if up else -1
+    return out
+
+
+def sma_target(rows, fast, slow):
+    c = [r["c"] for r in rows]
+    out = {}
+    for i in range(slow - 1, len(c)):
+        f, s = statistics.fmean(c[i - fast + 1:i + 1]), statistics.fmean(c[i - slow + 1:i + 1])
+        if f != s:
+            out[i] = 1 if f > s else -1
+    return out
+
+
+def donchian_target(rows, entry, leave):
+    out, pos = {}, 0
+    for i in range(entry, len(rows)):
+        outer, inner, c = rows[i - entry:i], rows[i - leave:i], rows[i]["c"]
+        if c > max(r["h"] for r in outer):
+            pos = 1
+        elif c < min(r["l"] for r in outer):
+            pos = -1
+        elif (pos == 1 and c < min(r["l"] for r in inner)) or (pos == -1 and c > max(r["h"] for r in inner)):
+            pos = 0
+        out[i] = pos
+    return out
+
+
+def rsi_target(rows, length, oversold, leave, trend):
+    c = [r["c"] for r in rows]
+    moves = [b - a for a, b in zip(c, c[1:])]
+    gain = sum(max(m, 0) for m in moves[:length]) / length
+    loss = sum(max(-m, 0) for m in moves[:length]) / length
+    value = {}
+    for i in range(length, len(c)):
+        if i > length:
+            gain += (max(moves[i - 1], 0) - gain) / length
+            loss += (max(-moves[i - 1], 0) - loss) / length
+        value[i] = 100 * gain / (gain + loss) if gain + loss > 0 else 50
+    out, pos = {}, 0
+    for i in range(max(length, trend - 1), len(c)):
+        avg = statistics.fmean(c[i - trend + 1:i + 1]) if trend > 1 else None
+        v = value[i]
+        if (pos == 1 and v > leave) or (pos == -1 and v < 100 - leave):
+            pos = 0
+        if pos == 0 and v < oversold and (avg is None or c[i] > avg):
+            pos = 1
+        elif pos == 0 and v > 100 - oversold and (avg is None or c[i] < avg):
+            pos = -1
+        out[i] = pos
+    return out
+
+
+def target_for(case, rows):
+    p = case["params"]
+    return {
+        "td-sequential": lambda: td_target(rows, p["entry"]),
+        "atr-supertrend": lambda: supertrend_target(rows, p["atrLength"], p["factor"], p["smoothing"]),
+        "sma-cross": lambda: sma_target(rows, p["fast"], p["slow"]),
+        "donchian-breakout": lambda: donchian_target(rows, p["entry"], p["exit"]),
+        "rsi-reversion": lambda: rsi_target(rows, p["length"], p["oversold"], p["exit"], p["trend"]),
+    }[case["strategy"]]()
+
+
 # ---------------------------------------------------------------- execution
-def simulate(rows, target: dict, start, end, capital, comm_bps, slip_bps, allow_short, stop_pct=0.0):
+def simulate(rows, target: dict, start, end, capital, comm_bps, slip_bps, allow_short, stop_pct=0.0, borrow_pct=0.0):
     cm, sl = comm_bps / 1e4, slip_bps / 1e4
     cash, units, pos = capital, 0.0, 0
     entry = None  # (index, fill, equity_at_entry, entry_commission)
     order = None
     locked = 0
     eq, trades = [], []
+    lent, broke = 0.0, False
+
+    def wipe_out(i, px, at_close):
+        """The short has lost the account: covered here, equity 0, no more trades."""
+        trades.append({"side": "short", "entryTime": rows[entry[0]]["t"], "entryPrice": entry[1], "exitTime": rows[i]["t"],
+                       "exitPrice": px * (1 + sl), "pnl": -entry[2], "returnPct": -100.0, "reason": "ruin", "bars": i - entry[0] + at_close})
+
     for i in range(start, end + 1):
         r = rows[i]
+        if broke:
+            eq.append(0.0)
+            continue
+        if pos == -1 and borrow_pct:
+            gap = (date.fromisoformat(r["t"]) - date.fromisoformat(rows[i - 1]["t"])).days
+            due = -units * rows[i - 1]["c"] * borrow_pct / 100 * gap / 365
+            cash -= due
+            lent += due
+        if pos == -1 and cash + units * r["o"] <= 0:
+            wipe_out(i, r["o"], 0)
+            cash, units, pos, broke = 0.0, 0.0, 0, True
+            eq.append(0.0)
+            continue
         if order is not None and order[0] != pos:
             want, why = order
             if pos != 0:
                 px = r["o"] * (1 - pos * sl)
                 fee = abs(units) * px * cm
                 cash += units * px - fee
-                pnl = pos * (px - entry[1]) * abs(units) - entry[3] - fee
+                pnl = pos * (px - entry[1]) * abs(units) - entry[3] - fee - lent
+                lent = 0.0
                 trades.append({"side": "long" if pos == 1 else "short", "entryTime": rows[entry[0]]["t"], "entryPrice": entry[1],
                                "exitTime": r["t"], "exitPrice": px, "pnl": pnl, "returnPct": pnl / entry[2] * 100, "reason": why,
                                "bars": i - entry[0]})
@@ -152,9 +265,14 @@ def simulate(rows, target: dict, start, end, capital, comm_bps, slip_bps, allow_
                 cash -= want * alloc + fee
                 pos = want
         order = None
+        if pos == -1 and cash + units * r["c"] <= 0:
+            wipe_out(i, r["c"], 1)
+            cash, units, pos, broke = 0.0, 0.0, 0, True
         eq.append(cash + units * r["c"])
         if i == end:
             break
+        if broke:
+            continue
         want, why = pos, "signal"
         raw = target.get(i)
         if raw is None:
@@ -176,7 +294,7 @@ def metrics(times, eq, trades):
     n = len(eq)
     yrs = (date.fromisoformat(times[-1]) - date.fromisoformat(times[0])).days / 365.25
     ppy = (n - 1) / yrs
-    rets = [eq[i] / eq[i - 1] - 1 for i in range(1, n)]
+    rets = [eq[i] / eq[i - 1] - 1 if eq[i - 1] > 0 else 0.0 for i in range(1, n)]
     sd = statistics.stdev(rets)
     mu = statistics.fmean(rets)
     dsd = math.sqrt(sum(min(0.0, x) ** 2 for x in rets) / len(rets))
@@ -235,11 +353,11 @@ def main() -> int:
     failures = 0
     for case, got in zip(cases, engine["cases"]):
         rows = weekly(daily) if case["timeframe"] == "1w" else daily
-        p, o = case["params"], case["options"]
-        target = td_target(rows, p["entry"])
+        o = case["options"]
+        target = target_for(case, rows)
         start = next(i for i, r in enumerate(rows) if r["t"] >= case["from"])
         end = max(i for i, r in enumerate(rows) if r["t"] <= case["to"])
-        eq, trades, _ = simulate(rows, target, start, end, o["capital"], o["commissionBps"], o["slippageBps"], o["allowShort"], o.get("stopLossPct", 0))
+        eq, trades, _ = simulate(rows, target, start, end, o["capital"], o["commissionBps"], o["slippageBps"], o["allowShort"], o.get("stopLossPct", 0), o.get("shortBorrowPct", 0))
         times = [r["t"] for r in rows[start:end + 1]]
         m = metrics(times, eq, trades)
         bh_units = o["capital"] / (1 + o["commissionBps"] / 1e4) / (rows[start]["c"] * (1 + o["slippageBps"] / 1e4))

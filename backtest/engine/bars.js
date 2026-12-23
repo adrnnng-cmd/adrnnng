@@ -3,10 +3,15 @@
 
 const NUM_FIELDS = ['open', 'high', 'low', 'close', 'volume', 'dividend', 'split'];
 
-/** Parse CSV with a header row containing at least date/open/high/low/close. */
-export function parseCsv(text) {
+/**
+ * Parse CSV with a header row containing at least date/open/high/low/close.
+ * A missing or impossible high/low is widened to contain the open and close.
+ * `daily: true` rejects a file with several rows on one date, which is minute data: keeping
+ * one row per date would silently test the last minute of each day.
+ */
+export function parseCsv(text, { daily = false } = {}) {
   const lines = text.replace(/\r/g, '').split('\n').filter((l) => l.trim());
-  if (lines.length < 2) throw new Error('CSV has no data rows');
+  if (lines.length < 2) throw new Error('CSV 沒有數據列');
   const head = lines[0].split(',').map((h) => h.trim().toLowerCase().replace(/[^a-z]/g, ''));
   const col = (names) => head.findIndex((h) => names.includes(h));
   const idx = {
@@ -21,7 +26,7 @@ export function parseCsv(text) {
     split: col(['split', 'splits', 'stocksplits']),
   };
   for (const k of ['time', 'open', 'high', 'low', 'close']) {
-    if (idx[k] < 0) throw new Error(`CSV is missing a "${k === 'time' ? 'date' : k}" column`);
+    if (idx[k] < 0) throw new Error(`CSV 缺少「${k === 'time' ? 'date' : k}」欄 (missing column)`);
   }
   const bars = [];
   for (let i = 1; i < lines.length; i++) {
@@ -30,10 +35,16 @@ export function parseCsv(text) {
     const bar = { time };
     for (const k of NUM_FIELDS) bar[k] = idx[k] >= 0 ? Number(f[idx[k]]) || 0 : 0;
     if (!time || !(bar.close > 0) || !(bar.open > 0)) continue;
+    const top = Math.max(bar.open, bar.close);
+    const bottom = Math.min(bar.open, bar.close);
+    if (!(bar.high >= top)) bar.high = top;
+    if (!(bar.low > 0 && bar.low <= bottom)) bar.low = bottom;
     bars.push(bar);
   }
   bars.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
-  return dedupeByTime(bars);
+  const unique = dedupeByTime(bars);
+  if (daily && unique.length < bars.length) throw new Error('同一日期有多於一列。這裡只讀日線 (daily) CSV，請先把分鐘數據合併成每日一列。');
+  return unique;
 }
 
 function normaliseDate(s) {

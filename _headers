@@ -21,6 +21,12 @@
 /assets/css/*
   Cache-Control: public, max-age=300, must-revalidate
 
+/backtest/*.js
+  Cache-Control: public, max-age=300, must-revalidate
+
+/backtest/*.css
+  Cache-Control: public, max-age=300, must-revalidate
+
 # Indexing.
 # Cloudflare applies every matching rule in file order. A repeated
 # X-Robots-Tag is joined with a comma, and a joined value that still contains

@@ -118,3 +118,54 @@ test('signals before the start date never open positions earlier than the range'
   const r = runBacktest(bars, scripted([1, null, null, null]), {}, { ...free, start: 2 });
   assert.deepEqual(r.positions, [0, 0]);
 });
+
+test('a short that loses the account at a close is covered there and the run stops', () => {
+  const bars = mk([[10, 10], [10, 12], [15, 21], [5, 5], [5, 4], [4, 3]]);
+  const r = runBacktest(bars, scripted([-1, -1, -1, 1, -1, -1]), {}, { ...free, allowShort: true });
+  assert.deepEqual(r.equity, [10000, 8000, 0, 0, 0, 0]);
+  assert.deepEqual(r.positions, [0, -1, -1, 0, 0, 0]);
+  assert.equal(r.ruinedAt, bars[2].time);
+  assert.equal(r.trades.length, 1);
+  assert.equal(r.trades[0].reason, 'ruin');
+  assert.equal(r.trades[0].pnl, -10000);
+  assert.equal(r.trades[0].returnPct, -100);
+  assert.equal(r.trades[0].bars, 2);
+  assert.equal(r.openTrade, null);
+  assert.equal(r.metrics.cagr, -1);
+  assert.equal(r.metrics.totalReturn, -1);
+  assert.equal(r.metrics.maxDrawdown, -1);
+  for (const key of ['volatility', 'sharpe', 'sortino', 'calmar', 'beta']) assert.ok(Number.isFinite(r.metrics[key]), key);
+});
+
+test('a short that gaps through the account is covered at that open, before a pending order', () => {
+  const bars = mk([[10, 10], [10, 11], [25, 9], [9, 9]]);
+  const r = runBacktest(bars, scripted([-1, 1, 1, 1]), {}, { ...free, allowShort: true });
+  assert.deepEqual(r.equity, [10000, 9000, 0, 0]);
+  assert.equal(r.trades[0].exitPrice, 25);
+  assert.equal(r.trades[0].exitTime, bars[2].time);
+  assert.equal(r.trades.length, 1);
+});
+
+test('short borrow is charged per calendar day on the previous close and lands in the trade', () => {
+  const bars = mk([[10, 10], [10, 10], [10, 10], [10, 10], [10, 10], [10, 10]]);
+  const target = [-1, null, null, null, 0, null];
+  const r = runBacktest(bars, scripted(target), {}, { ...free, allowShort: true, shortBorrowPct: 36.5 });
+  const nights = (Date.parse(bars[5].time) - Date.parse(bars[1].time)) / 864e5;
+  assert.ok(close(r.equity.at(-1), 10000 - 10 * nights));
+  assert.ok(close(r.trades[0].pnl, -10 * nights));
+  const long = runBacktest(bars, scripted([1, null, null, null, 0, null]), {}, { ...free, shortBorrowPct: 36.5 });
+  assert.equal(long.equity.at(-1), 10000);
+});
+
+test('index points: the first bar counts, and weekly bars annualise on their own count', () => {
+  const t = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2020, 0, 3) + i * 7 * 864e5).toISOString().slice(0, 10));
+  const bars = t.map((time, i) => ({ time, open: 100 + i, high: 102 + i, low: 99 + i, close: 100 + i + (i % 3), volume: 0 }));
+  const r = runBacktest(bars, scripted([null]), {}, { accounting: 'points', allowShort: true, initialPending: 1 });
+  assert.equal(r.equity[0], 0);
+  assert.equal(r.metrics.points, r.equity.at(-1));
+  assert.ok(Math.abs(r.metrics.periodsPerYear - 52.18) < 0.1);
+  const loss = runBacktest(mk([[10, 7], [7, 8], [8, 9]]), scripted([null]), {}, { accounting: 'points', initialPending: 1 });
+  assert.deepEqual(loss.equity, [-3, -2, -1]);
+  assert.equal(loss.metrics.maxDrawdownPoints, -3);
+  assert.equal(loss.metrics.periodsPerYear, 252);
+});

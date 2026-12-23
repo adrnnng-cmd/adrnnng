@@ -9,9 +9,13 @@
 //  - Optional engine-level risk exits (stop loss, take profit, max bars held) are checked on the
 //    close and also fill at the next open. After a risk exit the same side is not re-entered until
 //    the strategy's target changes.
+//  - Ruin is absorbing. When a short has lost the whole account at an open or a close, it is bought
+//    back there, equity is set to 0 and the run stops trading. Without this a loss beyond the account
+//    would keep compounding from a negative balance.
+//  - Optional short borrow is charged per calendar day on the previous close.
 //  - Buy & hold buys at the close of the first bar with the same costs.
 
-import { computeMetrics, drawdownSeries, pointsDrawdown } from './metrics.js';
+import { computeMetrics, drawdownSeries, parseBarTime, pointsDrawdown } from './metrics.js';
 
 export const DEFAULT_OPTIONS = Object.freeze({
   capital: 10000,
@@ -21,6 +25,7 @@ export const DEFAULT_OPTIONS = Object.freeze({
   stopLossPct: 0,
   takeProfitPct: 0,
   maxHoldBars: 0,
+  shortBorrowPct: 0,
   riskFreeRate: 0,
 });
 
@@ -43,6 +48,7 @@ export function runBacktest(bars, strategy, params, options = {}) {
   const slip = pointsMode ? 0 : o.slippageBps / 1e4;
   const stop = o.stopLossPct / 100;
   const take = o.takeProfitPct / 100;
+  const borrow = pointsMode ? 0 : (Number(o.shortBorrowPct) || 0) / 100 / 365;
   const flattenAtClose = o.flattenAtClose || null;
 
   let cash = pointsMode ? 0 : o.capital;
@@ -52,6 +58,7 @@ export function runBacktest(bars, strategy, params, options = {}) {
   let pending = o.initialPending ?? null;
   let pendingReason = pending != null ? 'signal' : '';
   let lockSide = 0;
+  let ruinedAt = null;
   const trades = [];
   const times = [];
   const equity = [];
@@ -61,7 +68,7 @@ export function runBacktest(bars, strategy, params, options = {}) {
     if (pointsMode) {
       qty = s;
       side = s;
-      entry = { index: i, time: bars[i].time, price, qty: 1, side: s, commission: 0, equity: Math.abs(price) || 1 };
+      entry = { index: i, time: bars[i].time, price, qty: 1, side: s, commission: 0, borrow: 0, equity: Math.abs(price) || 1 };
       return;
     }
     const fill = price * (1 + s * slip);
@@ -71,10 +78,10 @@ export function runBacktest(bars, strategy, params, options = {}) {
     qty = (s * notional) / fill;
     cash = cash - s * notional - commission;
     side = s;
-    entry = { index: i, time: bars[i].time, price: fill, qty, side: s, commission, equity: equityAtEntry };
+    entry = { index: i, time: bars[i].time, price: fill, qty, side: s, commission, borrow: 0, equity: equityAtEntry };
   };
 
-  const close = (i, price, reason, final = false) => {
+  const close = (i, price, reason, { final = false, atClose = final } = {}) => {
     let fill;
     let pnl;
     if (pointsMode) {
@@ -86,7 +93,13 @@ export function runBacktest(bars, strategy, params, options = {}) {
       fill = final ? price : price * (1 - side * slip);
       const commission = final ? 0 : Math.abs(qty) * fill * c;
       cash += qty * fill - commission;
-      pnl = side * (fill - entry.price) * Math.abs(qty) - entry.commission - commission;
+      pnl = side * (fill - entry.price) * Math.abs(qty) - entry.commission - commission - entry.borrow;
+      if (cash <= 0) {
+        cash = 0;
+        pnl = -entry.equity;
+        reason = 'ruin';
+        ruinedAt = bars[i].time;
+      }
     }
     trades.push({
       side: side === 1 ? 'long' : 'short',
@@ -100,7 +113,7 @@ export function runBacktest(bars, strategy, params, options = {}) {
       pnl,
       points: pointsMode ? pnl : undefined,
       returnPct: (pnl / entry.equity) * 100,
-      bars: i - entry.index + (final || reason === 'session' ? 1 : 0),
+      bars: i - entry.index + (atClose ? 1 : 0),
       reason,
       open: final,
     });
@@ -113,20 +126,31 @@ export function runBacktest(bars, strategy, params, options = {}) {
 
   for (let i = start; i <= end; i++) {
     const b = bars[i];
+    if (borrow && side === -1) {
+      const fee = Math.abs(qty) * bars[i - 1].close * borrow * ((parseBarTime(b.time) - parseBarTime(bars[i - 1].time)) / 864e5);
+      cash -= fee;
+      entry.borrow += fee;
+    }
+    if (!pointsMode && side === -1 && mark(b.open) <= 0) {
+      close(i, b.open, 'ruin');
+      pending = null;
+    }
     if (pending !== null && pending !== side) {
       if (side !== 0) close(i, b.open, pendingReason || 'signal');
-      if (pending !== 0) open(i, b.open, pending);
+      if (pending !== 0 && ruinedAt == null) open(i, b.open, pending);
     }
     pending = null;
     pendingReason = '';
 
     const held = side;
-    if (side !== 0 && flattenAtClose?.[i]) close(i, b.close, 'session');
+    if (side !== 0 && flattenAtClose?.[i]) close(i, b.close, 'session', { atClose: true });
+    if (!pointsMode && side === -1 && mark(b.close) <= 0) close(i, b.close, 'ruin', { atClose: true });
 
     times.push(b.time);
     equity.push(mark(b.close));
     positions.push(held);
     if (i === end) break;
+    if (ruinedAt != null) continue;
 
     let desired = side;
     let reason = 'signal';
@@ -157,7 +181,7 @@ export function runBacktest(bars, strategy, params, options = {}) {
     }
   }
 
-  const openTrade = side !== 0 ? (close(end, bars[end].close, 'open at end', true), trades.pop()) : null;
+  const openTrade = side !== 0 ? (close(end, bars[end].close, 'open at end', { final: true }), trades.pop()) : null;
   // close() above settles cash at the last close with no costs; equity[] already reflects that value.
 
   const bh = pointsMode ? buyAndHoldPoints(bars, start, end) : buyAndHold(bars, start, end, o.capital, c, slip);
@@ -188,8 +212,16 @@ export function runBacktest(bars, strategy, params, options = {}) {
     metrics,
     benchmarkMetrics: bhMetrics,
     signal,
+    ruinedAt,
     accounting: pointsMode ? 'points' : 'equity',
   };
+}
+
+/** 252 for daily and intraday runs, as in the stored matrix. Weekly and monthly bars use their own count. */
+function pointsPeriodsPerYear(times, periods) {
+  const years = (parseBarTime(times.at(-1)) - parseBarTime(times[0])) / 864e5 / 365.25;
+  const measured = years > 0 ? (periods - 1) / years : 252;
+  return measured < 150 && periods > 2 ? measured : 252;
 }
 
 function pointsMetrics({ times, equity, trades, positions }) {
@@ -201,7 +233,7 @@ function pointsMetrics({ times, equity, trades, positions }) {
   const dd = pointsDrawdown(equity);
   const maxDrawdownPoints = Math.min(0, ...dd);
   const daily = [];
-  let dayStart = equity[0];
+  let dayStart = 0;
   for (let i = 1; i <= times.length; i++) {
     const prev = String(times[i - 1]).slice(0, 10);
     const cur = times[i] ? String(times[i]).slice(0, 10) : '';
@@ -210,6 +242,7 @@ function pointsMetrics({ times, equity, trades, positions }) {
       dayStart = equity[i - 1];
     }
   }
+  const periodsPerYear = pointsPeriodsPerYear(times, daily.length);
   const mean = daily.length ? daily.reduce((s, x) => s + x, 0) / daily.length : NaN;
   let sd = NaN;
   if (daily.length > 1) {
@@ -217,13 +250,13 @@ function pointsMetrics({ times, equity, trades, positions }) {
   }
   const avg = (arr, pick) => (arr.length ? arr.reduce((s, t) => s + pick(t), 0) / arr.length : NaN);
   return {
-    startEquity: equity[0],
+    startEquity: 0,
     endEquity: equity[equity.length - 1],
-    points: equity[equity.length - 1] - equity[0],
+    points: equity[equity.length - 1],
     totalReturn: null,
     cagr: null,
     volatility: null,
-    sharpe: sd > 0 ? (mean / sd) * Math.sqrt(252) : NaN,
+    sharpe: sd > 0 ? (mean / sd) * Math.sqrt(periodsPerYear) : NaN,
     sortino: null,
     maxDrawdown: null,
     maxDrawdownPoints,
@@ -241,7 +274,7 @@ function pointsMetrics({ times, equity, trades, positions }) {
     exposure: positions.length ? positions.filter((p) => p !== 0).length / positions.length : 0,
     beta: null,
     correlation: null,
-    periodsPerYear: 252,
+    periodsPerYear,
     years: null,
   };
 }

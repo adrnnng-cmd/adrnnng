@@ -1,792 +1,416 @@
+// The Backtest page: reads the controls and the URL into `state`, gets a run (browser engine or stored
+// HSI result), and paints it. State rules live in ui/state.js, HTML in ui/views.js, both without a DOM.
+
 import { PROVIDERS, getProvider } from './providers/index.js';
-import hsiFutures, { BarsPending, loadHsiDaily } from './providers/hsi-futures.js';
-import { lookupHsiResult, ResultMissing, RESULT_DATA_START, presetBounds } from './providers/hsi-results.js';
+import hsiFutures, { loadHsiDaily, loadHsiTape } from './providers/hsi-futures.js';
+import { lookupHsiResult, scoreSiblings, RESULT_ATR, RESULT_DATA_START } from './providers/hsi-results.js';
 import { lookupHsiOverlay } from './providers/hsi-overlay.js';
 import { STRATEGIES, getStrategy, defaultParams, normaliseParams } from './strategies/index.js';
 import { adjustForDividends, resample, indexAtOrAfter, indexAtOrBefore } from './engine/bars.js';
-import { filterDaySession, resampleMinutes, toDaily } from './engine/intraday.js';
-import { runBacktest, DEFAULT_OPTIONS } from './engine/backtest.js';
-import { periodReturns } from './engine/metrics.js';
-import { compose } from './composition/index.js';
-import { RECIPES, getRecipe, defaultCostPoints } from './composition/recipes.js';
+import { runBacktest } from './engine/backtest.js';
+import { RECIPES, defaultCostPoints } from './composition/recipes.js';
 import { compositionSlots, periodAvailability, supportedTimeframe } from './composition/slots.js';
+import { CLOCKS, ENTRY_RULES, EXIT_RULES, exitTimeframes, ruleGrid } from './composition/matrix.js';
 import { deskAssumptions } from './composition/assumptions.js';
-import { HSI_FUTURES, INTRADAY_MINUTES, TIMEFRAME_CHOICES, isHsiFutures, isIntradayTimeframe, timeframeChoices, lockedSymbol } from './symbols.js';
+import { TIMEFRAME_CHOICES, INTRADAY_TIMEFRAMES, isHsiFutures, isIntradayTimeframe, lockedSymbol, timeframeChoices } from './symbols.js';
 import { BacktestCharts } from './charts.js';
+import { NUMBERS, PRESETS, clampNumber, initialState, isLab, lockToMatrix, parseUrl, resolveRange, serialise, withRecipe } from './ui/state.js';
+import { dayOf, daysBetween, hkt, int, pct, pts, ratio } from './ui/format.js';
+import { engineReport, labReport, rollingWindow, sensitivityGrid } from './ui/report.js';
+import * as views from './ui/views.js';
+import * as exporters from './ui/exports.js';
 import { esc } from '/assets/js/site.js';
 
-const ENTRY_RULES = [
-  { id: 'flip', label: 'Any flip' },
-  { id: 'clock', label: 'Clock state' },
-  { id: 'firstFlip', label: 'First flip after the clock' },
-];
-const EXIT_RULES = [
-  { id: 'flat', label: 'Then flat for the day' },
-  { id: 'reenter', label: 'Re-enter the same direction only' },
-  { id: 'reverse', label: 'Reverse' },
-];
-const EXIT_TFS = [
-  { id: '1m', label: '1m' },
-  { id: '5m', label: '5m' },
-  { id: '30m', label: '30m' },
-  { id: '1h', label: '1h' },
-];
-
 const $ = (id) => document.getElementById(id);
-const PRESETS = [
-  { id: '1y', label: '1Y', years: 1 },
-  { id: '3y', label: '3Y', years: 3 },
-  { id: '5y', label: '5Y', years: 5 },
-  { id: '10y', label: '10Y', years: 10 },
-  { id: '20y', label: '20Y', years: 20 },
-  { id: 'max', label: 'Max', years: null },
-];
-const NUM_INPUTS = { capital: 'capital', commission: 'commission', slippage: 'slippage', stop: 'stop', take: 'take', maxbars: 'maxbars', rf: 'rf' };
-const HASH_KEYS = { capital: 'cap', commission: 'comm', slippage: 'slip', stop: 'sl', take: 'tp', maxbars: 'mb', rf: 'rf' };
+const labelOf = (list, id) => list.find((x) => x.id === id)?.label || id;
+const options = (list) => list.map((o) => `<option value="${esc(o.id)}">${esc(o.label)}</option>`).join('');
 
-const state = {
-  provider: 'site',
-  symbol: 'SPY',
-  strategy: 'td-sequential',
-  params: {},
-  tf: '1d',
-  exitTf: '5m',
-  entryRule: 'clock',
-  exitRule: 'reenter',
-  clock: '09:30',
-  confirm: 'none',
-  sessionMode: 'dates',
-  year: 'all',
-  flattenEod: true,
-  costPoints: 0,
-  costTouched: false,
-  exitAtr: 10,
-  recipe: '',
-  from: '',
-  to: '',
-  preset: '10y',
-  short: false,
-  adjust: true,
-  capital: DEFAULT_OPTIONS.capital,
-  commission: DEFAULT_OPTIONS.commissionBps,
-  slippage: DEFAULT_OPTIONS.slippageBps,
-  stop: 0,
-  take: 0,
-  maxbars: 0,
-  rf: 0,
-};
-let dataset = null;
-let lastRun = null;
+let state = initialState();
+/** Settings an old link asked for that the matrix does not hold. Shown until the next change. */
+let adjusted = [];
+let symbols = [];
+let uploaded = null;
+let current = null;
 let charts = null;
 let heatWhich = 'strategy';
-let symbols = [];
+let priceWindow = 'recent';
+const remembered = { daily: null, lab: null };
 
-// ---------------------------------------------------------------- formatting
-const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
-const pct = (v, d = 1, sign = true) => (isNum(v) ? `${sign && v > 0 ? '+' : ''}${(v * 100).toFixed(d)}%` : v === Infinity ? '∞' : '—');
-const pctRaw = (v, d = 2) => (isNum(v) ? `${v > 0 ? '+' : ''}${v.toFixed(d)}%` : '—');
-const ratio = (v, d = 2) => (isNum(v) ? v.toFixed(d) : v === Infinity ? '∞' : '—');
-const int = (v) => (isNum(v) ? Math.round(v).toLocaleString('en-US') : '—');
-const money = (v, cur = '') => (isNum(v) ? `${v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 })}${cur ? ' ' + cur : ''}` : '—');
-const price = (v) => (isNum(v) ? (Math.abs(v) >= 1000 ? v.toFixed(1) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toPrecision(4)) : '—');
-const tone = (v) => (isNum(v) ? (v > 0 ? 'up' : v < 0 ? 'down' : '') : '');
-
-function shiftYears(date, years) {
-  const d = new Date(date + 'T00:00:00Z');
-  d.setUTCFullYear(d.getUTCFullYear() - years);
-  return d.toISOString().slice(0, 10);
+// ---------------------------------------------------------------- state changes
+let timer = null;
+function schedule(ms = 0) {
+  clearTimeout(timer);
+  timer = setTimeout(run, ms);
 }
 
-// ---------------------------------------------------------------- URL state
-function locationParams() {
-  const hash = new URLSearchParams(location.hash.slice(1));
-  const query = new URLSearchParams(location.search);
-  const has = (k) => hash.has(k) || query.has(k);
-  const get = (k) => (hash.has(k) ? hash.get(k) : query.get(k));
-  return { has, get, hash };
+/** Every control goes through here: patch, move onto the matrix if needed, repaint, run. */
+function change(patch, { keepRecipe = false, wait = 0, rebuild = false } = {}) {
+  const next = { ...state, ...patch };
+  if (!keepRecipe) next.recipe = '';
+  const locked = lockToMatrix(next);
+  state = locked.state;
+  adjusted = [];
+  if (rebuild) buildParams();
+  syncControls();
+  schedule(wait);
 }
 
-function readHash() {
-  const { has, get, hash } = locationParams();
-  if (has('recipe') && getRecipe(get('recipe'))) applyRecipe(get('recipe'), { silent: true });
-  if (has('symbol')) state.symbol = get('symbol').toUpperCase();
-  if (has('strategy')) {
-    const id = getStrategy(get('strategy')).id;
-    if (id !== state.strategy) {
-      state.strategy = id;
-      state.recipe = '';
-      state.params = {};
-    }
+const costFor = (exitTf) => (state.costTouched ? {} : { costPoints: defaultCostPoints(exitTf) });
+
+function pickTimeframe(tf) {
+  const symbol = lockedSymbol(tf) || state.symbol;
+  const patch = { tf, symbol };
+  if (isIntradayTimeframe(tf)) {
+    patch.exitTf = exitTimeframes(tf).includes(state.exitTf) ? state.exitTf : tf;
+    Object.assign(patch, costFor(patch.exitTf));
   }
-  if (has('tf') && TIMEFRAME_CHOICES.some((t) => t.id === get('tf'))) state.tf = get('tf');
-  state.tf = supportedTimeframe(getStrategy(state.strategy), state.tf);
-  if (has('xtf') && EXIT_TFS.some((t) => t.id === get('xtf'))) state.exitTf = get('xtf');
-  if (has('entry') && ENTRY_RULES.some((r) => r.id === get('entry'))) state.entryRule = get('entry');
-  if (has('exit') && EXIT_RULES.some((r) => r.id === get('exit'))) state.exitRule = get('exit');
-  if (has('clock') && /^\d{2}:\d{2}$/.test(get('clock'))) state.clock = get('clock');
-  if (has('confirm') && (get('confirm') === 'none' || get('confirm') === 'daily')) state.confirm = get('confirm');
-  if (has('session') && (get('session') === 'year' || get('session') === 'dates')) state.sessionMode = get('session');
-  if (has('year')) state.year = get('year');
-  if (has('flat')) state.flattenEod = get('flat') !== '0';
-  if (has('cost') && isNum(+get('cost'))) {
-    state.costPoints = +get('cost');
-    state.costTouched = true;
-  } else if (!has('recipe')) state.costTouched = false;
-  if (has('xatr') && isNum(+get('xatr'))) state.exitAtr = +get('xatr');
-  if (has('range') && PRESETS.some((p) => p.id === get('range'))) state.preset = get('range');
-  if (has('from')) { state.from = get('from'); state.preset = has('range') || state.sessionMode === 'year' ? state.preset : 'custom'; }
-  if (has('to')) state.to = get('to');
-  if (has('short')) state.short = get('short') === '1';
-  if (has('adj')) state.adjust = get('adj') !== '0';
-  for (const [k, hk] of Object.entries(HASH_KEYS)) if (has(hk) && isNum(+get(hk))) state[k] = +get(hk);
-  const raw = {};
-  for (const [k, v] of hash) if (k.startsWith('p.')) raw[k.slice(2)] = v;
-  for (const [k, v] of new URLSearchParams(location.search)) if (k.startsWith('p.') && !hash.has(k)) raw[k.slice(2)] = v;
-  if (Object.keys(raw).length || !state.params || !Object.keys(state.params).length) {
-    state.params = normaliseParams(getStrategy(state.strategy), { ...state.params, ...raw });
-  }
-  const lock = lockedSymbol(state.tf) || (isIntradayTimeframe(state.exitTf) && isIntradayTimeframe(state.tf) ? lockedSymbol(state.exitTf) : null);
-  if (lock) state.symbol = lock;
+  change(patch);
 }
 
-function writeHash() {
-  const h = new URLSearchParams();
-  if (state.provider === 'site') h.set('symbol', state.symbol);
-  h.set('strategy', state.strategy);
-  const s = getStrategy(state.strategy);
-  const def = defaultParams(s);
-  for (const [k, v] of Object.entries(state.params)) if (v !== def[k]) h.set(`p.${k}`, typeof v === 'boolean' ? (v ? '1' : '0') : String(v));
-  h.set('tf', state.tf);
-  if (state.recipe) h.set('recipe', state.recipe);
-  if (state.sessionMode === 'year') {
-    h.set('session', 'year');
-    h.set('year', state.year);
-  }
-  if (matrixActive()) {
-    h.set('xtf', state.exitTf);
-    h.set('entry', state.entryRule);
-    h.set('exit', state.exitRule);
-    if (state.entryRule !== 'flip') h.set('clock', state.clock);
-    if (state.confirm !== 'none') h.set('confirm', state.confirm);
-    if (!state.flattenEod) h.set('flat', '0');
-    if (state.costTouched || state.costPoints !== defaultCostPoints(state.exitTf)) h.set('cost', String(state.costPoints));
-    if (state.exitTf !== state.tf) h.set('xatr', String(state.exitAtr));
-  }
-  if (state.preset !== 'custom' && state.preset !== 'year') h.set('range', state.preset);
-  h.set('from', state.from);
-  h.set('to', state.to);
-  if (state.short) h.set('short', '1');
-  if (!state.adjust) h.set('adj', '0');
-  for (const [k, hk] of Object.entries(HASH_KEYS)) if (state[k] !== initialNumbers[k]) h.set(hk, String(state[k]));
-  history.replaceState(null, '', `${location.pathname}#${h.toString()}`);
+function setMode(mode) {
+  const lab = isLab(state);
+  if ((mode === 'lab') === lab) return;
+  remembered[lab ? 'lab' : 'daily'] = state;
+  state = remembered[mode] || (mode === 'lab' ? withRecipe(initialState(), 'fast-response') : initialState());
+  adjusted = [];
+  buildParams();
+  syncControls();
+  schedule();
 }
-const initialNumbers = { capital: DEFAULT_OPTIONS.capital, commission: DEFAULT_OPTIONS.commissionBps, slippage: DEFAULT_OPTIONS.slippageBps, stop: 0, take: 0, maxbars: 0, rf: 0 };
 
 // ---------------------------------------------------------------- controls
-function buildStaticControls() {
-  $('provider').innerHTML = PROVIDERS.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
-  $('strategy').innerHTML = STRATEGIES.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+function buildControls() {
+  $('provider').innerHTML = options(PROVIDERS.map((p) => ({ id: p.id, label: p.name })));
+  $('strategy').innerHTML = options(STRATEGIES.map((s) => ({ id: s.id, label: `${s.name} ${s.zh || ''}`.trim() })));
   $('presets').innerHTML = PRESETS.map((p) => `<button type="button" data-v="${p.id}">${p.label}</button>`).join('');
-  $('recipe').innerHTML = `<option value="">Custom</option>${RECIPES.map((r) => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}`;
-  $('entry-rule').innerHTML = ENTRY_RULES.map((r) => `<option value="${esc(r.id)}">${esc(r.label)}</option>`).join('');
-  $('exit-rule').innerHTML = EXIT_RULES.map((r) => `<option value="${esc(r.id)}">${esc(r.label)}</option>`).join('');
+  $('recipe').innerHTML = `<option value="">自訂</option>${RECIPES.map((r) => `<option value="${esc(r.id)}"${r.stored ? '' : ' disabled'}>${esc(r.name)}${r.stored ? '' : '（未有成績）'}</option>`).join('')}`;
+  $('entry-rule').innerHTML = options(ENTRY_RULES);
+  $('exit-rule').innerHTML = options(EXIT_RULES);
+  $('clock').innerHTML = options(CLOCKS.map((c) => ({ id: c, label: c })));
+  for (const id of ['entry-atr', 'exit-atr']) $(id).innerHTML = options(RESULT_ATR.map((n) => ({ id: n, label: n })));
 
-  $('provider').addEventListener('change', async (e) => {
-    state.provider = e.target.value;
-    syncProviderUi();
-    if (getProvider(state.provider).kind === 'catalog') await loadData();
+  const onButton = (id, fn) => $(id).addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-v]');
+    if (b && b.getAttribute('aria-disabled') !== 'true') fn(b.dataset.v);
   });
-  $('symbol').addEventListener('change', async (e) => {
-    if (e.target.value === state.symbol) return;
-    state.symbol = e.target.value;
-    const lock = lockedSymbol(state.tf);
-    if (lock && state.symbol !== lock) state.tf = '1d';
-    await loadData();
+  const onChange = (id, fn) => $(id).addEventListener('change', (e) => fn(e.target.value, e.target));
+
+  onButton('mode', setMode);
+  onChange('provider', (id) => {
+    const intraday = isIntradayTimeframe(state.tf);
+    change({ provider: id, ...(intraday ? { tf: '1d', sessionMode: 'dates' } : {}) });
   });
+  onChange('symbol', (symbol) => change({ symbol, tf: isIntradayTimeframe(state.tf) && !isHsiFutures(symbol) ? '1d' : state.tf }));
   $('file').addEventListener('change', async (e) => {
-    const f = e.target.files?.[0];
-    if (f) await loadData(f);
-  });
-  $('strategy').addEventListener('change', (e) => {
-    state.strategy = e.target.value;
-    state.recipe = '';
-    state.params = defaultParams(getStrategy(state.strategy));
-    state.exitAtr = state.params.atrLength ?? state.exitAtr;
-    const nextTf = supportedTimeframe(getStrategy(state.strategy), state.tf);
-    if (isIntradayTimeframe(state.tf) && !isIntradayTimeframe(nextTf)) state.sessionMode = 'dates';
-    state.tf = nextTf;
-    buildParams();
-    syncCompose();
-    schedule();
-  });
-  $('timeframe').addEventListener('click', async (e) => {
-    const b = e.target.closest('button');
-    if (!b || b.dataset.block === '1') return;
-    const tf = b.dataset.v;
-    const lock = lockedSymbol(tf);
-    const prevSymbol = state.symbol;
-    state.tf = tf;
-    state.recipe = '';
-    if (lock) state.symbol = lock;
-    if (isIntradayTimeframe(tf)) {
-      if (!isIntradayTimeframe(state.exitTf)) state.exitTf = tf;
-      state.short = true;
-      applySessionCost();
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      uploaded = await getProvider('csv').load(file);
+      change({ provider: 'csv', preset: 'max', sessionMode: 'dates' });
+    } catch (err) {
+      uploaded = null;
+      runToken += 1;
+      showError(err);
     }
-    syncCompose();
-    if (state.symbol !== prevSymbol) await loadData();
-    else schedule();
   });
-  $('exit-tf').addEventListener('click', async (e) => {
-    const b = e.target.closest('button');
-    if (!b || b.dataset.block === '1') return;
-    state.exitTf = b.dataset.v;
-    state.recipe = '';
-    applySessionCost();
-    if (!isHsiFutures(state.symbol)) {
-      state.symbol = HSI_FUTURES.symbol;
-      if (!isIntradayTimeframe(state.tf)) state.tf = state.exitTf;
-      syncCompose();
-      await loadData();
-      return;
-    }
-    syncCompose();
-    schedule();
+  onChange('strategy', (id) => {
+    const strategy = getStrategy(id);
+    const params = defaultParams(strategy);
+    const tf = supportedTimeframe(strategy, state.tf);
+    change({ strategy: id, params, tf, exitAtr: params.atrLength ?? state.exitAtr }, { rebuild: true });
   });
-  $('presets').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    state.preset = b.dataset.v;
-    state.sessionMode = 'dates';
-    state.recipe = '';
-    applyPreset();
-    schedule();
+  onButton('timeframe', pickTimeframe);
+  onButton('exit-tf', (exitTf) => change({ exitTf, ...costFor(exitTf) }));
+  onButton('presets', (preset) => change({ preset, sessionMode: 'dates' }));
+  onButton('session-mode', (sessionMode) => change({ sessionMode }));
+  onChange('year', (year) => change({ year, sessionMode: 'year' }));
+  onChange('recipe', (id) => {
+    if (!id) return change({});
+    const next = withRecipe(state, id);
+    return change(next, { keepRecipe: true, rebuild: true });
   });
-  $('recipe').addEventListener('change', async (e) => {
-    if (!e.target.value) {
-      state.recipe = '';
-      schedule();
-      return;
-    }
-    const prev = state.symbol;
-    applyRecipe(e.target.value, { silent: true });
-    syncCompose();
-    buildParams();
-    if (state.symbol !== prev || !dataset || dataset.symbol !== state.symbol) await loadData();
-    else schedule();
-  });
-  $('entry-rule').addEventListener('change', (e) => { state.entryRule = e.target.value; state.recipe = ''; syncCompose(); schedule(); });
-  $('exit-rule').addEventListener('change', (e) => { state.exitRule = e.target.value; state.recipe = ''; schedule(); });
-  $('clock').addEventListener('change', (e) => { state.clock = e.target.value; state.recipe = ''; schedule(); });
-  $('confirm').addEventListener('change', (e) => { state.confirm = e.target.value; state.recipe = ''; schedule(); });
-  $('session-mode').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    state.sessionMode = b.dataset.v;
-    state.recipe = '';
-    if (state.sessionMode === 'year') applyYear();
-    schedule();
-  });
-  $('year').addEventListener('change', (e) => {
-    state.year = e.target.value;
-    state.sessionMode = 'year';
-    state.recipe = '';
-    applyYear();
-    schedule();
-  });
-  $('flatten').addEventListener('change', (e) => { state.flattenEod = e.target.checked; state.recipe = ''; schedule(); });
-  $('entry-atr').addEventListener('input', (e) => {
-    const v = Number(e.target.value);
-    if (!Number.isFinite(v)) return;
-    const atrLength = Math.max(1, Math.min(200, Math.round(v)));
-    state.params = normaliseParams(getStrategy(state.strategy), { ...state.params, atrLength });
-    if (state.exitTf === state.tf) state.exitAtr = atrLength;
-    state.recipe = '';
-    buildParams();
-    schedule(350);
-  });
-  $('exit-atr').addEventListener('input', (e) => {
-    const v = Number(e.target.value);
-    if (!Number.isFinite(v)) return;
-    state.exitAtr = Math.max(1, Math.min(200, Math.round(v)));
-    state.recipe = '';
-    schedule(350);
-  });
+  onChange('entry-rule', (entryRule) => change({ entryRule }));
+  onChange('exit-rule', (exitRule) => change({ exitRule }));
+  onChange('clock', (clock) => change({ clock }));
+  onChange('entry-atr', (v) => change({ params: { ...state.params, atrLength: Number(v) } }, { rebuild: true }));
+  onChange('exit-atr', (v) => change({ exitAtr: Number(v) }));
   $('cost-points').addEventListener('input', (e) => {
     const v = Number(e.target.value);
-    if (e.target.value === '' || !Number.isFinite(v) || v < 0) return;
-    state.costPoints = Math.min(100, v);
-    state.costTouched = true;
-    state.recipe = '';
-    schedule(350);
+    if (e.target.value === '' || !(v >= 0)) return;
+    change({ costPoints: Math.min(100, v), costTouched: true }, { wait: 350 });
   });
-  for (const id of ['from', 'to']) {
-    $(id).addEventListener('change', (e) => {
-      if (!e.target.value) return;
-      state[id] = e.target.value;
-      state.preset = 'custom';
-      state.sessionMode = 'dates';
-      state.recipe = '';
-      schedule();
-    });
-  }
-  for (const [k, id] of Object.entries(NUM_INPUTS)) {
-    $(id).addEventListener('input', (e) => {
-      const v = Number(e.target.value);
-      if (e.target.value === '' || !Number.isFinite(v) || v < 0) return;
-      state[k] = v;
-      schedule(350);
-    });
-  }
-  $('short').addEventListener('change', (e) => { state.short = e.target.checked; schedule(); });
-  $('adjust').addEventListener('change', (e) => { state.adjust = e.target.checked; schedule(); });
+  for (const id of ['from', 'to']) onChange(id, (value) => {
+    if (value) change({ from: $('from').value, to: $('to').value, preset: 'custom', sessionMode: 'dates' });
+  });
+  for (const key of Object.keys(NUMBERS)) $(key).addEventListener('input', (e) => {
+    const v = clampNumber(key, e.target.value);
+    if (v != null) change({ [key]: v }, { wait: 350, keepRecipe: true });
+  });
+  onChange('short', (_, el) => change({ short: el.checked }));
+  onChange('adjust', (_, el) => change({ adjust: el.checked }));
+
   $('settings-toggle').addEventListener('click', () => {
-    const extra = $('cmd-extra');
-    extra.hidden = !extra.hidden;
-    $('settings-toggle').setAttribute('aria-expanded', String(!extra.hidden));
+    const open = $('settings').hidden;
+    $('settings').hidden = !open;
+    $('settings-toggle').setAttribute('aria-expanded', String(open));
   });
-  $('side-toggle').addEventListener('click', () => $('results').classList.add('side-closed'));
-  $('side-reopen').addEventListener('click', () => $('results').classList.remove('side-closed'));
-  $('side-tabs').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-tab]');
-    if (!b) return;
-    const tab = b.dataset.tab;
-    $('side-tabs').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    document.querySelectorAll('.side-pane').forEach((p) => { p.hidden = p.dataset.pane !== tab; });
-  });
-  $('run').addEventListener('click', () => run());
   $('share').addEventListener('click', async () => {
-    writeHash();
+    writeUrl();
+    let text = '已複製';
     try {
       await navigator.clipboard.writeText(location.href);
-      $('share').textContent = 'Copied ✓';
     } catch {
-      $('share').textContent = 'Link in address bar';
+      text = '請複製網址列';
     }
-    setTimeout(() => ($('share').textContent = 'Copy link'), 1800);
+    $('share').textContent = text;
+    setTimeout(() => ($('share').textContent = '複製連結'), 1800);
   });
-  for (const id of ['show-overlays', 'show-tdcounts', 'log-equity']) $(id).addEventListener('change', () => {
-    if (!lastRun || lastRun.stored) return;
-    renderCharts();
+  for (const id of ['show-overlays', 'show-tdcounts', 'log-equity']) $(id).addEventListener('change', paintCharts);
+  onButton('price-window', (v) => {
+    priceWindow = v;
+    press('price-window', v);
+    charts?.showRecent(v === 'recent');
   });
-  $('show-supertrend').addEventListener('change', () => {
-    if (!lastRun) return;
-    if (lastRun.stored) void paintStoredOverlay();
-    else renderCharts();
+  onButton('heat-which', (v) => {
+    heatWhich = v;
+    press('heat-which', v);
+    if (current) $('heatmap').innerHTML = views.heatmap(current.report, v);
   });
-  $('heat-which').addEventListener('click', (e) => {
+  $('robust-run').addEventListener('click', runGrid);
+  $('robust').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-row]');
+    const pick = b && current?.grid?.[b.dataset.row]?.[b.dataset.col];
+    if (pick) change(pick, { rebuild: true });
+  });
+  const toTrade = (e) => {
+    const el = e.target.closest('[data-trade]');
+    const t = el && current?.allTrades?.[el.dataset.trade];
+    if (t) focusChart(t.entryTime, t.exitTime);
+  };
+  $('trades').addEventListener('click', toTrade);
+  $('trade-bars').addEventListener('click', toTrade);
+  $('annual').addEventListener('click', (e) => {
+    const y = e.target.closest('button') && e.target.closest('tr')?.dataset.year;
+    if (y) focusChart(`${y}-01-01`, `${y}-12-31`, 2);
+  });
+  $('exports').addEventListener('click', (e) => {
+    const item = current?.exports?.[e.target.closest('button')?.dataset.i];
+    if (item) download(item.file, item.make());
+  });
+  $('empty-actions').addEventListener('click', (e) => {
     const b = e.target.closest('button');
-    if (!b) return;
-    heatWhich = b.dataset.v;
-    $('heat-which').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    if (lastRun?.stored) return;
-    if (lastRun) renderHeatmap();
+    if (b) emptyActions[b.dataset.i].run();
   });
-  $('csv-export').addEventListener('click', exportTrades);
-  window.addEventListener('hashchange', async () => {
-    const before = state.symbol;
-    readHash();
+  window.addEventListener('hashchange', () => {
+    readUrl();
+    buildParams();
     syncControls();
-    if (state.symbol !== before && state.provider === 'site') await loadData();
-    else schedule(0);
+    schedule();
+  });
+  let resize;
+  window.addEventListener('resize', () => {
+    clearTimeout(resize);
+    resize = setTimeout(paintPlots, 150);
   });
 }
 
 function buildParams() {
   const s = getStrategy(state.strategy);
   $('strategy-summary').textContent = s.summary;
-  $('params').innerHTML = s.params
-    .map((p) => {
-      const v = state.params[p.key];
-      if (p.type === 'boolean') return `<label class="check" title="${esc(p.help || '')}"><input type="checkbox" data-param="${esc(p.key)}" ${v ? 'checked' : ''}> ${esc(p.label)}</label>`;
-      if (p.type === 'select')
-        return `<label class="field wide"><span>${esc(p.label)}</span><select class="select" data-param="${esc(p.key)}">${p.options.map((o) => `<option value="${esc(o.value)}" ${o.value === v ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select></label>`;
-      return `<label class="field"><span>${esc(p.label)}</span><input class="input num" type="number" data-param="${esc(p.key)}" value="${esc(v)}" min="${p.min ?? ''}" max="${p.max ?? ''}" step="${p.step ?? 'any'}"></label>`;
-    })
-    .join('');
+  $('param-presets').innerHTML = (s.presets || []).map((p) => `<button type="button" data-v="${esc(p.id)}">${esc(p.label)}</button>`).join('');
+  $('param-presets').onclick = (e) => {
+    const p = s.presets.find((x) => x.id === e.target.closest('button')?.dataset.v);
+    if (p) change({ params: normaliseParams(s, p.params) }, { rebuild: true });
+  };
+  $('params').innerHTML = s.params.map((p) => {
+    const v = state.params[p.key];
+    const id = `data-param="${esc(p.key)}"`;
+    const title = p.help ? ` title="${esc(p.help)}"` : '';
+    if (p.type === 'boolean') return `<label class="check"${title}><input type="checkbox" ${id}${v ? ' checked' : ''}> ${esc(p.label)}</label>`;
+    if (p.type === 'select') return `<label class="field wide"${title}><span>${esc(p.label)}</span><select class="select" ${id}>${p.options.map((o) => `<option value="${esc(o.value)}"${o.value === v ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></label>`;
+    return `<label class="field"${title}><span>${esc(p.label)}</span><input class="input num" type="number" ${id} value="${esc(v)}" min="${p.min ?? ''}" max="${p.max ?? ''}" step="${p.step ?? 'any'}"></label>`;
+  }).join('');
   $('params').querySelectorAll('[data-param]').forEach((el) => {
     el.addEventListener(el.type === 'number' ? 'input' : 'change', () => {
-      const raw = { ...state.params, [el.dataset.param]: el.type === 'checkbox' ? el.checked : el.value };
       if (el.type === 'number' && (el.value === '' || !Number.isFinite(+el.value))) return;
-      state.params = normaliseParams(s, raw);
-      schedule(el.type === 'number' ? 350 : 0);
+      const params = normaliseParams(s, { ...state.params, [el.dataset.param]: el.type === 'checkbox' ? el.checked : el.value });
+      change({ params }, { wait: el.type === 'number' ? 350 : 0 });
     });
+    // The engine clamps to the allowed range; show the value it used once the visitor leaves the field.
+    if (el.type === 'number') el.addEventListener('blur', () => { el.value = state.params[el.dataset.param]; });
   });
-  $('tdcounts-wrap').hidden = s.id !== 'td-sequential';
+  const n = s.notes || {};
+  $('strategy-rules').innerHTML = [['入場', n.entry], ['離場', n.exit], ['留意', n.caution]]
+    .filter(([, text]) => text).map(([k, text]) => `<div><dt>${k}</dt><dd>${esc(text)}</dd></div>`).join('');
 }
 
-function syncProviderUi() {
-  const p = getProvider(state.provider);
-  $('provider').value = p.id;
-  $('symbol-field').hidden = p.kind !== 'catalog';
-  $('file-field').hidden = p.kind !== 'file';
+function press(id, value) {
+  $(id).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === value)));
 }
 
-function matrixActive() {
-  return compositionSlots(getStrategy(state.strategy), {
-    symbol: state.symbol,
-    timeframe: state.tf,
-    exitTimeframe: state.exitTf,
-    entryRule: state.entryRule,
-  }).matrix;
-}
-
-function sessionActive() {
-  return matrixActive();
-}
-
-function wantsHsiLookup() {
-  return isHsiFutures(state.symbol) && isIntradayTimeframe(state.tf);
-}
-
-function archiveEnd() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function storedShell() {
-  const today = archiveEnd();
-  return {
-    symbol: HSI_FUTURES.symbol,
-    name: HSI_FUTURES.name,
-    currency: HSI_FUTURES.currency,
-    exchange: HSI_FUTURES.exchange,
-    bars: [],
-    stored: true,
-    resolution: '1d',
-    intraday: false,
-    hasDividends: false,
-    source: {
-      name: 'HSI futures',
-      note: 'Stored session score for ATR SuperTrend. One point per session day.',
-      asOf: today,
-    },
-    sample: false,
-  };
-}
-
-const CHROME_IDS = ['price-title', 'price-sub', 'equity-sub', 'dd-sub', 'heat-title', 'heat-sub', 'tradebars-title', 'tradebars-sub'];
-
-function captureChrome() {
-  if (captureChrome.done) return;
-  captureChrome.done = true;
-  captureChrome.map = {};
-  for (const id of CHROME_IDS) captureChrome.map[id] = $(id).innerHTML;
-}
-
-function restoreChrome() {
-  captureChrome();
-  for (const [id, html] of Object.entries(captureChrome.map)) $(id).innerHTML = html;
-  $('heat-which').hidden = false;
-}
-
-function applyRecipe(id, { silent = false } = {}) {
-  const recipe = getRecipe(id);
-  if (!recipe) {
-    state.recipe = '';
-    return;
-  }
-  state.recipe = recipe.id;
-  state.strategy = recipe.strategy;
-  state.symbol = recipe.symbol;
-  state.params = normaliseParams(getStrategy(recipe.strategy), recipe.params);
-  state.tf = recipe.tf;
-  state.exitTf = recipe.exitTf;
-  state.entryRule = recipe.entryRule;
-  state.exitRule = recipe.exitRule;
-  state.clock = recipe.clock;
-  state.confirm = recipe.confirm;
-  state.sessionMode = recipe.sessionMode;
-  state.year = recipe.year;
-  state.flattenEod = recipe.flattenEod;
-  state.costPoints = recipe.costPoints;
-  state.costTouched = recipe.costPoints !== defaultCostPoints(recipe.exitTf);
-  state.exitAtr = recipe.params.atrLength;
-  state.short = true;
-  if (!silent) syncCompose();
-}
-
-function renderTimeframes(slots) {
-  const choices = timeframeChoices(state.symbol);
-  $('timeframe').innerHTML = choices
-    .map((t) => {
-      const avail = periodAvailability(getStrategy(state.strategy), state.symbol, t.id);
-      const disabled = t.disabled || avail.disabled;
-      const reason = avail.block ? avail.reason : t.reason || avail.reason || t.label;
-      const block = avail.block ? ' data-block="1"' : '';
-      return `<button type="button" data-v="${t.id}" ${disabled ? 'aria-disabled="true"' : ''}${block} title="${esc(reason)}">${t.label}</button>`;
-    })
-    .join('');
-  const exitOff = !slots.exitTf.enabled;
-  $('exit-tf').innerHTML = EXIT_TFS
-    .map((t) => `<button type="button" data-v="${t.id}" ${exitOff ? 'aria-disabled="true" data-block="1"' : ''} title="${esc(exitOff ? slots.exitTf.reason : t.label)}">${t.label}</button>`)
-    .join('');
-  const exitField = $('exit-tf').closest('.field');
-  if (exitField) {
-    exitField.title = slots.exitTf.reason || '';
-    exitField.classList.toggle('is-off', exitOff);
-  }
-}
-
-function renderSymbols() {
+function paintSymbols() {
   const lock = isIntradayTimeframe(state.tf);
-  const wanted = state.symbol;
   const groups = [...new Set(symbols.map((s) => s.group))];
-  $('symbol').innerHTML = groups
-    .map((g) => `<optgroup label="${esc(g)}">${symbols
-      .filter((s) => s.group === g)
-      .map((s) => {
-        const disabled = lock && !isHsiFutures(s.symbol);
-        const why = disabled ? ' title="1m, 5m, 30m, and 1h lock the security to HSI futures"' : '';
-        return `<option value="${esc(s.symbol)}"${disabled ? ' disabled' : ''}${why}>${esc(s.symbol)} · ${esc(s.name)}</option>`;
-      })
-      .join('')}</optgroup>`)
-    .join('');
-  if ([...$('symbol').options].some((o) => o.value === wanted && !o.disabled)) $('symbol').value = wanted;
+  $('symbol').innerHTML = groups.map((g) => `<optgroup label="${esc(GROUPS[g] || g)}">${symbols.filter((s) => s.group === g)
+    .map((s) => `<option value="${esc(s.symbol)}"${lock && !isHsiFutures(s.symbol) ? ' disabled' : ''}>${esc(s.symbol)} · ${esc(s.name)}</option>`).join('')}</optgroup>`).join('');
+  $('symbol').value = state.symbol;
 }
-
-function applySessionCost() {
-  if (state.costTouched) return;
-  if (!isIntradayTimeframe(state.tf) && !isIntradayTimeframe(state.exitTf)) return;
-  state.costPoints = defaultCostPoints(state.exitTf);
-}
+const GROUPS = {
+  'Hong Kong': '港股 Hong Kong',
+  'Indices & ETFs': '指數及 ETF',
+  'US Large Caps': '美股大型股',
+  'US Watchlist': '美股觀察名單',
+  Crypto: '加密貨幣 Crypto',
+};
 
 function applySlot(id, slot) {
   const el = $(id);
-  if (!el || !slot) return;
   el.disabled = !slot.enabled;
-  el.title = slot.reason || '';
-  const field = el.closest('.field, .check');
-  if (!field) return;
-  field.hidden = Boolean(slot.hidden);
-  field.title = slot.reason || '';
-  field.classList.toggle('is-off', !slot.enabled);
+  const box = el.closest('.field, .check');
+  box.hidden = Boolean(slot.hidden);
+  box.title = slot.reason || '';
+  box.classList.toggle('is-off', !slot.enabled);
 }
 
-function syncCompose() {
-  const slots = compositionSlots(getStrategy(state.strategy), {
-    symbol: state.symbol,
-    timeframe: state.tf,
-    exitTimeframe: state.exitTf,
-    entryRule: state.entryRule,
-  });
-  ensureYears();
+function setValue(id, value) {
+  if (document.activeElement !== $(id)) $(id).value = value;
+}
+
+function syncControls() {
+  const strategy = getStrategy(state.strategy);
+  const lab = isLab(state);
+  const file = getProvider(state.provider).kind === 'file';
+  const inPoints = !file && isHsiFutures(state.symbol);
+  const slots = compositionSlots(strategy, { symbol: state.symbol, timeframe: state.tf, exitTimeframe: state.exitTf, entryRule: state.entryRule });
+
+  press('mode', lab ? 'lab' : 'daily');
+  $('provider').value = state.provider;
+  $('strategy').value = state.strategy;
+  $('symbol-field').hidden = file;
+  $('file-field').hidden = !file;
+  if (symbols.length) paintSymbols();
+
+  $('tf-label').textContent = lab ? '入場週期' : '週期';
+  $('timeframe').innerHTML = timeframeChoices(state.symbol).map((t) => {
+    const a = periodAvailability(strategy, state.symbol, t.id);
+    const blocked = a.block || (file && t.intraday);
+    const title = blocked ? a.reason || '自備檔案只支援日線數據。' : t.intraday && !lab ? '轉到恒指 Strategy Lab' : '';
+    return `<button type="button" data-v="${t.id}"${blocked ? ' aria-disabled="true"' : ''}${title ? ` title="${esc(title)}"` : ''}>${t.label}</button>`;
+  }).join('');
+  press('timeframe', state.tf);
+
   $('compose-row').hidden = false;
-  $('st-wrap').hidden = state.strategy !== 'atr-supertrend';
-  $('tf-label').textContent = slots.matrix ? 'Entry' : 'Period';
-  renderTimeframes(slots);
-  if (symbols.length) renderSymbols();
-  const session = slots.matrix;
-  if (session) applySessionCost();
-  applySlot('recipe', slots.recipe);
-  applySlot('entry-rule', slots.entry);
-  applySlot('clock', slots.clock);
-  applySlot('exit-rule', slots.exitRule);
-  applySlot('confirm', slots.confirm);
-  applySlot('entry-atr', slots.entryAtr);
-  applySlot('exit-atr', slots.exitAtr);
-  applySlot('flatten', slots.flatten);
-  applySlot('cost-points', slots.cost);
+  $('lab-controls').hidden = !lab;
+  if (lab) {
+    const stored = exitTimeframes(state.tf);
+    $('exit-tf').innerHTML = INTRADAY_TIMEFRAMES.map((t) => `<button type="button" data-v="${t}"${stored.includes(t) ? '' : ` aria-disabled="true" title="成績包未有 ${state.tf} 入場、${t} 離場的組合"`}>${t}</button>`).join('');
+    press('exit-tf', state.exitTf);
+    const map = { recipe: 'recipe', 'entry-rule': 'entry', clock: 'clock', 'exit-rule': 'exitRule', confirm: 'confirm', 'entry-atr': 'entryAtr', 'exit-atr': 'exitAtr', flatten: 'flatten', 'cost-points': 'cost' };
+    for (const [id, slot] of Object.entries(map)) applySlot(id, slots[slot]);
+    $('recipe').value = state.recipe;
+    $('entry-rule').value = state.entryRule;
+    $('exit-rule').value = state.exitRule;
+    $('clock').value = state.clock;
+    $('confirm').value = state.confirm;
+    $('flatten').checked = state.flattenEod;
+    $('entry-atr').value = state.params.atrLength;
+    $('exit-atr').value = state.exitAtr;
+    setValue('cost-points', state.costPoints);
+  }
+  $('compose-hint').textContent = lab ? slots.hint : '';
+  $('compose-hint').hidden = !lab;
+
+  press('session-mode', state.sessionMode);
   $('year-field').hidden = state.sessionMode !== 'year';
-  $('year').disabled = false;
-  $('year').title = '';
-  $('flatten').checked = state.flattenEod;
-  const entryLen = state.params.atrLength ?? state.exitAtr;
-  if (document.activeElement !== $('entry-atr')) $('entry-atr').value = entryLen;
-  if (document.activeElement !== $('exit-atr')) $('exit-atr').value = state.exitTf === state.tf ? entryLen : state.exitAtr;
-  if (document.activeElement !== $('cost-points')) $('cost-points').value = state.costPoints;
-  $('entry-rule').value = state.entryRule;
-  $('exit-rule').value = state.exitRule;
-  $('clock').value = state.clock;
-  $('confirm').value = state.confirm;
-  $('recipe').value = state.recipe || '';
-  if ($('year').options.length) $('year').value = [...$('year').options].some((o) => o.value === state.year) ? state.year : 'all';
-  $('session-mode').querySelectorAll('button').forEach((b) => {
-    b.disabled = false;
-    b.removeAttribute('aria-disabled');
-    b.title = b.dataset.v === 'year' ? 'Sets From and To to that calendar year.' : 'Uses the From and To dates.';
-    b.setAttribute('aria-pressed', String(b.dataset.v === state.sessionMode));
-  });
-  $('timeframe').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state.tf)));
-  $('exit-tf').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state.exitTf)));
-  const points = isHsiFutures(state.symbol);
-  for (const id of ['commission', 'slippage', 'rf', 'stop', 'take', 'maxbars']) $(id).disabled = points;
-  $('short').disabled = points;
-  if (points) $('short').checked = true;
-  $('exec-hint').textContent = session
-    ? 'HSI futures score is index points for one unit. Basis-point commission is not applied. Cost defaults to 8 points on a 1-minute exit and 6 on a 5-minute, 30-minute, or 1-hour exit. 0 is price movement only.'
-    : points
-      ? 'HSI futures on daily, weekly, and monthly bars score index points for one unit. Basis-point commission is not applied. Point cost turns on for 1m, 5m, 30m, and 1h ATR SuperTrend.'
-      : `Fills at the next open. Commission ${state.commission} bps and slippage ${state.slippage} bps on each side. 0 turns that leg off.`;
-  $('compose-hint').textContent = slots.hint;
-  paintAssumptions(session ? 'matrix' : points ? 'hsi-daily' : 'equity');
+  $('date-fields').hidden = state.sessionMode === 'year';
+  press('presets', state.preset);
+
+  for (const el of $('params').querySelectorAll('[data-param]')) el.disabled = lab;
+  $('param-presets').hidden = lab;
+  $('params').title = lab ? slots.study.reason : '';
+  $('exec-fields').disabled = inPoints;
+  for (const key of Object.keys(NUMBERS)) setValue(key, state[key]);
+  $('short').checked = inPoints || state.short;
+  $('borrow').disabled = !state.short;
+  $('exec-hint').textContent = inPoints
+    ? '恒指期貨以一張指數單位的點數計算，好淡倉皆做，不使用這些設定。'
+    : '止蝕、止賺及最長持倉填 0 即關閉。借貨費只在容許沽空時適用。';
+  $('adjust').checked = state.adjust;
+  $('adjust').disabled = inPoints;
+  paintAssumptions();
 }
 
-function paintAssumptions(mode) {
+function paintAssumptions() {
+  const mode = isLab(state) ? 'matrix' : state.provider === 'site' && isHsiFutures(state.symbol) ? 'hsi-daily' : 'equity';
+  const risk = [state.stop && `止蝕 ${state.stop}%`, state.take && `止賺 ${state.take}%`, state.maxbars && `最長持倉 ${state.maxbars} 根`].filter(Boolean).join('、');
   const copy = deskAssumptions({
     mode,
     commission: state.commission,
     slippage: state.slippage,
     costPoints: state.costPoints,
-    confirm: state.confirm,
-    flattenEod: state.flattenEod,
-    entryTimeframe: state.tf,
-    exitTimeframe: state.exitTf,
+    allowShort: state.short,
+    shortBorrow: state.borrow,
+    adjusted: state.adjust && (current?.dataset ? current.dataset.hasDividends : true),
+    risk: risk ? `${risk}。` : '',
   });
-  $('assumptions-line').textContent = copy.line;
-  $('assumptions-cost').textContent = copy.cost;
-  $('assumptions-session').textContent = copy.session;
-  $('assumptions-data').textContent = copy.data;
+  for (const k of ['line', 'fill', 'cost', 'session', 'data']) $(`assumptions-${k}`).textContent = copy[k];
 }
 
-function syncControls() {
-  syncProviderUi();
-  syncCompose();
-  $('symbol').value = state.symbol;
-  $('strategy').value = state.strategy;
-  buildParams();
-  $('presets').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state.preset)));
-  $('from').value = dayOf(state.from);
-  $('to').value = dayOf(state.to);
-  for (const [k, id] of Object.entries(NUM_INPUTS)) if (document.activeElement !== $(id)) $(id).value = state[k];
-  $('short').checked = isHsiFutures(state.symbol) || state.short;
-  $('adjust').checked = state.adjust;
-  $('adjust').disabled = !dataset?.hasDividends;
-}
-
-function dayOf(t) {
-  return t ? String(t).slice(0, 10) : '';
-}
-
-function applyPreset() {
-  if (!dataset || state.preset === 'custom' || state.preset === 'year') return;
-  const p = PRESETS.find((x) => x.id === state.preset);
-  if (!p) return;
-  if (dataset.stored || !dataset.bars?.length) {
-    const window = presetBounds(p.years);
-    state.from = window.from;
-    state.to = window.to;
-    return;
-  }
-  const first = dayOf(dataset.bars[0]?.time);
-  const last = dayOf(dataset.bars.at(-1)?.time);
-  if (!first || !last) return;
-  state.to = last;
-  state.from = p.years == null ? first : [shiftYears(last, p.years), first].sort().at(-1);
-}
-
-function applyYear() {
-  if (!dataset) return;
-  const first = dataset.stored ? RESULT_DATA_START : dayOf(dataset.bars[0].time);
-  const last = dataset.stored ? archiveEnd() : dayOf(dataset.bars.at(-1).time);
-  if (state.year === 'all' || !/^\d{4}$/.test(state.year)) {
-    state.from = first;
-    state.to = last;
-  } else {
-    state.from = [`${state.year}-01-01`, first].sort().at(-1);
-    state.to = [`${state.year}-12-31`, last].sort()[0];
-  }
-  state.preset = 'year';
-}
-
-function ensureYears() {
-  if ($('year').options.length) return;
-  const end = new Date().getFullYear();
+function paintYears(first, last) {
   const years = [];
-  for (let y = 2020; y <= end; y++) years.push(String(y));
-  $('year').innerHTML = `<option value="all">All years</option>${years.map((y) => `<option value="${esc(y)}">${esc(y)}</option>`).join('')}`;
+  for (let y = Number(last.slice(0, 4)); y >= Number(first.slice(0, 4)); y--) years.push(String(y));
+  $('year').innerHTML = `<option value="all">全部年份</option>${years.map((y) => `<option value="${y}">${y}</option>`).join('')}`;
+  $('year').value = state.year;
 }
 
-function fillYears() {
-  if (!dataset || dataset.stored) {
-    ensureYears();
-    return;
-  }
-  const years = [...new Set(dataset.bars.map((b) => dayOf(b.time).slice(0, 4)))].filter(Boolean);
-  $('year').dataset.kind = 'bars';
-  $('year').innerHTML = `<option value="all">All years</option>${years.map((y) => `<option value="${esc(y)}">${esc(y)}</option>`).join('')}`;
+// ---------------------------------------------------------------- URL
+function readUrl() {
+  const parsed = parseUrl(location.search, location.hash);
+  state = parsed.state;
+  adjusted = parsed.changes;
 }
 
-function fillHsiYears() {
-  const end = new Date().getUTCFullYear();
-  const years = [];
-  for (let y = 2020; y <= end; y++) years.push(String(y));
-  const sel = $('year');
-  const current = state.year;
-  sel.dataset.kind = 'hsi';
-  sel.innerHTML = `<option value="all">All years</option>${years.map((y) => `<option value="${esc(y)}">${esc(y)}</option>`).join('')}`;
-  if ([...sel.options].some((o) => o.value === current)) sel.value = current;
+function writeUrl() {
+  const hash = `#${serialise(state)}`;
+  if (location.hash !== hash || location.search) history.replaceState(null, '', location.pathname + hash);
 }
 
-async function populateSymbols() {
-  const siteSyms = await getProvider('site').listSymbols();
-  const fut = await hsiFutures.listSymbols();
-  symbols = [...siteSyms, ...fut];
-  if (!symbols.some((s) => s.symbol === state.symbol)) state.symbol = 'SPY';
-  renderSymbols();
-}
-
-// ---------------------------------------------------------------- data & run
-async function loadData(file) {
-  const p = getProvider(state.provider);
-  $('results').classList.add('loading');
-  $('run-title').textContent = wantsHsiLookup() ? 'Loading result…' : 'Loading prices…';
-  try {
-    if (p.kind !== 'file' && isHsiFutures(state.symbol) && wantsHsiLookup()) {
-      dataset = storedShell();
-      fillHsiYears();
-      if (state.sessionMode === 'year') applyYear();
-      else if (state.preset !== 'custom') applyPreset();
-      else if (!state.from) {
-        state.from = RESULT_DATA_START;
-        state.to = archiveEnd();
-      }
-      await run();
-      return;
-    }
-    if (p.kind !== 'file' && isHsiFutures(state.symbol)) dataset = await loadHsiDaily();
-    else dataset = await p.load(p.kind === 'file' ? file : state.symbol);
-    fillYears();
-    if (state.sessionMode === 'year') applyYear();
-    else if (state.preset !== 'custom' || !state.from) applyPreset();
-    const last = dayOf(dataset.bars.at(-1).time);
-    if (!state.to || state.to > last) state.to = last;
-    await run();
-  } catch (e) {
-    dataset = null;
-    showError(e);
-  }
-}
-
-let timer = null;
-function schedule(ms = 120) {
-  clearTimeout(timer);
-  timer = setTimeout(run, ms);
-}
-
-function viewBars(tf) {
-  let bars = dataset.bars;
-  const intraday = String(bars[0]?.time || '').includes('T');
-  const minutes = INTRADAY_MINUTES[tf];
-  // HSI ATR SuperTrend never reaches this: that run is a stored lookup.
-  if (minutes) {
-    const session = filterDaySession(bars);
-    return minutes === 1 ? session : resampleMinutes(session, minutes);
-  }
-  if (intraday) bars = toDaily(filterDaySession(bars));
-  if (state.adjust && dataset.hasDividends) bars = adjustForDividends(bars);
-  return resample(bars, tf === '1w' || tf === '1mo' ? tf : '1d');
-}
-
+// ---------------------------------------------------------------- run
 let runToken = 0;
 
+class SetupError extends Error {}
+
+async function run() {
+  clearTimeout(timer);
+  const token = ++runToken;
+  gridToken += 1;
+  $('results').classList.add('loading');
+  $('results').setAttribute('aria-busy', 'true');
+  writeUrl();
+  try {
+    const next = isLab(state) ? await runLab() : await runDaily();
+    if (token !== runToken) return;
+    current = next;
+    paint();
+    if (next.overlayPending) await addOverlay(next, token);
+  } catch (e) {
+    if (token === runToken) showError(e);
+  } finally {
+    if (token === runToken) {
+      $('results').classList.remove('loading');
+      $('results').removeAttribute('aria-busy');
+    }
+  }
+}
+
 function lookupInput() {
-  const sameTf = state.exitTf === state.tf;
-  return {
+  const same = state.exitTf === state.tf;
+  const input = {
     strategy: state.strategy,
     entryTimeframe: state.tf,
     exitTimeframe: state.exitTf,
     atrLength: state.params.atrLength,
-    exitAtrLength: sameTf ? state.params.atrLength : state.exitAtr,
+    exitAtrLength: same ? state.params.atrLength : state.exitAtr,
     entryRule: state.entryRule,
     clock: state.clock,
     exitRule: state.exitRule,
@@ -794,665 +418,451 @@ function lookupInput() {
     smoothing: state.params.smoothing,
     confirm: state.confirm,
     flattenEod: state.flattenEod,
-    sessionMode: state.sessionMode,
-    year: state.year,
-    from: state.from,
-    to: state.to,
     costPoints: state.costPoints,
+  };
+  if (state.sessionMode === 'year') return { ...input, sessionMode: 'year', year: state.year };
+  if (state.preset === 'custom') return { ...input, sessionMode: 'dates', from: state.from || RESULT_DATA_START, to: state.to || new Date().toISOString().slice(0, 10) };
+  return { ...input, sessionMode: 'year', year: 'all', presetYears: PRESETS.find((p) => p.id === state.preset)?.years ?? null };
+}
+
+async function runLab() {
+  const [view, tape] = await Promise.all([lookupHsiResult(lookupInput()), loadHsiTape()]);
+  return { lab: true, state, view, tape, report: labReport(view), overlay: null, overlayPending: true, strategy: getStrategy(state.strategy) };
+}
+
+async function addOverlay(run, token) {
+  let overlay = null;
+  try {
+    overlay = await lookupHsiOverlay(run.view);
+  } catch (e) {
+    console.warn(e.message);
+  }
+  if (token !== runToken) return;
+  run.overlay = overlay?.candles.length ? overlay : null;
+  run.overlayPending = false;
+  paintLabStatus();
+  paintCharts();
+}
+
+async function loadDataset(s) {
+  if (s.provider === 'csv') {
+    if (!uploaded) throw new SetupError('請先選擇一個 CSV 檔案。');
+    return uploaded;
+  }
+  return isHsiFutures(s.symbol) ? loadHsiDaily() : getProvider('site').load(s.symbol);
+}
+
+async function runDaily() {
+  const s = state;
+  const strategy = getStrategy(s.strategy);
+  const problem = strategy.check?.(s.params);
+  if (problem) throw new SetupError(problem);
+  const dataset = await loadDataset(s);
+  const info = dataset.userSupplied || isHsiFutures(dataset.symbol) ? null : await getProvider('site').info();
+  const inPoints = isHsiFutures(dataset.symbol) && !dataset.userSupplied;
+  let bars = dataset.bars;
+  if (s.adjust && dataset.hasDividends) bars = adjustForDividends(bars);
+  bars = resample(bars, s.tf);
+  const first = dayOf(dataset.bars[0].time);
+  const last = dayOf(dataset.bars.at(-1).time);
+  const range = resolveRange(s, first, last);
+  const start = indexAtOrAfter(bars, range.from);
+  const end = indexAtOrBefore(bars, range.to);
+  if (end - start < 2) throw new SetupError(`所選範圍少於三根 K 線。${dataset.symbol} 的數據由 ${first} 至 ${last}，請放寬日期或改用較短週期。`);
+  const engine = inPoints
+    ? { start, end, allowShort: true, accounting: 'points' }
+    : {
+      start,
+      end,
+      capital: s.capital,
+      commissionBps: s.commission,
+      slippageBps: s.slippage,
+      allowShort: s.short,
+      shortBorrowPct: s.short ? s.borrow : 0,
+      stopLossPct: s.stop,
+      takeProfitPct: s.take,
+      maxHoldBars: s.maxbars,
+      riskFreeRate: s.rf / 100,
+    };
+  const result = runBacktest(bars, strategy, s.params, engine);
+  return {
+    lab: false,
+    state: s,
+    strategy,
+    dataset,
+    info,
+    first,
+    last,
+    range,
+    bars,
+    engine,
+    result,
+    report: engineReport(result, { riskFreeRate: s.rf / 100 }),
+    allTrades: [...result.trades, ...(result.openTrade ? [result.openTrade] : [])],
   };
 }
 
-async function runStored(token) {
-  syncControls();
-  try {
-    const view = await lookupHsiResult(lookupInput());
-    if (token !== runToken) return;
-    lastRun = { stored: true, view, strategy: getStrategy('atr-supertrend'), params: { ...state.params }, overlay: null, overlayMissing: false };
-    writeHash();
-    renderStored();
-    if ($('show-supertrend').checked) await paintStoredOverlay(token);
-  } catch (e) {
-    if (token !== runToken) return;
-    showError(e);
-  } finally {
-    if (token === runToken) $('results').classList.remove('loading');
-  }
-}
+// ---------------------------------------------------------------- empty and error states
+let emptyActions = [];
 
-async function run() {
-  const token = ++runToken;
-  if (wantsHsiLookup()) {
-    if (!dataset?.stored) {
-      dataset = storedShell();
-      fillHsiYears();
-      if (state.sessionMode === 'year') applyYear();
-    }
-    return runStored(token);
-  }
-  if (dataset?.stored) return loadData();
-  if (!dataset) return;
-  syncControls();
-  try {
-    const strategy = getStrategy(state.strategy);
-    const params = normaliseParams(strategy, state.params);
-    const points = isHsiFutures(dataset.symbol);
-    const minuteBars = String(dataset.bars[0]?.time || '').includes('T');
-    if (isIntradayTimeframe(state.tf) && !minuteBars) {
-      throw new BarsPending('1m, 5m, 30m, and 1h HSI futures bars are not on this site yet.');
-    }
-    const session = sessionActive() && minuteBars;
-    let bars;
-    let signal;
-    let flattenAtClose = null;
-    let accounting = points ? 'points' : 'equity';
-    if (session) {
-      const composed = compose({
-        bars: dataset.bars,
-        strategy,
-        params,
-        spec: {
-          entryTimeframe: state.tf,
-          exitTimeframe: state.exitTf,
-          entryRule: state.entryRule,
-          exitRule: state.exitRule,
-          clock: state.clock,
-          confirm: state.confirm,
-          from: state.from,
-          to: state.to,
-          flattenEod: state.flattenEod,
-          exitAtrLength: state.exitTf !== state.tf ? state.exitAtr : null,
-        },
-      });
-      bars = composed.bars;
-      flattenAtClose = composed.flattenAtClose;
-      accounting = composed.accounting;
-      signal = composed.signal;
-    } else {
-      bars = viewBars(state.tf);
-      const passthrough = compose({
-        bars,
-        strategy,
-        params,
-        spec: { entryTimeframe: state.tf, entryRule: 'signal' },
-      });
-      bars = passthrough.bars;
-      signal = passthrough.signal;
-    }
-    const start = indexAtOrAfter(bars, state.from || dayOf(bars[0].time));
-    const end = indexAtOrBefore(bars, state.to || dayOf(bars.at(-1).time));
-    if (end - start < 2) throw new Error('The selected range contains fewer than three bars. Widen the dates or pick a shorter timeframe.');
-    const pending = session && start > 0 && signal.target[start - 1] != null ? signal.target[start - 1] : null;
-    const result = runBacktest(bars, { run: () => signal }, params, {
-      start,
-      end,
-      capital: state.capital || 10000,
-      commissionBps: points ? 0 : state.commission,
-      slippageBps: points ? 0 : state.slippage,
-      allowShort: points ? true : state.short,
-      stopLossPct: points ? 0 : state.stop,
-      takeProfitPct: points ? 0 : state.take,
-      maxHoldBars: points ? 0 : state.maxbars,
-      riskFreeRate: points ? 0 : state.rf / 100,
-      accounting,
-      flattenAtClose,
-      initialPending: pending,
-      costPoints: session ? state.costPoints : 0,
-    });
-    if (token !== runToken) return;
-    lastRun = { bars, result, strategy, params };
-    writeHash();
-    render();
-  } catch (e) {
-    if (token !== runToken) return;
-    showError(e);
-  } finally {
-    if (token === runToken) $('results').classList.remove('loading');
-  }
-}
-
-function clearWorkspace() {
-  lastRun = null;
-  if (charts) {
-    try {
-      charts.clear('price');
-      charts.clear('equity');
-      charts.clear('drawdown');
-    } catch (err) {
-      console.error(err);
-    }
-  }
-  for (const id of ['heatmap', 'trade-bars', 'trades', 'summary', 'stats', 'stats-trades', 'run-badges']) {
-    if ($(id)) $(id).innerHTML = '';
-  }
-}
-
-function emptyState(message) {
-  const line = `<p class="empty-state">${esc(message)}</p>`;
-  $('heatmap').innerHTML = line;
-  $('trade-bars').innerHTML = line;
-  $('trades').innerHTML = `<tbody><tr><td class="empty-state">${esc(message)}</td></tr></tbody>`;
-  $('summary').innerHTML = `<tbody><tr><td class="empty-state">${esc(message)}</td></tr></tbody>`;
-  $('stats').innerHTML = `<tbody><tr><td class="empty-state">${esc(message)}</td></tr></tbody>`;
-  $('stats-trades').innerHTML = '';
-  $('trades-sub').textContent = message;
-  $('price-sub').textContent = 'No price curve for this run.';
-  $('equity-sub').textContent = 'No profit curve for this run.';
-  $('dd-sub').textContent = 'No drawdown curve for this run.';
-  $('heat-sub').textContent = message;
-  $('tradebars-sub').textContent = message;
+function emptyState({ title, text, actions = [] }) {
+  current = null;
+  $('results').hidden = true;
+  $('empty').hidden = false;
+  $('empty-title').textContent = title;
+  $('empty-text').textContent = text;
+  emptyActions = actions;
+  $('empty-actions').innerHTML = actions.map((a, i) => `<button type="button" class="btn${i ? '' : ' btn-primary'}" data-i="${i}">${esc(a.label)}</button>`).join('');
+  $('notices').innerHTML = noticeHtml(adjustedNotice());
+  $('data-status').innerHTML = '';
+  $('status').textContent = title;
 }
 
 function showError(e) {
-  const pending = e?.code === 'bars-pending' || e?.name === 'BarsPending';
-  const missing = e?.code === 'results-pending' || e?.name === 'ResultMissing';
-  if (pending || missing) console.warn(e.message);
-  else console.error(e);
-  restoreChrome();
-  $('results').classList.remove('loading');
-  clearWorkspace();
-  const empty = pending
-    ? 'No curve. 1m, 5m, 30m, and 1h bars for this selection are not published.'
-    : missing
-      ? 'No curve. This combination is not in the stored result.'
-      : 'No curve. This run did not complete.';
-  emptyState(empty);
-  $('notices').innerHTML = `<div class="notice ${pending || missing ? 'notice-warn' : 'notice-error'}">${esc(e.message || e)}</div>`;
-  $('run-title').textContent = pending
-    ? 'HSI futures bars are not on this site yet'
-    : missing
-      ? e.message || 'This combination is not computed yet.'
-      : 'Could not run this backtest';
-  $('run-sub').textContent = pending
-    ? 'Daily strategies on the other symbols still run. 1m, 5m, 30m, and 1h show up here when a result is published.'
-    : missing
-      ? 'All years stays available. Another control may already have a stored result.'
-      : 'The run stopped before a curve or a statistic was produced.';
-  if (pending) $('run-badges').innerHTML = '<span class="badge">Bars pending</span>';
-  if (missing) $('run-badges').innerHTML = '<span class="badge">Not computed yet</span>';
+  const toLab = { label: '開啟恒指 Strategy Lab', run: () => setMode('lab') };
+  const toDaily = { label: '返回日線研究', run: () => setMode('daily') };
+  const reset = { label: '還原預設', run: () => { state = initialState(); buildParams(); syncControls(); schedule(); } };
+  if (e?.code === 'bars-pending') {
+    return emptyState({
+      title: '恒指期貨日線未提供',
+      text: '本站未有恒指期貨 (HSImain) 日線檔案，因此日線、週線及月線暫時不能回測。1m、5m、30m、1h 可在 Strategy Lab 查看。^HSI 是現貨指數，與期貨不同，不會自動代替。',
+      actions: [toLab, { label: '改用 2800.HK 盈富基金', run: () => change({ symbol: '2800.HK' }) }],
+    });
+  }
+  if (e?.code === 'results-pending') {
+    return emptyState({
+      title: e.message,
+      text: '成績包以外的設定不會即時計算。可改選其他日期，或載入已儲存的組合。',
+      actions: [{ label: '載入 Fast Response', run: () => change(withRecipe(state, 'fast-response'), { keepRecipe: true, rebuild: true }) }, toDaily],
+    });
+  }
+  if (e instanceof SetupError) return emptyState({ title: '未能開始回測', text: e.message, actions: state.provider === 'csv' ? [toDailySite()] : [reset] });
+  console.error(e);
+  return emptyState({ title: '回測未能完成', text: e?.message || String(e), actions: [{ label: '重試', run: () => schedule() }, reset] });
 }
 
-// ---------------------------------------------------------------- render
-function render() {
-  restoreChrome();
-  renderHead();
-  renderSummary();
-  renderCharts();
-  renderHeatmap();
-  renderStats();
-  renderTradeBars();
-  renderTrades();
+const toDailySite = () => ({ label: '使用本站數據', run: () => change({ provider: 'site' }) });
+
+// ---------------------------------------------------------------- paint
+const adjustedNotice = () => (adjusted.length ? [['warn', `連結內有成績包沒有的設定，已改為最接近的組合：${adjusted.join('；')}。`]] : []);
+const noticeHtml = (list) => list.map(([kind, text]) => `<div class="notice${kind ? ` notice-${kind}` : ''}">${esc(text)}</div>`).join('');
+
+function paint() {
+  const { report, lab } = current;
+  $('empty').hidden = true;
+  $('results').hidden = false;
+  if (lab) paintLabHead();
+  else paintDailyHead();
+  paintAssumptions();
+  $('kpis').innerHTML = views.kpis(report);
+
+  const inPoints = report.points;
+  const currency = current.dataset?.currency;
+  $('performance').innerHTML = views.performanceTable(report, currency);
+  $('trade-stats-wrap').hidden = lab;
+  $('trade-stats').innerHTML = lab ? '' : views.tradeStatsTable(current.result.trades, { points: inPoints, currency });
+  $('annual').innerHTML = lab ? views.labYearTable(current.view) : views.annualTable(report);
+  $('perf-note').textContent = lab
+    ? '* 扣成本後的勝率屬估算上限。成績包沒有好淡倉分拆及買入持有。首尾年份可能不足一年。'
+    : '交易統計不包括未平倉。首尾年份可能不足一年。';
+  $('heat-title').textContent = inPoints ? '每月淨點數' : '每月回報 (%)';
+  $('heat-which').hidden = !report.benchmark;
+  if (!report.benchmark) heatWhich = 'strategy';
+  press('heat-which', heatWhich);
+  $('heatmap').innerHTML = views.heatmap(report, heatWhich);
+  $('heat-note').textContent = `灰色代表該月沒有變動。${inPoints ? '單位為指數點。' : ''}`;
+
+  const bar = lab ? '每日' : { '1d': '每日', '1w': '每週', '1mo': '每月' }[current.state.tf];
+  $('dist-title').textContent = `${bar}${inPoints ? '淨點數' : '回報'}分佈（不計零變動，兩端包括極端值）`;
+  const window = rollingWindow(report);
+  $('rolling-title').textContent = `滾動 Sharpe${window ? `（${window} 根 K 線）` : ''}`;
+  $('drawdowns').innerHTML = views.drawdownTable(report);
+  $('halves').innerHTML = views.halvesTable(report);
+  $('distribution').innerHTML = views.distributionTable(report);
+
+  paintRobustness();
+  paintTrades();
+  paintPlots();
+  paintCharts();
+  paintExports();
+  const m = report.metrics;
+  $('status').textContent = `${$('result-title').textContent}：${lab ? `淨點數 ${pts(m.netPoints)}` : inPoints ? `淨點數 ${pts(m.points)}` : `總回報 ${pct(m.totalReturn)}`}，Sharpe ${ratio(m.sharpe)}。`;
 }
 
-function paramSummary() {
-  const { strategy, params } = lastRun;
-  return strategy.params
-    .filter((p) => p.type === 'select' || params[p.key] !== p.default || (p.type === 'number' && strategy.params.length <= 4))
-    .map((p) => {
-      if (p.type === 'select') return p.options.find((o) => o.value === params[p.key])?.label;
-      if (p.type === 'boolean') return `${params[p.key] ? '' : 'no '}${p.label.toLowerCase()}`;
-      return `${p.label.toLowerCase()} ${params[p.key]}`;
-    })
-    .join(', ');
+function paramText({ strategy, state: s }) {
+  return strategy.params.map((p) => {
+    const v = s.params[p.key];
+    if (p.type === 'select') return p.options.find((o) => o.value === v)?.label;
+    if (p.type === 'boolean') return v ? p.label : '';
+    return `${p.label} ${v}`;
+  }).filter(Boolean).join(' · ');
 }
 
-function sourceLabel(src) {
-  return src?.name || 'Market data';
-}
-
-function renderHead() {
-  const { result, strategy } = lastRun;
-  const points = result.accounting === 'points';
-  const tf = TIMEFRAME_CHOICES.find((t) => t.id === state.tf)?.label || state.tf;
-  const exit = sessionActive() && state.exitTf !== state.tf ? ` → ${state.exitTf} exit` : '';
-  const rule = sessionActive() ? ` · ${ENTRY_RULES.find((r) => r.id === state.entryRule)?.label || state.entryRule}${state.entryRule === 'flip' ? '' : ' ' + state.clock} · ${EXIT_RULES.find((r) => r.id === state.exitRule)?.label || ''}` : '';
-  $('run-title').textContent = `${strategy.name} · ${dataset.symbol}`;
-  $('run-sub').innerHTML = `${esc(dataset.name)} · ${esc(tf)}${esc(exit)} · <span class="num">${esc(result.times[0])}</span> → <span class="num">${esc(result.times.at(-1))}</span> · <span class="num">${int(result.times.length)}</span> bars · ${esc(paramSummary())}${rule}${points ? ' · index points' : state.short ? ' · longs & shorts' : ' · long only'}`;
+function paintDailyHead() {
+  const { state: s, strategy, dataset, result, report, info, first, last, range } = current;
   const src = dataset.source || {};
-  const badges = [];
-  if (dataset.sample) badges.push('<span class="badge badge-sample">Sample data</span>');
-  if (dataset.userSupplied) badges.push('<span class="badge badge-sample">Your file</span>');
-  else badges.push(`<span class="badge" title="${esc(src.note || '')}">${esc(sourceLabel(src))} · to ${esc(src.asOf || dayOf(dataset.bars.at(-1).time))}</span>`);
-  badges.push(`<span class="badge">${points ? 'Index points' : state.adjust && dataset.hasDividends ? 'Total return' : 'Price only'}</span>`);
-  $('run-badges').innerHTML = badges.join('');
-  $('log-equity').disabled = points;
-  if (points) $('log-equity').checked = false;
+  $('result-title').textContent = `${dataset.symbol} · ${strategy.name}`;
+  $('result-sub').textContent = `${dataset.name} · ${labelOf(TIMEFRAME_CHOICES, s.tf)} · ${dayOf(result.times[0])} → ${dayOf(result.times.at(-1))} · ${int(result.times.length)} 根 K 線 · ${paramText(current)}`;
+  const badges = [report.points ? '指數點' : s.adjust && dataset.hasDividends ? '總回報' : '只計價格', report.points || s.short ? '好倉及淡倉' : '只做好倉'];
+  if (dataset.userSupplied) badges.unshift('自備檔案');
+  $('run-badges').innerHTML = badges.map((b) => `<span class="badge">${b}</span>`).join('');
 
-  const notes = [];
-  if (dataset.sample) notes.push(['warn', 'This run uses SAMPLE data, not real market prices.']);
-  if (dataset.userSupplied) notes.push(['', `Using your file <b>${esc(src.name.replace('Your file: ', ''))}</b>. Its prices have not been checked by this site.`]);
-  if (src.stale) notes.push(['warn', `The latest refresh of ${esc(dataset.symbol)} failed, so prices end on ${esc(src.asOf)}.`]);
-  if (dataset.symbol.startsWith('^')) notes.push(['', 'Index levels are not directly tradable and exclude dividends; use an ETF (e.g. SPY, QQQ, 2800.HK) for a tradable total-return test.']);
-  if (state.from && dayOf(dataset.bars[0].time) > state.from) notes.push(['', `History for ${esc(dataset.symbol)} starts on ${esc(dayOf(result.times[0]))}; the test begins there.`]);
-  if (result.trades.length === 0 && !result.openTrade) notes.push(['warn', 'No trades were triggered in this range. Try a longer range, another timeframe or different parameters.']);
-  $('notices').innerHTML = notes.map(([k, t]) => `<div class="notice ${k ? 'notice-' + k : ''}">${t}</div>`).join('');
+  if (s.sessionMode !== 'year') {
+    setValue('from', range.from);
+    setValue('to', range.to);
+  }
+  paintYears(first, last);
+  $('from').min = $('to').min = first;
+  $('from').max = $('to').max = last;
+
+  const status = [[`${dataset.symbol} 最後一根日線`, last, src.stale]];
+  if (info) status.push(['數據更新', `${hkt(info.generatedAt)} 香港時間`]);
+  $('data-status').innerHTML = views.dataStatus(status);
+
+  const notes = adjustedNotice();
+  if (result.ruinedAt) notes.push(['error', `帳戶在 ${result.ruinedAt} 因沽空虧損歸零，其後停止交易。這套設定在期內會輸光本金。`]);
+  if (dataset.userSupplied) notes.push(['', '價格來自自備檔案，本站沒有核實。']);
+  if (src.stale) notes.push(['warn', `${dataset.symbol} 最近一次更新失敗，數據只到 ${last}。`]);
+  if (dataset.symbol.startsWith('^')) notes.push(['', '指數不能直接買賣，亦不計股息。如要測試可買賣的總回報，可用 SPY、QQQ 或 2800.HK。']);
+  if (s.sessionMode === 'dates' && s.preset === 'custom' && s.from && s.from < first) notes.push(['', `${dataset.symbol} 的數據由 ${first} 開始，回測由該日起計。`]);
+  if (!current.allTrades.length) notes.push(['warn', '範圍內沒有觸發交易，成績等於持有現金。可放寬日期或調整參數。']);
+  $('notices').innerHTML = noticeHtml(notes);
 }
 
-function splitSides(trades, capital) {
-  const pack = (arr) => {
-    const pnl = arr.reduce((s, t) => s + t.pnl, 0);
-    return {
-      n: arr.length,
-      pnl,
-      pct: capital ? pnl / capital : null,
-      avg: arr.length ? pnl / arr.length : null,
-    };
-  };
-  return {
-    long: pack(trades.filter((t) => t.side === 'long')),
-    short: pack(trades.filter((t) => t.side === 'short')),
-    total: pack(trades),
-  };
+function paintLabHead() {
+  const { state: s, view } = current;
+  const p = view.params;
+  const rule = `${labelOf(ENTRY_RULES, p.entryRule)}${p.clock ? ` ${p.clock}` : ''} · ${labelOf(EXIT_RULES, p.exitRule)}`;
+  $('result-title').textContent = `HSImain · ATR SuperTrend ${s.tf}${s.exitTf === s.tf ? '' : ` → ${s.exitTf}`}`;
+  $('result-sub').textContent = `恒指期貨 · ${p.from} → ${p.to} · ${int(view.metrics.sessionDays)} 個交易日 · ATR ${p.atrLength}${p.exitAtrLength === p.atrLength ? '' : ` / ${p.exitAtrLength}`} · ${rule} · 來回 ${p.costPoints} 點`;
+  $('run-badges').innerHTML = '<span class="badge">預計成績包</span><span class="badge">指數點</span><span class="badge">好倉及淡倉</span>';
+  if (s.sessionMode !== 'year') {
+    setValue('from', p.from);
+    setValue('to', p.to);
+  }
+  paintYears(view.coverage.first, view.coverage.last);
+  $('from').min = $('to').min = view.coverage.first;
+  $('from').max = $('to').max = view.coverage.last;
+  $('notices').innerHTML = noticeHtml(adjustedNotice());
+  paintLabStatus();
 }
 
-function renderSummary() {
-  const trades = lastRun.result.trades;
-  const points = lastRun.result.accounting === 'points';
-  const cap = points ? 0 : lastRun.result.metrics.startEquity || state.capital;
-  const s = splitSides(trades, cap);
-  const cell = (v, cls = '') => `<td class="r ${cls}">${v}</td>`;
-  const row = (label, pick, fmt) => {
-    const L = pick(s.long);
-    const S = pick(s.short);
-    const T = pick(s.total);
-    return `<tr><td>${label}</td>${cell(fmt(L), tone(typeof L === 'number' ? L : null))}${cell(fmt(S), tone(typeof S === 'number' ? S : null))}${cell(fmt(T), tone(typeof T === 'number' ? T : null))}</tr>`;
-  };
-  const pnl = (v) => (points ? (isNum(v) ? `${v > 0 ? '+' : ''}${v.toFixed(1)} pts` : '—') : money(v, dataset.currency));
-  $('summary').innerHTML = `<thead><tr><th></th><th class="r">Long</th><th class="r">Short</th><th class="r">Total</th></tr></thead><tbody>
-    ${row('Trades', (x) => x.n, int)}
-    ${row(points ? 'Points' : 'P&amp;L', (x) => x.pnl, pnl)}
-    ${points ? '' : row('% P&amp;L', (x) => x.pct, (v) => pct(v, 2))}
-    ${row(points ? 'Avg pts' : 'Avg. P&amp;L', (x) => x.avg, pnl)}
-  </tbody>`;
+function paintLabStatus() {
+  const { view, tape, overlay, overlayPending } = current;
+  const { first, last, sessionDays } = view.coverage;
+  const items = [['成績包', `${first} → ${last}（${int(sessionDays)} 個交易日）`]];
+  const tapeDay = tape && dayOf(tape.last);
+  const behind = tape ? daysBetween(last, tapeDay) : 0;
+  items.push(['分鐘數據', tape ? `至 ${tape.last.slice(0, 16).replace('T', ' ')}` : '截止日期未能讀取', !tape]);
+  if (behind > 1) items.push(['未計入成績', `成績包比分鐘數據早 ${behind} 日（曆日）完結`, true]);
+  if (!overlayPending) items.push(['價格圖', overlay ? `至 ${dayOf(overlay.candles.at(-1).time)}` : '這個組合未有價格圖']);
+  $('data-status').innerHTML = views.dataStatus(items);
 }
 
-function renderCharts() {
-  charts ??= new BacktestCharts({ price: $('chart-price'), equity: $('chart-equity'), drawdown: $('chart-dd') });
-  charts.render({
-    bars: lastRun.bars,
-    result: lastRun.result,
-    show: {
-      overlays: $('show-overlays').checked,
-      tdCounts: $('show-tdcounts').checked,
-      logEquity: $('log-equity').checked,
-      supertrend: state.strategy === 'atr-supertrend' ? $('show-supertrend').checked : undefined,
-    },
+function paintCharts() {
+  if (!current) return;
+  charts ??= new BacktestCharts(
+    { price: $('chart-price'), equity: $('chart-equity'), drawdown: $('chart-dd') },
+    { price: $('legend-price'), equity: $('legend-equity'), drawdown: $('legend-dd') },
+  );
+  const key = (cls, text) => `<i class="sw ${cls}"></i>${text}`;
+  const { lab, report } = current;
+  const bench = report.benchmark ? key('sw-bh', '買入持有') : '';
+  $('dd-sub').innerHTML = key('sw-dd', '策略') + bench;
+  $('log-wrap').hidden = report.points;
+  if (lab) {
+    const priced = Boolean(current.overlay);
+    $('overlays-wrap').hidden = !priced;
+    $('overlays-label').textContent = 'SuperTrend 及買賣標記';
+    $('tdcounts-wrap').hidden = true;
+    $('price-window').hidden = !priced;
+    $('price-title').textContent = priced ? '價格與訊號' : '每日淨點數';
+    $('price-sub').innerHTML = priced
+      ? '成績包內的抽樣價格，可獨立捲動，與下面的每日曲線不同步。Buy / Sell 為已儲存的成交方向。'
+      : current.overlayPending ? '正在讀取價格圖…' : '這個組合未有價格圖，改為顯示每日淨點數。';
+    $('equity-title').textContent = '累計淨點數';
+    $('equity-sub').innerHTML = key('sw-strat', '策略（扣成本後）');
+    charts.renderLab({ report, overlay: current.overlay, show: { overlays: $('show-overlays').checked, recent: priceWindow === 'recent' } });
+    return;
+  }
+  const { signal } = current.result;
+  const drawn = [...(signal.overlays || []), ...(signal.panes || []).flatMap((p) => p.series)];
+  $('overlays-wrap').hidden = !drawn.length;
+  $('overlays-label').textContent = '指標線';
+  $('tdcounts-wrap').hidden = current.strategy.id !== 'td-sequential';
+  $('price-window').hidden = true;
+  $('price-title').textContent = '價格與訊號';
+  $('price-sub').innerHTML = `${key('sw-long', '買入')}${report.points || current.state.short ? key('sw-short', '沽空') : ''}${key('sw-exit', '離場（綠賺紅蝕）')}`;
+  $('equity-title').textContent = report.points ? '累計點數' : '資金曲線';
+  $('equity-sub').innerHTML = key('sw-strat', '策略') + bench + key('sw-pos', '底部色帶為持倉');
+  charts.render({ bars: current.bars, result: current.result, show: { overlays: $('show-overlays').checked, tdCounts: $('show-tdcounts').checked, logEquity: $('log-equity').checked } });
+}
+
+function paintPlots() {
+  if (!current) return;
+  const { report, lab } = current;
+  const wide = (id) => Math.max(260, $(id).clientWidth);
+  $('histogram').innerHTML = views.histogramSvg(report, wide('histogram'));
+  $('rolling').innerHTML = views.rollingSvg(report, wide('rolling'));
+  if (!lab) $('trade-bars').innerHTML = views.tradeBarsSvg(current.result.trades, report.points, wide('trade-bars'));
+}
+
+function paintTrades() {
+  const { lab, report } = current;
+  $('trade-bars').hidden = lab;
+  $('trades-title').textContent = lab ? '入場時段' : '交易紀錄';
+  if (lab) {
+    const html = views.labHourTable(current.view);
+    $('trades').innerHTML = html;
+    $('trades-note').textContent = `${html ? '* 估算上限。' : '入場時段只按整個檔案或整個年度儲存，自訂日期不提供。'}成績包沒有逐宗成交，因此不提供交易清單。`;
+    return;
+  }
+  const { trades, openTrade } = current.result;
+  $('trades').innerHTML = views.tradesTable(current.allTrades, { points: report.points, currency: current.dataset.currency });
+  $('trades-note').textContent = `${int(trades.length)} 宗已平倉${openTrade ? '，1 宗未平倉按市價計算' : ''}。${report.points ? '' : `價格為計入滑價後的成交價${current.state.adjust && current.dataset.hasDividends ? '，已按股息調整' : ''}。`}按編號可放大該段走勢。`;
+}
+
+function focusChart(from, to, pad) {
+  charts.focus(from, to, pad);
+  $('chart-price').scrollIntoView({ block: 'center' });
+}
+
+// ---------------------------------------------------------------- robustness
+let gridToken = 0;
+const WARNING = '這不是樣本外測試。從多組參數中挑最好的一組，成績多半會偏高；附近各格同樣穩定才較可信。';
+
+function paintRobustness() {
+  $('robust-run').hidden = current.lab;
+  $('robust-run').disabled = false;
+  $('robust').innerHTML = '';
+  if (!current.lab) {
+    $('robust-note').textContent = `以同一時段及成本，重跑 25 組相近參數。${WARNING}`;
+    return;
+  }
+  const { rows, cols } = ruleGrid();
+  const p = current.view.params;
+  const picks = rows.map((r) => cols.map((c) => ({ entryRule: r.entryRule, clock: r.clock, exitRule: c.exitRule })));
+  const metrics = picks.map((line) => scoreSiblings(current.view, line));
+  current.grid = picks.map((line) => line.map((c) => ({ entryRule: c.entryRule, exitRule: c.exitRule, ...(c.clock ? { clock: c.clock } : {}) })));
+  $('robust-note').textContent = `同一成績包、同一時段及成本下的 15 種進出場規則。上行為 Sharpe，下行為淨點數，按格可切換。${WARNING}`;
+  $('robust').innerHTML = views.robustnessTable({
+    corner: '入場 ＼ 轉向後',
+    cols: cols.map((c) => c.label),
+    rows: rows.map((r, i) => ({
+      label: r.label,
+      cells: metrics[i].map((m, k) => m && {
+        sharpe: m.sharpe,
+        text: pts(m.netPoints),
+        title: `${r.label}，${cols[k].label}：${int(m.trades)} 宗，最大回撤 ${pts(m.maxDrawdownPoints)}`,
+        current: picks[i][k].entryRule === p.entryRule && picks[i][k].clock === p.clock && picks[i][k].exitRule === p.exitRule,
+      }),
+    })),
   });
 }
 
-function heatColor(r, points = false) {
-  if (!isNum(r)) return 'transparent';
-  const scale = points ? 400 : 0.12;
-  const a = Math.min(1, Math.abs(r) / scale) * 0.55 + 0.08;
-  return r >= 0 ? `rgba(11,138,62,${a.toFixed(3)})` : `rgba(208,24,42,${a.toFixed(3)})`;
-}
-
-function renderHeatmap() {
-  const { result } = lastRun;
-  const series = heatWhich === 'bh' ? result.benchmark : result.equity;
-  const points = result.accounting === 'points';
-  const { months, years } = periodReturns(result.times, series, { absolute: points });
-  const byYear = new Map();
-  for (const m of months) {
-    if (!byYear.has(m.year)) byYear.set(m.year, new Array(12).fill(null));
-    byYear.get(m.year)[m.month] = m.ret;
-  }
-  const yearRet = Object.fromEntries(years.map((y) => [y.year, y.ret]));
-  const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const rows = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
-  if (!rows.length) {
-    $('heatmap').innerHTML = '<p class="empty-state">No months in this range.</p>';
-    return;
-  }
-  $('heatmap').innerHTML = `<table class="heat"><thead><tr><th class="y"></th>${names.map((n) => `<th>${n}</th>`).join('')}<th>Year</th></tr></thead><tbody>${rows
-    .map(
-      ([y, ms]) =>
-        `<tr><th class="y">${y}</th>${ms
-          .map((r, mi) =>
-            r == null
-              ? '<td class="empty">·</td>'
-              : Math.abs(r) < 1e-12
-                ? `<td class="flat" title="${names[mi]} ${y}: ${points ? 'flat' : 'in cash'}">0.0</td>`
-                : `<td style="background:${heatColor(r, points)}" title="${names[mi]} ${y}: ${points ? `${r.toFixed(1)} pts` : pct(r, 2)}">${points ? r.toFixed(0) : (r * 100).toFixed(1)}</td>`,
-          )
-          .join('')}<td class="yr" style="background:${heatColor(points ? yearRet[y] : yearRet[y] / 3, points)}">${points ? (isNum(yearRet[y]) ? yearRet[y].toFixed(0) : '—') : pct(yearRet[y], 1)}</td></tr>`,
-    )
-    .join('')}</tbody></table>`;
-}
-
-function renderStats() {
-  const m = lastRun.result.metrics;
-  const b = lastRun.result.benchmarkMetrics;
-  const points = lastRun.result.accounting === 'points';
-  if (points) {
-    const pts = (v) => (isNum(v) ? `${v > 0 ? '+' : ''}${v.toFixed(1)}` : '—');
-    const rows = [
-      ['Net points', pts(m.points), pts(b.points)],
-      ['Max drawdown (pts)', pts(m.maxDrawdownPoints), pts(b.maxDrawdownPoints)],
-      ['Sharpe (ann.)', ratio(m.sharpe), ratio(b.sharpe)],
-      ['Time in market', pct(m.exposure, 1, false), pct(b.exposure, 1, false)],
-    ];
-    const tradeRows = [
-      ['Closed trades', int(m.trades)],
-      ['Win rate', pct(m.winRate, 1, false)],
-      ['Profit factor', ratio(m.profitFactor)],
-      ['Average trade (pts)', pts(m.avgTradePct)],
-      ['Best trade (pts)', pts(m.bestTradePct)],
-      ['Worst trade (pts)', pts(m.worstTradePct)],
-      ['Average bars held', ratio(m.avgBarsHeld, 1)],
-    ];
-    $('stats').innerHTML = `<thead><tr><th>Performance</th><th class="r">Strategy</th><th class="r">Buy &amp; hold</th></tr></thead><tbody>${rows
-      .map((r) => `<tr><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r muted">${r[2]}</td></tr>`)
-      .join('')}</tbody>`;
-    $('stats-trades').innerHTML = `<thead><tr><th>Trades</th><th class="r">Strategy</th></tr></thead><tbody>${tradeRows
-      .map((r) => `<tr><td>${r[0]}</td><td class="r">${r[1]}</td></tr>`)
-      .join('')}</tbody>`;
-    return;
-  }
-  const cur = dataset.currency;
-  const rows = [
-    ['Start equity', money(m.startEquity, cur), money(b.startEquity, cur)],
-    ['End equity', money(m.endEquity, cur), money(b.endEquity, cur)],
-    ['Total return', pct(m.totalReturn, 2), pct(b.totalReturn, 2)],
-    ['CAGR', pct(m.cagr, 2), pct(b.cagr, 2)],
-    ['Volatility (ann.)', pct(m.volatility, 1, false), pct(b.volatility, 1, false)],
-    ['Sharpe ratio', ratio(m.sharpe), ratio(b.sharpe)],
-    ['Sortino ratio', ratio(m.sortino), ratio(b.sortino)],
-    ['Max drawdown', pct(m.maxDrawdown, 2), pct(b.maxDrawdown, 2)],
-    ['Longest drawdown', `${int(m.longestDrawdownDays)} days`, `${int(b.longestDrawdownDays)} days`],
-    ['Calmar ratio', ratio(m.calmar), ratio(b.calmar)],
-    ['Time in market', pct(m.exposure, 1, false), '100.0%'],
-    ['Beta vs B&H', ratio(m.beta), '1.00'],
-    ['Correlation vs B&H', ratio(m.correlation), '1.00'],
-    ['Bars per year (measured)', ratio(m.periodsPerYear, 1), ratio(b.periodsPerYear, 1)],
-  ];
-  const t = lastRun.result.openTrade;
-  const tradeRows = [
-    ['Closed trades', int(m.trades)],
-    ['Win rate', pct(m.winRate, 1, false)],
-    ['Profit factor', ratio(m.profitFactor)],
-    ['Average trade', pctRaw(m.avgTradePct)],
-    ['Average win', pctRaw(m.avgWinPct)],
-    ['Average loss', pctRaw(m.avgLossPct)],
-    ['Best trade', pctRaw(m.bestTradePct)],
-    ['Worst trade', pctRaw(m.worstTradePct)],
-    ['Average bars held', ratio(m.avgBarsHeld, 1)],
-    ['Open position at end', t ? `${t.side} since ${t.entryTime} (${pctRaw(t.returnPct)})` : 'none'],
-  ];
-  $('stats').innerHTML = `<thead><tr><th>Performance</th><th class="r">Strategy</th><th class="r">Buy &amp; hold</th></tr></thead><tbody>${rows
-    .map((r) => `<tr><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r muted">${r[2]}</td></tr>`)
-    .join('')}</tbody>`;
-  $('stats-trades').innerHTML = `<thead><tr><th>Trades</th><th class="r">Strategy</th></tr></thead><tbody>${tradeRows
-    .map((r) => `<tr><td>${r[0]}</td><td class="r">${r[1]}</td></tr>`)
-    .join('')}</tbody>`;
-}
-
-function renderTradeBars() {
-  const el = $('trade-bars');
-  const trades = lastRun.result.trades;
-  if (!trades.length) {
-    el.innerHTML = '<p class="muted" style="padding:50px 0;text-align:center;font-size:13px">No closed trades.</p>';
-    return;
-  }
-  const W = el.clientWidth || 800;
-  const H = el.clientHeight || 150;
-  const padL = 44;
-  const points = lastRun.result.accounting === 'points';
-  const vals = trades.map((t) => (points ? t.pnl : t.returnPct));
-  const maxAbs = Math.max(1, ...vals.map(Math.abs));
-  const hi = Math.max(0, ...vals) || maxAbs * 0.1;
-  const lo = Math.min(0, ...vals) || -maxAbs * 0.1;
-  const y = (v) => 6 + ((hi - v) / (hi - lo)) * (H - 12);
-  const step = (W - padL) / trades.length;
-  const bw = Math.max(1, Math.min(18, step * 0.7));
-  const ticks = [hi, 0, lo].filter((v, i, a) => a.indexOf(v) === i);
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><g class="axis">${ticks
-    .map((t) => `<line x1="${padL}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="rgba(17,17,17,${t === 0 ? 0.28 : 0.06})"/><text x="0" y="${y(t) + 3}">${t > 0 ? '+' : ''}${t.toFixed(0)}${points ? '' : '%'}</text>`)
-    .join('')}</g>${trades
-    .map((t, i) => {
-      const x = padL + i * step + (step - bw) / 2;
-      const v = points ? t.pnl : t.returnPct;
-      const top = y(Math.max(0, v));
-      const h = Math.max(1, Math.abs(y(v) - y(0)));
-      return `<rect data-i="${i}" x="${x}" y="${top}" width="${bw}" height="${h}" fill="${v >= 0 ? '#0b8a3e' : '#d0182a'}"><title>#${i + 1} ${t.side} ${t.entryTime} → ${t.exitTime}: ${points ? `${v.toFixed(1)} pts` : pctRaw(t.returnPct)}</title></rect>`;
-    })
-    .join('')}</svg>`;
-  el.querySelectorAll('rect').forEach((r) => r.addEventListener('click', () => focusTrade(trades[+r.dataset.i])));
-}
-
-function renderTrades() {
-  const { trades, openTrade } = lastRun.result;
-  const points = lastRun.result.accounting === 'points';
-  const cur = points ? 'pts' : dataset.currency;
-  const all = [...trades, ...(openTrade ? [openTrade] : [])];
-  if (!all.length) {
-    $('trades-sub').textContent = 'No closed trades in this range.';
-    $('trades').innerHTML = '<tbody><tr><td class="empty-state">No closed trades.</td></tr></tbody>';
-    return;
-  }
-  const why = (t) => (t.open ? 'marked to market' : t.reason === 'session' ? 'session close' : t.reason);
-  $('trades-sub').textContent = points
-    ? `${trades.length} closed${openTrade ? ' + 1 open' : ''}. One index unit. Points are exit minus entry for a long, and the opposite for a short. Click a row to zoom the charts to it.`
-    : `${trades.length} closed${openTrade ? ' + 1 open' : ''}. Prices are fills after slippage${state.adjust && dataset.hasDividends ? ', on dividend-adjusted prices' : ''}. Click a row to zoom the charts to it.`;
-  $('trades').innerHTML = `<thead><tr><th>#</th><th>Side</th><th>Entry</th><th class="r">Price</th><th>Exit</th><th class="r">Price</th><th class="r">Bars</th><th class="r">${points ? 'Points' : 'Return'}</th><th class="r">${points ? 'Points' : 'P&amp;L'}</th><th>Exit reason</th></tr></thead><tbody>${all
-    .map(
-      (t, i) => `<tr data-i="${i}" class="${t.open ? 'open' : ''}"><td class="muted">${i + 1}</td><td class="side ${t.side}">${t.side === 'long' ? 'Long' : 'Short'}</td><td>${t.entryTime}</td><td class="r">${price(t.entryPrice)}</td>
-      <td>${t.open ? 'open' : t.exitTime}</td><td class="r">${price(t.exitPrice)}</td><td class="r">${t.bars}</td><td class="r ${tone(points ? t.pnl : t.returnPct)}">${points ? (isNum(t.pnl) ? t.pnl.toFixed(1) : '—') : pctRaw(t.returnPct)}</td><td class="r ${tone(t.pnl)}">${points ? (isNum(t.pnl) ? t.pnl.toFixed(1) : '—') : money(t.pnl, cur)}</td><td class="muted">${esc(why(t))}</td></tr>`,
-    )
-    .join('')}</tbody>`;
-  $('trades').querySelectorAll('tbody tr').forEach((tr) => tr.addEventListener('click', () => focusTrade(all[+tr.dataset.i])));
-}
-
-function focusTrade(t) {
-  charts.focus(t.entryTime, t.exitTime);
-  $('chart-price').scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-
-async function paintStoredOverlay(token = runToken) {
-  if (!lastRun?.stored || token !== runToken) return;
-  if (!$('show-supertrend').checked) {
-    renderStored();
-    return;
-  }
-  if (!lastRun.overlay && !lastRun.overlayMissing) {
-    try {
-      const overlay = await lookupHsiOverlay(lastRun.view, { from: state.from, to: state.to });
-      if (token !== runToken || !lastRun?.stored) return;
-      if (overlay) lastRun.overlay = overlay;
-      else lastRun.overlayMissing = true;
-    } catch (err) {
-      if (token !== runToken || !lastRun?.stored) return;
-      console.warn(err?.message || err);
-      lastRun.overlayMissing = true;
+async function runGrid() {
+  const run = current;
+  const token = ++gridToken;
+  const grid = sensitivityGrid(run.strategy, run.state.params);
+  const cells = grid.cells.map((line) => line.map((c) => c && { pending: true }));
+  const draw = () => {
+    $('robust').innerHTML = views.robustnessTable({
+      corner: `${grid.y.label} ＼ ${grid.x.label}`,
+      cols: grid.x.values,
+      rows: grid.y.values.map((label, i) => ({ label, cells: cells[i] })),
+    });
+  };
+  run.grid = grid.cells.map((line) => line.map((c) => c && { params: c.params }));
+  $('robust-run').disabled = true;
+  draw();
+  for (let i = 0; i < cells.length; i++) {
+    for (let k = 0; k < cells[i].length; k++) {
+      const c = grid.cells[i][k];
+      if (!c) continue;
+      const { metrics: m } = runBacktest(run.bars, run.strategy, c.params, run.engine);
+      const value = run.report.points ? pts(m.points) : pct(m.cagr);
+      cells[i][k] = {
+        sharpe: m.sharpe,
+        text: value,
+        title: `${grid.x.label} ${grid.x.values[k]}，${grid.y.label} ${grid.y.values[i]}：${int(m.trades)} 宗，最大回撤 ${run.report.points ? pts(m.maxDrawdownPoints) : pct(m.maxDrawdown)}`,
+        current: c.current,
+      };
     }
+    await new Promise((done) => setTimeout(done));
+    if (token !== gridToken) return;
+    draw();
   }
-  renderStored();
+  $('robust-run').disabled = false;
+  $('robust-note').textContent = `上行為 Sharpe，下行為${run.report.points ? '淨點數' : '年化回報'}，其他設定不變，按格可套用。${WARNING}`;
 }
 
-function renderStored() {
-  const view = lastRun.view;
-  const m = view.metrics;
-  const pts = (v) => (isNum(v) ? `${v > 0 ? '+' : ''}${v.toFixed(1)}` : '—');
-  const avgNet = (net, trades) => (trades ? net / trades : null);
-  const avg = avgNet(m.netPoints, m.trades);
-  const tf = TIMEFRAME_CHOICES.find((t) => t.id === state.tf)?.label || state.tf;
-  const exit = state.exitTf !== state.tf ? ` → ${state.exitTf} exit` : '';
-  const rule = `${ENTRY_RULES.find((r) => r.id === state.entryRule)?.label || state.entryRule}${state.entryRule === 'flip' ? '' : ' ' + state.clock} · ${EXIT_RULES.find((r) => r.id === state.exitRule)?.label || ''}`;
-  const priced = Boolean(lastRun.overlay?.candles?.length);
-  const lineOn = $('show-supertrend').checked && Boolean(lastRun.overlay?.line?.length);
-  $('price-title').textContent = priced ? 'Price & signals' : 'Points';
-  $('price-sub').textContent = priced
-    ? (lineOn
-      ? 'Stored sample of the session price. Green and red are the SuperTrend line. Buy and Sell are the stored fills.'
-      : 'Stored sample of the session price. SuperTrend line and Buy / Sell labels are off.')
-    : 'Stored session score. One candle per day, green when points rise and red when they fall. This is not the futures price.';
-  $('equity-sub').textContent = 'The same daily points. Buy & hold is not in the stored result.';
-  $('dd-sub').textContent = 'Peak to trough of the daily point curve.';
-  $('heat-title').textContent = 'Results by year';
-  $('heat-sub').textContent = 'Net points after the round-trip cost. All years stays available.';
-  $('heat-which').hidden = true;
-  $('tradebars-title').textContent = 'Points by year';
-  $('tradebars-sub').textContent = 'Net points in each year. Individual fills are not in the stored result.';
-  $('run-title').textContent = `${lastRun.strategy.name} · ${dataset.symbol}`;
-  $('run-sub').textContent = `${dataset.name} · ${tf}${exit} · ${view.params.from} → ${view.params.to} · ${int(m.sessionDays)} session days · ${paramSummary()} · ${rule} · index points`;
-  $('run-badges').innerHTML = '<span class="badge">Stored result</span><span class="badge">Index points</span>';
-  $('log-equity').disabled = true;
-  $('log-equity').checked = false;
-  const notes = ['<div class="notice">Stored result. Statistics use every session day in the range. The chart is that daily curve.</div>'];
-  if ($('show-supertrend').checked && lastRun.overlayMissing) {
-    notes.push('<div class="notice">SuperTrend line is not stored for this combination yet. The score is unchanged.</div>');
-  }
-  $('notices').innerHTML = notes.join('');
-
-  const cell = (v, cls = '') => `<td class="r ${cls}">${v}</td>`;
-  $('summary').innerHTML = `<thead><tr><th></th><th class="r">Long</th><th class="r">Short</th><th class="r">Total</th></tr></thead><tbody>
-    <tr><td>Trades</td>${cell('—')}${cell('—')}${cell(int(m.trades))}</tr>
-    <tr><td>Points</td>${cell('—')}${cell('—')}${cell(pts(m.netPoints), tone(m.netPoints))}</tr>
-    <tr><td>Avg pts</td>${cell('—')}${cell('—')}${cell(pts(avg), tone(avg))}</tr>
-  </tbody>`;
-
-  const rows = [
-    ['Net points', pts(m.netPoints)],
-    ['Gross points', pts(m.grossPoints)],
-    ['Max drawdown (pts)', pts(m.maxDrawdownPoints)],
-    ['Sharpe (ann.)', ratio(m.sharpe)],
-    ['Session days', int(m.sessionDays)],
-  ];
-  const tradeRows = [
-    ['Closed trades', int(m.trades)],
-    ['Win rate', pct(m.winRate, 1, false)],
-    ['Profit factor', ratio(m.profitFactor)],
-    ['Average trade (pts)', pts(avg)],
-    ['Average hold (minutes)', ratio(m.avgHoldMinutes, 1)],
-  ];
-  $('stats').innerHTML = `<thead><tr><th>Performance</th><th class="r">Strategy</th><th class="r">Buy &amp; hold</th></tr></thead><tbody>${rows
-    .map((r) => `<tr><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r muted">—</td></tr>`)
-    .join('')}</tbody>`;
-  $('stats-trades').innerHTML = `<thead><tr><th>Trades</th><th class="r">Strategy</th></tr></thead><tbody>${tradeRows
-    .map((r) => `<tr><td>${r[0]}</td><td class="r">${r[1]}</td></tr>`)
-    .join('')}</tbody>`;
-
-  const years = view.byYear || [];
-  const hourRows = view.byEntryHour || [];
-  const yearTable = years.length
-    ? `<table class="table stats"><thead><tr><th>Year</th><th class="r">Trades</th><th class="r">Win rate</th><th class="r">Gross</th><th class="r">Net</th><th class="r">Avg</th></tr></thead><tbody>${years
-        .map(
-          (row) => {
-            const avgRow = avgNet(row.netPoints, row.trades);
-            return `<tr><td>${esc(row.year)}</td><td class="r">${int(row.trades)}</td><td class="r">${pct(row.winRate, 1, false)}</td><td class="r ${tone(row.grossPoints)}">${pts(row.grossPoints)}</td><td class="r ${tone(row.netPoints)}">${pts(row.netPoints)}</td><td class="r ${tone(avgRow)}">${pts(avgRow)}</td></tr>`;
-          },
-        )
-        .join('')}</tbody></table>`
-    : '<p class="muted">No session days in this range.</p>';
-  const hourTable = hourRows.length
-    ? `<table class="table stats" style="margin-top:16px"><thead><tr><th>Hour</th><th class="r">Trades</th><th class="r">Win rate</th><th class="r">Net</th></tr></thead><tbody>${hourRows
-        .map((row) => {
-          const hour = `${String(row.hour).padStart(2, '0')}:00`;
-          return `<tr><td>${hour}</td><td class="r">${int(row.trades)}</td><td class="r">${pct(row.winRate, 1, false)}</td><td class="r ${tone(row.netPoints)}">${pts(row.netPoints)}</td></tr>`;
-        })
-        .join('')}</tbody></table>`
-    : '';
-  $('heatmap').innerHTML = yearTable + hourTable;
-
-  charts ??= new BacktestCharts({ price: $('chart-price'), equity: $('chart-equity'), drawdown: $('chart-dd') });
-  charts.renderCurve({
-    times: view.equity.map((point) => point.date),
-    values: view.equity.map((point) => point.points),
-    overlay: lastRun.overlay,
-    showSupertrend: $('show-supertrend').checked,
+// ---------------------------------------------------------------- exports
+function paintExports() {
+  const { lab, report, state: s } = current;
+  const base = ['backtest', lab ? 'HSImain' : current.dataset.symbol, s.strategy, s.tf].join('-').replace(/[^\w.-]+/g, '_');
+  const summary = () => exporters.summaryJson({
+    page: location.href,
+    note: 'Hypothetical result on historical data. Not a live order or advice.',
+    mode: lab ? 'stored-matrix' : 'daily-engine',
+    symbol: lab ? 'HSImain' : current.dataset.symbol,
+    strategy: s.strategy,
+    timeframe: s.tf,
+    from: report.times[0],
+    to: report.times.at(-1),
+    params: lab ? current.view.params : s.params,
+    execution: lab ? { costPoints: s.costPoints } : current.engine,
+    data: lab
+      ? { scorePack: current.view.coverage, minuteTapeTo: current.tape?.last ?? null }
+      : { lastBar: current.last, generatedAt: current.info?.generatedAt ?? null, dividendAdjusted: s.adjust && current.dataset.hasDividends },
+    sharpe: report.points ? 'daily net points, mean / sample stdev x sqrt(periods per year), no risk-free rate' : 'bar returns less risk-free, mean / sample stdev x sqrt(measured bars per year)',
+    metrics: report.metrics,
+    buyAndHold: report.benchmarkMetrics,
+    ruinedAt: current.result?.ruinedAt ?? null,
   });
-  renderStoredYearBars(years);
-  $('trades-sub').textContent = 'One row per year. Individual fills are not in the stored result.';
-  $('trades').innerHTML = `<thead><tr><th>Year</th><th class="r">Trades</th><th class="r">Win rate</th><th class="r">Gross</th><th class="r">Net</th><th class="r">Avg</th></tr></thead><tbody>${years
-    .map(
-      (row) => {
-        const avgRow = avgNet(row.netPoints, row.trades);
-        return `<tr data-year="${esc(row.year)}"><td>${esc(row.year)}</td><td class="r">${int(row.trades)}</td><td class="r">${pct(row.winRate, 1, false)}</td><td class="r ${tone(row.grossPoints)}">${pts(row.grossPoints)}</td><td class="r ${tone(row.netPoints)}">${pts(row.netPoints)}</td><td class="r ${tone(avgRow)}">${pts(avgRow)}</td></tr>`;
-      },
-    )
-    .join('')}</tbody>`;
-  $('trades').querySelectorAll('tbody tr').forEach((tr) => tr.addEventListener('click', () => {
-    charts.focus(`${tr.dataset.year}-01-01`, `${tr.dataset.year}-12-31`);
-    $('chart-price').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }));
+  current.exports = lab
+    ? [
+      { label: '每日淨點數 CSV', file: `${base}-daily.csv`, make: () => exporters.storedDailyCsv(current.view) },
+      { label: '每月 CSV', file: `${base}-months.csv`, make: () => exporters.storedMonthsCsv(current.view) },
+      { label: '每年 CSV', file: `${base}-years.csv`, make: () => exporters.storedYearsCsv(current.view) },
+      { label: '摘要 JSON', file: `${base}-summary.json`, make: summary },
+    ]
+    : [
+      { label: '交易 CSV', file: `${base}-trades.csv`, make: () => exporters.tradesCsv(current.result) },
+      { label: '資金曲線 CSV', file: `${base}-curve.csv`, make: () => exporters.curveCsv(current.result) },
+      { label: '每月 CSV', file: `${base}-months.csv`, make: () => exporters.monthsCsv(current.result) },
+      { label: '摘要 JSON', file: `${base}-summary.json`, make: summary },
+    ];
+  $('exports').innerHTML = current.exports.map((x, i) => `<button type="button" class="btn btn-sm" data-i="${i}">${x.label}</button>`).join('');
 }
 
-function renderStoredYearBars(rows) {
-  const el = $('trade-bars');
-  if (!rows.length) {
-    el.innerHTML = '<p class="muted" style="padding:50px 0;text-align:center;font-size:13px">No years in this range.</p>';
-    return;
-  }
-  const W = el.clientWidth || 800;
-  const H = el.clientHeight || 150;
-  const padL = 44;
-  const vals = rows.map((row) => row.netPoints || 0);
-  let maxAbs = 1;
-  for (const v of vals) if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v);
-  const hi = Math.max(0, ...vals) || maxAbs * 0.1;
-  const lo = Math.min(0, ...vals) || -maxAbs * 0.1;
-  const y = (v) => 6 + ((hi - v) / (hi - lo || 1)) * (H - 12);
-  const step = (W - padL) / rows.length;
-  const bw = Math.max(1, Math.min(28, step * 0.7));
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${rows
-    .map((row, i) => {
-      const v = row.netPoints || 0;
-      const x = padL + i * step + (step - bw) / 2;
-      const top = y(Math.max(0, v));
-      const h = Math.max(1, Math.abs(y(v) - y(0)));
-      return `<rect data-year="${esc(row.year)}" x="${x}" y="${top}" width="${bw}" height="${h}" fill="${v >= 0 ? '#0b8a3e' : '#d0182a'}"><title>${esc(row.year)}: ${v.toFixed(1)} pts</title></rect>`;
-    })
-    .join('')}</svg>`;
-  el.querySelectorAll('rect').forEach((r) => r.addEventListener('click', () => {
-    charts.focus(`${r.dataset.year}-01-01`, `${r.dataset.year}-12-31`);
-  }));
-}
-
-function exportTrades() {
-  if (!lastRun) return;
-  if (lastRun.stored) {
-    const rows = [['year', 'trades', 'win_rate', 'gross_points', 'net_points', 'avg_points']];
-    for (const row of lastRun.view.byYear || []) rows.push([row.year, row.trades, row.winRate, row.grossPoints, row.netPoints, row.avgPoints]);
-    const blob = new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `backtest-${dataset.symbol}-${state.strategy}-${state.tf}-years.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    return;
-  }
-  const { trades, openTrade } = lastRun.result;
-  const rows = [['n', 'side', 'entry_date', 'entry_price', 'exit_date', 'exit_price', 'bars', 'return_pct', 'pnl', 'exit_reason', 'open']];
-  [...trades, ...(openTrade ? [openTrade] : [])].forEach((t, i) => rows.push([i + 1, t.side, t.entryTime, t.entryPrice, t.exitTime, t.exitPrice, t.bars, t.returnPct, t.pnl, t.reason, t.open ? 1 : 0]));
-  const blob = new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv' });
+function download(name, text) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `backtest-${dataset.symbol}-${state.strategy}-${state.tf}.csv`;
+  a.href = URL.createObjectURL(new Blob([text], { type: name.endsWith('.json') ? 'application/json' : 'text/csv' }));
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 // ---------------------------------------------------------------- boot
 async function init() {
-  buildStaticControls();
-  captureChrome();
-  readHash();
+  buildControls();
+  readUrl();
+  buildParams();
   syncControls();
   try {
-    await populateSymbols();
-    $('symbol').value = state.symbol;
-    await loadData();
+    // The lab does not need the daily catalog, so a catalog failure must not block a stored result.
+    const futures = await hsiFutures.listSymbols();
+    symbols = futures;
+    const site = getProvider('site').listSymbols().then((list) => { symbols = [...list, ...futures]; });
+    if (isLab(state)) site.then(syncControls, (e) => console.warn(e.message));
+    else await site;
+    const known = symbols.some((s) => s.symbol === state.symbol);
+    syncControls();
+    if (!known) throw new SetupError(`本站沒有 ${state.symbol} 的日線數據。請在標的選單選擇其他標的。`);
+    await run();
   } catch (e) {
     showError(e);
   }
-  let rw;
-  window.addEventListener('resize', () => {
-    clearTimeout(rw);
-    rw = setTimeout(() => {
-      if (!lastRun) return;
-      if (lastRun.stored) renderStoredYearBars(lastRun.view.byYear || []);
-      else renderTradeBars();
-    }, 150);
-  });
 }
 
 init();

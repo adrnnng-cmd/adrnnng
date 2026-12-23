@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { encodeHsiYear, decodeHsiYear, hsiObjectKey, HSI_ARCHIVE } from '../providers/hsi-archive.js';
-import { loadHsiFutures, loadHsiDaily, BarsPending, HSI_BARS_BINDING, HSI_BARS_ENV } from '../providers/hsi-futures.js';
+import { loadHsiFutures, loadHsiTape, loadHsiDaily, BarsPending, HSI_BARS_BINDING, HSI_BARS_ENV } from '../providers/hsi-futures.js';
 
 const bars = [
   { time: '2024-06-03T09:15:00', open: 18000, high: 18010, low: 17990, close: 18005, volume: 12 },
@@ -46,7 +46,7 @@ test('load reads a published year pack from the public base', async () => {
   assert.equal(loaded.resolution, '1m');
   assert.equal(loaded.bars.length, 2);
   assert.equal(loaded.bars[1].close, 18015);
-  assert.equal(loaded.source.name, 'HSI futures');
+  assert.equal(loaded.source.name, '恒指期貨');
   assert.equal(loaded.sample, false);
 });
 
@@ -96,4 +96,17 @@ test('the daily loader fetches the daily file and no year pack', async () => {
   assert.equal(loaded.resolution, '1d');
   assert.equal(loaded.bars.length, 2);
   assert.deepEqual(urls, ['https://bars.example/v1/1d/HSImain.csv']);
+});
+
+test('the tape cutoff is the latest stamp in the catalog, and unknown stays unknown', async () => {
+  const reply = (body, status = 200) => async (url) => {
+    assert.match(String(url), /v1\/1m\/manifest-v2\.json$/);
+    return { status, ok: status === 200, text: async () => body };
+  };
+  const base = 'https://bars.example/';
+  const objects = [{ year: 2026, to: '2026-12-01T03:00:00' }, { year: 2025, to: '2025-12-31T23:59:00' }];
+  assert.deepEqual(await loadHsiTape({ base, fetchImpl: reply(JSON.stringify({ objects })) }), { last: '2026-12-01T03:00:00' });
+  assert.equal(await loadHsiTape({ base, fetchImpl: reply('', 404) }), null);
+  assert.equal(await loadHsiTape({ base, fetchImpl: reply('<html>') }), null);
+  assert.equal(await loadHsiTape({ base, fetchImpl: reply('', 500) }), null);
 });

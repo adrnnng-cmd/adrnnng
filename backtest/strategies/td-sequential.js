@@ -120,15 +120,35 @@ export function tdSequential(bars, opts = {}) {
   }
 }
 
-const UP = '#34d399';
-const DOWN = '#fb7185';
+// Dark enough to read on the white chart. Unperfected setups and counts are lighter.
+const UP = '#0b8a3e';
+const DOWN = '#d0182a';
+const UP_SOFT = '#5fa87c';
+const DOWN_SOFT = '#d9808a';
+const CD_BUY = '#0e6f86';
+const CD_SELL = '#8a2f7a';
 
 export default {
   id: 'td-sequential',
   name: 'TD Sequential',
   short: 'TD 9 / 13',
-  summary: 'DeMark exhaustion counts: buy on a buy Setup 9 and/or Countdown 13, exit (or reverse) on the sell-side signal.',
-  tags: ['DeMark', 'Counter-trend'],
+  zh: '德馬克九轉序列',
+  summary: '德馬克 (DeMark) 衰竭計數：買入序列 Setup 9 或 Countdown 13 完成時買入，賣方序列完成時離場或反手。',
+  tags: ['DeMark', '逆勢'],
+  notes: {
+    entry: '連續 9 根收市價低於 4 根之前的收市價，完成買入 Setup 9；其後再數滿 13 次，完成 Countdown 13。',
+    exit: '相反方向的 Setup 9 或 Countdown 13。容許沽空時反手，否則轉持現金。',
+    caution: '逆勢方法。單邊趨勢中會太早入場，而且沒有內置止蝕。',
+  },
+  presets: [
+    { id: 'classic', label: '經典 9', params: {} },
+    { id: 'perfect', label: '完美 9', params: { perfectOnly: true } },
+    { id: 'countdown', label: 'Countdown 13', params: { entry: 'countdown13' } },
+  ],
+  sensitivity: {
+    x: { key: 'setupLength', values: [7, 8, 9, 10, 11] },
+    y: { key: 'lookback', values: [2, 3, 4, 5, 6] },
+  },
   capabilities: {
     timeframes: ['1d', '1w', '1mo'],
     session: false,
@@ -136,21 +156,21 @@ export default {
   params: [
     {
       key: 'entry',
-      label: 'Signal',
+      label: '訊號',
       type: 'select',
       default: 'setup9',
       options: [
         { value: 'setup9', label: 'Setup 9' },
         { value: 'countdown13', label: 'Countdown 13' },
-        { value: 'either', label: 'Setup 9 or Countdown 13' },
+        { value: 'either', label: 'Setup 9 或 Countdown 13' },
       ],
     },
-    { key: 'perfectOnly', label: 'Perfected 9s only', type: 'boolean', default: false, help: 'Ignore setups where bar 8/9 did not exceed bars 6/7.' },
-    { key: 'lookback', label: 'Setup lookback', type: 'number', default: 4, min: 1, max: 10, step: 1 },
-    { key: 'setupLength', label: 'Setup length', type: 'number', default: 9, min: 3, max: 15, step: 1 },
-    { key: 'countdownLength', label: 'Countdown length', type: 'number', default: 13, min: 5, max: 21, step: 1 },
-    { key: 'cancelOnTdst', label: 'Cancel countdown beyond TDST', type: 'boolean', default: true },
-    { key: 'recycle', label: 'Recycle countdown on new setup', type: 'boolean', default: false },
+    { key: 'lookback', label: '比較根數', type: 'number', default: 4, min: 1, max: 10, step: 1, help: 'Setup 每根收市價與多少根之前比較。' },
+    { key: 'setupLength', label: 'Setup 長度', type: 'number', default: 9, min: 3, max: 15, step: 1 },
+    { key: 'countdownLength', label: 'Countdown 長度', type: 'number', default: 13, min: 5, max: 21, step: 1 },
+    { key: 'perfectOnly', label: '只用完美 9 (perfected)', type: 'boolean', default: false, help: '第 8 或 9 根必須觸及第 6、7 根的低位（賣方為高位）。' },
+    { key: 'cancelOnTdst', label: '突破 TDST 時取消 Countdown', type: 'boolean', default: true },
+    { key: 'recycle', label: '新 Setup 出現時重數 Countdown', type: 'boolean', default: false },
   ],
   run(bars, p) {
     const td = tdSequential(bars, p);
@@ -167,21 +187,21 @@ export default {
       if (buy && !sell) target[i] = 1;
       else if (sell && !buy) target[i] = -1;
 
-      if (td.buySetupDone[i]) markers.push({ index: i, position: 'below', text: '9', color: td.buyPerfect[i] ? UP : '#6ee7b7aa', kind: 'setup' });
-      if (td.sellSetupDone[i]) markers.push({ index: i, position: 'above', text: '9', color: td.sellPerfect[i] ? DOWN : '#fda4afaa', kind: 'setup' });
-      if (td.buy13[i]) markers.push({ index: i, position: 'below', text: '13', color: '#22d3ee', kind: 'countdown', shape: 'arrowUp' });
-      if (td.sell13[i]) markers.push({ index: i, position: 'above', text: '13', color: '#f472b6', kind: 'countdown', shape: 'arrowDown' });
-      if (td.buyDeferred[i]) markers.push({ index: i, position: 'below', text: '+', color: '#22d3ee88', kind: 'count' });
-      if (td.sellDeferred[i]) markers.push({ index: i, position: 'above', text: '+', color: '#f472b688', kind: 'count' });
-      if (td.buySetup[i] > 0 && td.buySetup[i] < (p.setupLength ?? 9)) markers.push({ index: i, position: 'below', text: String(td.buySetup[i]), color: '#6ee7b766', kind: 'count' });
-      if (td.sellSetup[i] > 0 && td.sellSetup[i] < (p.setupLength ?? 9)) markers.push({ index: i, position: 'above', text: String(td.sellSetup[i]), color: '#fda4af66', kind: 'count' });
+      if (td.buySetupDone[i]) markers.push({ index: i, position: 'below', text: '9', color: td.buyPerfect[i] ? UP : UP_SOFT, kind: 'setup' });
+      if (td.sellSetupDone[i]) markers.push({ index: i, position: 'above', text: '9', color: td.sellPerfect[i] ? DOWN : DOWN_SOFT, kind: 'setup' });
+      if (td.buy13[i]) markers.push({ index: i, position: 'below', text: '13', color: CD_BUY, kind: 'countdown', shape: 'arrowUp' });
+      if (td.sell13[i]) markers.push({ index: i, position: 'above', text: '13', color: CD_SELL, kind: 'countdown', shape: 'arrowDown' });
+      if (td.buyDeferred[i]) markers.push({ index: i, position: 'below', text: '+', color: CD_BUY, kind: 'count' });
+      if (td.sellDeferred[i]) markers.push({ index: i, position: 'above', text: '+', color: CD_SELL, kind: 'count' });
+      if (td.buySetup[i] > 0 && td.buySetup[i] < (p.setupLength ?? 9)) markers.push({ index: i, position: 'below', text: String(td.buySetup[i]), color: UP_SOFT, kind: 'count' });
+      if (td.sellSetup[i] > 0 && td.sellSetup[i] < (p.setupLength ?? 9)) markers.push({ index: i, position: 'above', text: String(td.sellSetup[i]), color: DOWN_SOFT, kind: 'count' });
     }
     return {
       target,
       markers,
       overlays: [
-        { name: 'TDST resistance', color: '#fb718599', values: td.tdstResistance, style: 'dashed' },
-        { name: 'TDST support', color: '#34d39999', values: td.tdstSupport, style: 'dashed' },
+        { name: 'TDST 阻力', color: DOWN_SOFT, values: td.tdstResistance, style: 'dashed' },
+        { name: 'TDST 支持', color: UP_SOFT, values: td.tdstSupport, style: 'dashed' },
       ],
       td,
     };

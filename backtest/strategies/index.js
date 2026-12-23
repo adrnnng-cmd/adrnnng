@@ -4,6 +4,9 @@
 //   {
 //     id: 'kebab-id',                 // stable: used in share URLs
 //     name: 'Display name', short: 'Chip label', summary: 'One sentence', tags: ['Trend'],
+//     zh?: 'Chinese name', notes?: { entry, exit, caution },
+//     presets?: [{ id, label, params }],              // one-click parameter sets, applied over the defaults
+//     sensitivity?: { x: { key, values }, y: { key, values }, valid?: (params) => boolean },
 //     params: [ { key, label, type: 'number' | 'select' | 'boolean', default, min, max, step, options, help } ],
 //     run(bars, params) => {
 //       target:   Array<1 | 0 | -1 | null>   // position wanted after bar i closes; null = no change
@@ -17,8 +20,11 @@
 
 import tdSequential from './td-sequential.js';
 import atrSupertrend from './atr-supertrend.js';
+import smaCross from './sma-cross.js';
+import donchianBreakout from './donchian-breakout.js';
+import rsiReversion from './rsi-reversion.js';
 
-export const STRATEGIES = [tdSequential, atrSupertrend];
+export const STRATEGIES = [tdSequential, atrSupertrend, smaCross, donchianBreakout, rsiReversion];
 
 export function getStrategy(id) {
   return STRATEGIES.find((s) => s.id === id) || STRATEGIES[0];
