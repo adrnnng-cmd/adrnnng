@@ -351,6 +351,18 @@ export function applyHomeChrome(html) {
   return out;
 }
 
+const MOVERS_GUIDE_ITEM = '<li><a href="/movers/">港股異動</a>：今日升幅榜、跌幅榜與板塊熱力圖</li>';
+
+function patchArchiveGuides(html) {
+  if (html.includes(MOVERS_GUIDE_ITEM) || /href="\/movers\/">港股異動<\/a>：今日升幅榜、跌幅榜與板塊熱力圖/.test(html)) return html;
+  if (/<ul class="rg-list">/.test(html)) return html.replace(/<ul class="rg-list">/, `<ul class="rg-list">${MOVERS_GUIDE_ITEM}`);
+  return html;
+}
+
+function patchArchiveFooter(html) {
+  return html.replace(/<a href="\/movers\/">Movers<\/a>/g, '<a href="/movers/">港股異動</a>');
+}
+
 export function patchNewsArchive(html) {
   let out = setTitle(html, ARCHIVE_TITLE);
   out = upsertMeta(out, { kind: 'property', key: 'og:site_name', content: PRODUCT_NAME });
@@ -370,6 +382,8 @@ export function patchNewsArchive(html) {
     if (/<head[^>]*>/i.test(out)) out = out.replace(/<head[^>]*>/i, (m) => `${m}\n${link}`);
     else out = `<head>${link}</head>\n${out}`;
   }
+  out = patchArchiveGuides(out);
+  out = patchArchiveFooter(out);
   return out;
 }
 

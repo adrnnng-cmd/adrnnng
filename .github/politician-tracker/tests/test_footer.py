@@ -13,7 +13,7 @@ from tracker.render import SHARED_FOOTER, render_page
 
 SECTION_LINKS = [
     ('/backtest/', 'Backtest'),
-    ('/movers/', 'Movers'),
+    ('/movers/', '港股異動'),
     ('/politician-tracker/', 'Politician Tracker'),
     ('/news/', 'Morning Report'),
     ('/blog/', 'Blog'),

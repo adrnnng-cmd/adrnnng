@@ -219,6 +219,14 @@ a.news:hover .news-t { text-decoration: underline; text-underline-offset: 3px; }
 .hkm-method li { margin: 3px 0; }
 .hkm-disc { margin-top: 8px; font-size: 12px; color: var(--muted); }
 .hkm-disc a { overflow-wrap: anywhere; }
+.hkm-faq { margin-top: 28px; }
+.hkm-faq h2 { font: 700 15px/1.3 var(--font-sans); letter-spacing: 0.04em; margin: 0 0 12px; }
+.hkm-faq dl { margin: 0; }
+.hkm-faq dl > div { padding: 10px 0; border-top: 1px solid var(--line); }
+.hkm-faq dt { font-weight: 700; font-size: 14px; margin: 0 0 4px; }
+.hkm-faq dd { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-2); }
+.hkm-news-static-list { margin: 0; padding-left: 18px; }
+.hkm-news-static-list li { margin: 6px 0; font-size: 13.5px; line-height: 1.6; }
 
 /* ---------- phones: tables become cards ---------- */
 @media (max-width: 759px) {

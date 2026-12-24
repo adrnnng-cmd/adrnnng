@@ -22,11 +22,11 @@ const exec = promisify(execFile);
 const root = repoRoot();
 const read = (path) => readFile(join(root, path), 'utf8');
 
-const TITLE = '港股異動｜升跌幅與近似影響度觀察 — News Chart';
-const H1 = '<h1>港股異動｜升跌幅與近似影響度觀察</h1>';
+const TITLE = '今日港股異動｜升幅榜、跌幅榜與板塊熱力圖 — News Chart';
+const H1 = '<h1>今日港股異動｜升幅榜、跌幅榜與板塊熱力圖</h1>';
 const SUBTITLE = '<p class="subtitle">港股異動與板塊熱力圖</p>';
 const CANONICAL = '<link rel="canonical" href="https://news-chart.com/movers/">';
-const DESCRIPTION = '查看今日港股升幅榜、跌幅榜與板塊熱力圖，涵蓋恒生指數、恒生科技指數成分股與港股全市場。資料為更新快照並在頁面標示時間，並非即時串流。';
+const DESCRIPTION = '今日港股異動一覽：恒生指數、恒生科技指數成分股及港股全市場升幅榜、跌幅榜、12 大板塊熱力圖與近似影響度，每隻異動股附相關新聞。更新快照，頁面標示時間。';
 const BREADCRUMB = '{"@type":"ListItem","position":2,"name":"港股異動","item":"https://news-chart.com/movers/"}';
 const WEBSITE_AUTHOR = '"author":{"@type":"Organization","name":"News Chart"}';
 
