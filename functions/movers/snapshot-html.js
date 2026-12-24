@@ -6,9 +6,9 @@
 // 「資料載入中…」 placeholder in place.
 
 import {
-  INDEX_VIEWS, SESSION_LABELS,
-  esc, fmtHkd, fmtPct, fmtPoints, fmtSigned, impactOf, isNum, rankStocks, rankSummary, tone, arrow,
-  validateSnapshot,
+  INDEX_VIEWS, NEWS_EMPTY_TEXT, SESSION_LABELS,
+  esc, fmtHkd, fmtPct, fmtPoints, fmtSigned, impactOf, isNum, parseHktStamp, rankStocks, rankSummary, tone, arrow,
+  usableNews, validateSnapshot,
 } from '../../movers/lib.js';
 import { KV_KEY, pickBinding } from './data/latest.js';
 
@@ -161,15 +161,72 @@ function boardList(dir, rows, universeLabel) {
   return `<section class="hkm-list" data-dir="${dir}"><h3 class="hkm-list-h is-${dir}">${esc(sum.title)}</h3>${reason}${table}</section>`;
 }
 
-function boards(doc, view) {
+function boards(doc, view, { heading = '升幅榜與跌幅榜', headingId = 'hkm-movers-h' } = {}) {
   const rows = rowsFor(doc, view);
   const universe = view === 'hk' ? '合資格股票' : (INDEX_VIEWS[view]?.members || '成分股');
   const note = `${universe} · 近似影響度＝漲跌幅 × 總市值，非官方指數貢獻點數`;
-  return `<section class="hkm-movers" aria-labelledby="hkm-movers-h">
-    <div class="sh"><h2 id="hkm-movers-h">升幅榜與跌幅榜</h2><span class="aux">${esc(note)}</span></div>
+  return `<section class="hkm-movers" aria-labelledby="${esc(headingId)}">
+    <div class="sh"><h2 id="${esc(headingId)}">${esc(heading)}</h2><span class="aux">${esc(note)}</span></div>
     ${boardList('up', rows, universe)}
     ${boardList('down', rows, universe)}
   </section>`;
+}
+
+function hstechCount(doc) {
+  const rosterCount = doc?.hstech?.roster?.count;
+  if (isNum(rosterCount) && rosterCount > 0) return Math.trunc(rosterCount);
+  const members = doc?.hstech?.members;
+  if (Array.isArray(members) && members.length) return members.length;
+  const rows = doc?.hstech?.constituents;
+  if (Array.isArray(rows) && rows.length) return rows.length;
+  return null;
+}
+
+function applyHstechCount(html, doc) {
+  const n = hstechCount(doc);
+  if (!n) return html;
+  return html.replace(
+    /(<button\b[^>]*\bid="tab-hstech"[^>]*>[\s\S]*?<small>)[^<]*(<\/small>)/i,
+    `$1${n} 隻成分股$2`,
+  );
+}
+
+function newsWhen(doc) {
+  return parseHktStamp(doc?.updated_at_hkt) ?? Date.now();
+}
+
+function newsLine(doc, row) {
+  const item = usableNews(doc.news?.[row.code], newsWhen(doc));
+  if (!item) {
+    return `<li><b>${esc(row.code)} ${esc(row.name)}</b>：${esc(NEWS_EMPTY_TEXT)}</li>`;
+  }
+  const meta = [item.source, item.published_at_hkt].filter(Boolean).map(esc).join(' · ');
+  return `<li><b>${esc(row.code)} ${esc(row.name)}</b>：${esc(item.title)}${meta ? ` · ${meta}` : ''}</li>`;
+}
+
+function hsiNews(doc) {
+  const rows = rowsFor(doc, 'hsi');
+  const movers = [
+    ...rankStocks(rows, { dir: 'up', sort: 'change', limit: 10 }),
+    ...rankStocks(rows, { dir: 'down', sort: 'change', limit: 10 }),
+  ];
+  const items = movers.map((row) => newsLine(doc, row)).join('');
+  return `<section class="hkm-news-static" aria-labelledby="hkm-static-news-h">
+    <div class="sh"><h2 id="hkm-static-news-h">恒指異動股相關新聞</h2><span class="aux">標題、來源與時間 · 近 3 日</span></div>
+    <ul class="hkm-news-static-list">${items}</ul>
+  </section>`;
+}
+
+function geoExtras(doc, view) {
+  const parts = [];
+  if (view !== 'hk') {
+    parts.push(boards(doc, 'hk', { heading: '港股全市場升幅榜與跌幅榜', headingId: 'hkm-static-hk-h' }));
+  }
+  if (view !== 'hstech') {
+    parts.push(boards(doc, 'hstech', { heading: '恒生科技指數升幅榜與跌幅榜', headingId: 'hkm-static-hstech-h' }));
+  }
+  parts.push(hsiNews(doc));
+  return parts.join('\n    ');
 }
 
 function bodyHtml(doc, view) {
@@ -179,6 +236,7 @@ function bodyHtml(doc, view) {
     ${summary}
     ${sectorTable(doc)}
     ${boards(doc, view)}
+    ${geoExtras(doc, view)}
     ${embed(doc)}
   </div>`;
 }
@@ -204,5 +262,5 @@ export function renderMoversHtml(html, doc, { view = 'hsi', noindex = false } = 
   if (updated == null) return null;
   const withBody = fillSlot(updated, 'body', bodyHtml(doc, key));
   if (withBody == null) return null;
-  return applyRobots(selectTab(withBody, key), noindex);
+  return applyRobots(selectTab(applyHstechCount(withBody, doc), key), noindex);
 }

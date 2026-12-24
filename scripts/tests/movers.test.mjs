@@ -276,14 +276,14 @@ test('page copy is Traditional Chinese: no simplified-only characters', () => {
 
 test('movers public metadata is the approved Traditional Chinese copy', () => {
   const html = read('movers/index.html');
-  const title = '港股異動｜升跌幅與近似影響度觀察 — News Chart';
-  const description = '查看今日港股升幅榜、跌幅榜與板塊熱力圖，涵蓋恒生指數、恒生科技指數成分股與港股全市場。資料為更新快照並在頁面標示時間，並非即時串流。';
+  const title = '今日港股異動｜升幅榜、跌幅榜與板塊熱力圖 — News Chart';
+  const description = '今日港股異動一覽：恒生指數、恒生科技指數成分股及港股全市場升幅榜、跌幅榜、12 大板塊熱力圖與近似影響度，每隻異動股附相關新聞。更新快照，頁面標示時間。';
   assert.equal((html.match(/<title>([^<]*)<\/title>/g) || []).length, 1);
   assert.match(html, new RegExp(`<title>${title}</title>`));
   assert.match(html, new RegExp(`property="og:title" content="${title}"`));
   assert.match(html, new RegExp(`name="twitter:title" content="${title}"`));
   assert.equal((html.match(new RegExp(title, 'g')) || []).length, 3);
-  assert.match(html, /<h1>港股異動｜升跌幅與近似影響度觀察<\/h1>/);
+  assert.match(html, /<h1>今日港股異動｜升幅榜、跌幅榜與板塊熱力圖<\/h1>/);
   assert.doesNotMatch(html, /<h1>[^<]*<small>Movers<\/small>/);
   assert.equal((html.match(/name="description" content="([^"]*)"/g) || []).length, 1);
   assert.match(html, new RegExp(`<meta name="description" content="${description}">`));
@@ -305,7 +305,7 @@ test('movers public metadata is the approved Traditional Chinese copy', () => {
 
 test('page markup carries the shared chrome, brand mark, author and required labels', () => {
   const html = read('movers/index.html');
-  assert.match(html, /<title>港股異動｜升跌幅與近似影響度觀察 — News Chart<\/title>/);
+  assert.match(html, /<title>今日港股異動｜升幅榜、跌幅榜與板塊熱力圖 — News Chart<\/title>/);
   assert.match(html, /rel="canonical" href="https:\/\/news-chart\.com\/movers\/"/);
   assert.match(html, /property="og:url" content="https:\/\/news-chart\.com\/movers\/"/);
   assert.match(html, /src="\/assets\/brand\/news-chart-white\.svg"/);

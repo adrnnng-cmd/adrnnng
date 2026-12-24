@@ -16,7 +16,8 @@ export function isActive(href, path) {
 
 /**
  * Shared top menu. Labels, order, and hrefs are fixed so /news/ can match this
- * markup without reading tools.json titles. Footer links still use registry titles.
+ * markup without reading tools.json titles. Footer links use registry titles,
+ * except /movers/ which uses the same 港股異動 label as the top menu.
  * `home` and `toggle` are accepted and ignored: every page shows all five links,
  * and the Menu button is in the markup (site.js only binds the click).
  */
@@ -56,10 +57,14 @@ export function publicLinkAnchors() {
   return PUBLIC_LINKS.map((link) => `<a href="${esc(link.href)}" target="_blank" rel="noopener noreferrer">${esc(link.label)}</a>`).join(' · ');
 }
 
+function footerLabel(tool) {
+  return tool.id === 'movers' ? '港股異動' : tool.title;
+}
+
 function sectionLinkHtml(reg) {
   const live = reg.tools.filter((t) => t.href);
   return [
-    ...live.map((t) => `<a href="${esc(t.href)}">${esc(t.title)}</a>`),
+    ...live.map((t) => `<a href="${esc(t.href)}">${esc(footerLabel(t))}</a>`),
     `<a href="${esc(BLOG_LINK.href)}">${esc(BLOG_LINK.label)}</a>`,
   ].join(' · ');
 }

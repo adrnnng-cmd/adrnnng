@@ -278,4 +278,16 @@ test('archive patch keeps a future 重點指南 block on /news/index.html', asyn
   assert.match(after, /重點指南/);
   assert.match(after, /href="\/blog\/hsi-constituents-weights\/">恒生指數成分股與權重<\/a>/);
   assert.match(after, /href="\/blog\/hk-warrants-cbbc-guide\/">港股窩輪與牛熊證<\/a>/);
+  assert.match(patched, /href="\/movers\/">港股異動<\/a>：今日升幅榜、跌幅榜與板塊熱力圖/);
+  assert.match(after, /href="\/movers\/">港股異動<\/a>：今日升幅榜、跌幅榜與板塊熱力圖/);
+});
+
+test('archive patch rewrites the /news/ footer Movers label and keeps a single 港股異動 guide item', () => {
+  const archive = `<html><body><section class="archive-guides" id="archive-guides"><div class="sh"><h2 id="archive-guides-h"><span class="zh">重點指南</span>Related Guides</h2></div><ul class="rg-list"><li><a href="/blog/hsi-constituents-weights/">恒生指數成分股與權重</a></li></ul></section><footer class="site-footer" data-site-footer><div class="wrap"><div class="row"><span>News Chart</span><span><a href="/backtest/">Backtest</a> · <a href="/movers/">Movers</a> · <a href="/politician-tracker/">Politician Tracker</a> · <a href="/news/">Morning Report</a> · <a href="/blog/">Blog</a></span></div></div></footer></body></html>`;
+  const once = patchNewsArchive(archive);
+  const twice = patchNewsArchive(once);
+  assert.match(once, /href="\/movers\/">港股異動<\/a>/);
+  assert.doesNotMatch(once, /href="\/movers\/">Movers<\/a>/);
+  assert.equal((once.match(/今日升幅榜、跌幅榜與板塊熱力圖/g) || []).length, 1);
+  assert.equal(twice, once);
 });

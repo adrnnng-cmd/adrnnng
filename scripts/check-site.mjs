@@ -219,7 +219,9 @@ for (const [file, canonical] of indexable) {
   if (!html.includes('id="adrnnng-site"') || !html.includes('"@type":"Organization"') || !html.includes('"@type":"WebSite"')) {
     err(`${file}: missing Organization and WebSite JSON-LD`);
   }
-  if (/SearchAction|FAQPage/.test(html)) err(`${file}: must not add SearchAction or FAQPage`);
+  if (/SearchAction/.test(html)) err(`${file}: must not add SearchAction`);
+  if (file !== 'movers/index.html' && /FAQPage/.test(html)) err(`${file}: must not add SearchAction or FAQPage`);
+  if (file === 'movers/index.html' && !/"@type":"FAQPage"/.test(html)) err(`${file}: must include FAQPage JSON-LD`);
   if (/\bnoindex\b/i.test(html)) err(`${file}: must not set noindex`);
 }
 if (new Set(titles.filter(Boolean)).size !== titles.filter(Boolean).length) err(`page titles must be unique: ${titles.join(' | ')}`);
