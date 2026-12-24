@@ -94,7 +94,8 @@ test('shared chrome reads the registry name and does not draw the old wordmark',
   assert.match(card, /embed-subscribe\/news-chart/);
   assert.match(read('scripts/templates/tool/index.html'), /__TITLE__ · News Chart/);
   assert.match(read('llms.txt'), /^# News Chart/m);
-  assert.match(read('llms.txt'), /ADRRR/);
+  assert.doesNotMatch(read('llms.txt'), /ADRRR|News Lab|V14 Capital/i);
+  assert.match(read('llms.txt'), /港股美股早報，每朝 9 點前/);
   assert.match(read('llms.txt'), /https:\/\/news-chart\.com/);
 });
 

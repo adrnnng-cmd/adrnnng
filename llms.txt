@@ -1,6 +1,6 @@
 # News Chart
 
-> Free financial news, charts, and research tools by ADRRR for Hong Kong and US stock investors — 港股美股早報，每朝 9 點前. Includes the daily Morning Report, Hong Kong Stock Movers (港股異動), a US congressional-trading tracker, and a TD Sequential / SuperTrend backtest tool. Research and education only, not investment advice.
+> Free financial news, charts, and research tools for Hong Kong and US stock investors — 港股美股早報，每朝 9 點前. Includes the daily Morning Report, Hong Kong Stock Movers (港股異動), a US congressional-trading tracker, and a TD Sequential / SuperTrend backtest tool. Research and education only, not investment advice.
 
 The public site is https://news-chart.com. Pages are static HTML on Cloudflare Pages. Crawlers may fetch every public URL. `/api/` is not a public page. There is no site search. Discovery files: `/robots.txt`, `/sitemap.xml` (a sitemap index), and `/news/feed.xml` (RSS for Morning Report editions). Daily Morning Report editions are `/news/YYYYMMDD/`. Free newsletter signup: https://buttondown.com/news-chart.
 
@@ -12,7 +12,7 @@ The public site is https://news-chart.com. Pages are static HTML on Cloudflare P
 - [Backtest](https://news-chart.com/backtest/): 港股美股策略回測. Daily, weekly, and monthly runs in the browser with five published strategies (TD Sequential, ATR SuperTrend, SMA cross, Donchian breakout, RSI reversion). HSI futures ATR SuperTrend on 1-minute, 5-minute, 30-minute, and 1-hour bars reads precomputed daily scores, with the score cutoff date shown on the page. Results are hypothetical, based on historical fills, and are not trading signals.
 - [Politician Tracker](https://news-chart.com/politician-tracker/): STOCK Act disclosures from a VIP list of members of Congress, plus any member's trade in a Watchlist ticker. Refreshed about 07:05 HKT. Members are listed on this one page; there is no separate URL per member unless a static member page is published later.
 - [Blog](https://news-chart.com/blog/): 港美亞指數成分股與權重拆解，以及香港股票實戰指南（港股通、除淨收息、交易費用等）。
-- [About](https://news-chart.com/about/): About News Chart (by ADRRR), public positioning, data sources, update schedule (每朝 9 點前), and disclaimer.
+- [About](https://news-chart.com/about/): About News Chart, public positioning, data sources, update schedule (每朝 9 點前), and disclaimer.
 - [Morning Report RSS](https://news-chart.com/news/feed.xml): One item per edition that exists under `/news/YYYYMMDD/`. Titles, links, and descriptions come from those pages. A publish time is included only when the page already has one.
 
 `/hsi-lab/` redirects to [Backtest](https://news-chart.com/backtest/) with the HSI futures SuperTrend recipe. That is the only strategy lab URL.
@@ -22,18 +22,28 @@ The public site is https://news-chart.com. Pages are static HTML on Cloudflare P
 - [恒生指數成分股與權重](https://news-chart.com/blog/hsi-constituents-weights/)
 - [恒生科技指數成分股與權重](https://news-chart.com/blog/hstech-constituents-weights/)
 - [恒生國企指數成分股與權重](https://news-chart.com/blog/hscei-constituents-weights/)
+- [恒生綜合指數成分股與權重](https://news-chart.com/blog/hsci-constituents-weights/)
 - [滬深300指數成分股與權重](https://news-chart.com/blog/csi-300-constituents-weights/)
 - [富時中國A50指數成分股與權重](https://news-chart.com/blog/ftse-china-a50-constituents-weights/)
+- [上證綜合指數計算規則](https://news-chart.com/blog/sse-composite-index-guide/)
 - [日經225指數成分股與權重](https://news-chart.com/blog/nikkei-225-constituents-weights/)
 - [KOSPI 權值股與權重](https://news-chart.com/blog/kospi-constituents-weights/)
 - [台灣加權指數權值股與權重](https://news-chart.com/blog/taiex-constituents-weights/)
+- [印度 Nifty 50 指數成分股與權重](https://news-chart.com/blog/nifty-50-constituents-weights/)
+- [新加坡海峽時報指數成分股與權重](https://news-chart.com/blog/sti-straits-times-index-constituents-weights/)
 - [標普500指數成分股與權重](https://news-chart.com/blog/sp500-constituents-weights/)
 - [納斯達克100指數成分股與權重](https://news-chart.com/blog/qqq-nasdaq-100-constituents-weights/)
+- [納斯達克金龍中國指數成分股與權重](https://news-chart.com/blog/nasdaq-golden-dragon-china-constituents-weights/)
 - [道瓊斯指數成分股與權重](https://news-chart.com/blog/dow-jones-djia-constituents-weights/)
 - [費城半導體指數成分股與權重](https://news-chart.com/blog/sox-semiconductor-constituents-weights/)
 - [羅素2000指數成分股與權重](https://news-chart.com/blog/russell-2000-iwm-constituents-weights/)
+- [歐洲斯托克50指數成分股與權重](https://news-chart.com/blog/euro-stoxx-50-constituents-weights/)
+- [富時100指數成分股與權重](https://news-chart.com/blog/ftse-100-constituents-weights/)
 - [MSCI 世界指數成分股與國家權重](https://news-chart.com/blog/msci-world-constituents-weights/)
+- [MSCI 新興市場指數成分股與國家權重](https://news-chart.com/blog/msci-emerging-markets-constituents-weights/)
 - [VIX 恐慌指數](https://news-chart.com/blog/vix-volatility-index-guide/)
+- [美匯指數（DXY）](https://news-chart.com/blog/dxy-us-dollar-index-guide/)
+- [美國10年期國債孳息率](https://news-chart.com/blog/us-10y-treasury-yield-guide/)
 - [港股 ADR 折溢價與恒指黑期](https://news-chart.com/blog/hk-adr-black-futures-guide/)
 - [港股開市前競價、收市競價與 VCM](https://news-chart.com/blog/hk-auction-pos-cas-vcm-guide/)
 - [港股 ETF 與高息 ETF](https://news-chart.com/blog/hk-etf-high-dividend-guide/)
