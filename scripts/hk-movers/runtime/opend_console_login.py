@@ -14,6 +14,12 @@ Captures stay in memory. The transcript records the prompt line and
 ``<redacted:...>`` only. Scrollback is cleared at the end. One account, one
 password, one ``Y``. A verify-code prompt, a login failure, or an unexpected
 line sends nothing further.
+
+After ``Y``, OpenD often keeps the remember-password line on screen and prints
+``Login Method:`` / ``Logging in`` before ``Login successful`` or
+``Required data is ready``. That in-progress text is not a new prompt. The
+helper waits it out, and a quote-login probe can still confirm success if the
+console is slow. A real ``Login failed`` or verify-code prompt still stops.
 """
 
 from __future__ import annotations
@@ -29,9 +35,53 @@ import login_readiness as lr  # noqa: E402
 import opend_login as telnet_login  # noqa: E402
 
 STEP_WAIT = 8.0
+LOGIN_WAIT = 45.0
 ACCOUNT_LINE = "please enter account"
 PASSWORD_LINE = "please enter password"
 REMEMBER_LINE = "please choose whether to remember the password"
+REMEMBER_FULL = (
+    "Please choose whether to remember the password "
+    "(Y to remember, N not to remember)"
+)
+ACCOUNT_PREFIXES = (
+    ACCOUNT_LINE,
+    "请输入账号",
+    "请输入帐户",
+    "請輸入賬號",
+    "請輸入帳號",
+    "請輸入帳戶",
+)
+PASSWORD_PREFIXES = (
+    PASSWORD_LINE,
+    "请输入密码",
+    "请输入您的密码",
+    "請輸入密碼",
+    "請輸入您的密碼",
+)
+REMEMBER_PREFIXES = (
+    REMEMBER_LINE,
+    "请选择是否记住密码",
+    "請選擇是否記住密碼",
+)
+# 81 ASCII characters: an 80-column tmux pane wraps the final ")".
+assert len(REMEMBER_FULL) == 81
+
+POST_LOGIN_OK = (
+    "login successful",
+    "登录成功",
+    "登錄成功",
+    "required data is ready",
+)
+LOGIN_IN_PROGRESS = (
+    "logging in",
+    "login method:",
+    "正在登录",
+    "正在登錄",
+)
+CONFIRMABLE_AFTER_REMEMBER = (
+    "protocol_timeout",
+    "protocol_unexpected",
+)
 
 
 def _credential(env, name):
@@ -41,16 +91,84 @@ def _credential(env, name):
     return value
 
 
+def _collapse(text):
+    return " ".join((text or "").split())
+
+
+def _compact(text):
+    return "".join((text or "").split()).lower()
+
+
+def _is_cursor_line(line):
+    stripped = (line or "").strip()
+    return bool(stripped) and set(stripped) <= {">"}
+
+
+def _prompt_prefixes():
+    return ACCOUNT_PREFIXES + PASSWORD_PREFIXES + REMEMBER_PREFIXES
+
+
+def _line_starts_known_prompt(line):
+    """True when this visible line begins, or is a leading fragment of, a known prompt."""
+    norm = _collapse(line).lower()
+    if len(norm) < 8:
+        return False
+    for prefix in _prompt_prefixes():
+        needle = _collapse(prefix).lower()
+        if norm.startswith(needle) or needle.startswith(norm):
+            return True
+    return False
+
+
+def _rejoin_wrapped_prompt(parts):
+    """Turn hard-wrapped pane lines back into one prompt, ignoring extra blanks."""
+    spaced = _collapse(" ".join(parts))
+    compact = _compact(spaced)
+    canonical_compact = _compact(REMEMBER_FULL)
+    if compact == canonical_compact:
+        return REMEMBER_FULL
+    if compact.startswith(canonical_compact) and compact[len(canonical_compact):].strip(" :") == "":
+        return REMEMBER_FULL
+    return spaced
+
+
 def last_prompt(text):
-    """The input line OpenD is waiting on. ``>>>`` is the cursor, not a prompt."""
-    lines = [line.strip() for line in (text or "").splitlines()]
-    while lines and not lines[-1]:
+    """The input line OpenD is waiting on. ``>>>`` is the cursor, not a prompt.
+
+    A default 80-column tmux pane wraps the 81-character remember-password
+    question, so the last visible line is only ``)``. Rejoin trailing wrapped
+    fragments and collapse whitespace so the prompt is still recognised when
+    the pane width changes.
+    """
+    lines = [(line or "").rstrip() for line in (text or "").splitlines()]
+    while lines and (not lines[-1].strip() or _is_cursor_line(lines[-1])):
         lines.pop()
-    if lines and lines[-1] and set(lines[-1]) <= {">"}:
-        lines.pop()
-    while lines and not lines[-1]:
-        lines.pop()
-    return lines[-1] if lines else ""
+    if not lines:
+        return ""
+    start = len(lines) - 1
+    for index in range(len(lines) - 1, -1, -1):
+        raw = lines[index].strip()
+        if not raw or _is_cursor_line(raw):
+            start = index + 1
+            break
+        start = index
+        if _line_starts_known_prompt(raw):
+            break
+        if len(lines) - index >= 12:
+            break
+    parts = [
+        line.strip()
+        for line in lines[start:]
+        if line.strip() and not _is_cursor_line(line)
+    ]
+    if not parts:
+        return ""
+    return _rejoin_wrapped_prompt(parts)
+
+
+def _in_progress(text):
+    blob = (text or "").lower()
+    return any(needle in blob for needle in LOGIN_IN_PROGRESS)
 
 
 def _terminal(text):
@@ -68,13 +186,14 @@ def _terminal(text):
         )
     ):
         return lr.AUTH_CHALLENGE
-    if "login successful" in blob or "登录成功" in blob:
+    if any(needle in blob for needle in POST_LOGIN_OK):
         return lr.OK
     if any(
         needle in blob
         for needle in (
             "login failed",
             "登录失败",
+            "登錄失敗",
             "password error",
             "wrong password",
             "密码错误",
@@ -85,13 +204,26 @@ def _terminal(text):
     return ""
 
 
+def _matches_prefix(line, prefixes):
+    """Match a prompt even if wrap or irregular spacing broke the original line."""
+    norm = _collapse(line).lower()
+    compact = _compact(norm)
+    if not compact:
+        return False
+    for prefix in prefixes:
+        needle = _collapse(prefix).lower()
+        if norm.startswith(needle) or compact.startswith(_compact(needle)):
+            return True
+    return False
+
+
 def _active(text):
-    line = last_prompt(text).lower()
-    if line.startswith(ACCOUNT_LINE) or line.startswith("请输入账号") or line.startswith("请输入帐户"):
+    line = last_prompt(text)
+    if _matches_prefix(line, ACCOUNT_PREFIXES):
         return "account"
-    if line.startswith(PASSWORD_LINE) or line.startswith("请输入密码") or line.startswith("请输入您的密码"):
+    if _matches_prefix(line, PASSWORD_PREFIXES):
         return "password"
-    if line.startswith(REMEMBER_LINE):
+    if _matches_prefix(line, REMEMBER_PREFIXES):
         return "remember"
     return ""
 
@@ -100,12 +232,12 @@ def _decide(text, account_sent, password_sent, remember_sent):
     terminal = _terminal(text)
     if terminal == lr.AUTH_CHALLENGE:
         return "stop", lr.AUTH_CHALLENGE
-    if terminal == lr.OK:
-        return "stop", lr.OK
     if terminal == lr.AUTH_FAILED:
         if not password_sent:
             return "stop", lr.PASSWORD_NOT_SENT
         return "stop", lr.AUTH_FAILED
+    if terminal == lr.OK:
+        return "stop", lr.OK
     active = _active(text)
     if active == "account":
         if account_sent:
@@ -120,22 +252,40 @@ def _decide(text, account_sent, password_sent, remember_sent):
     if active == "remember":
         if not password_sent:
             return "stop", lr.REMEMBER_BEFORE_PASSWORD
-        if remember_sent or not account_sent:
+        if remember_sent:
+            # Y was accepted. The question can stay on screen with "Logging in".
+            return "stop", "protocol_timeout"
+        if not account_sent:
             return "stop", "protocol_unexpected"
         return "send_remember", lr.AWAITING_REMEMBER
+    if remember_sent and _in_progress(text):
+        return "stop", "protocol_timeout"
     if not account_sent:
         return "stop", "account_prompt_missing"
     return "stop", "protocol_timeout"
 
 
-def _wait(capture, clock, sleep, timeout, previous=""):
-    """Poll until a new prompt or a terminal line. The same prompt is not a new step."""
+def _wait(capture, clock, sleep, timeout, previous="", remember_sent=False):
+    """Poll until a new prompt or a terminal line. The same prompt is not a new step.
+
+    After ``Y``, the remember line often stays visible with the echoed answer
+    and ``Logging in``. That is still the same step, so keep polling until a
+    terminal line, a later account/password prompt, or the timeout.
+    """
     end = clock() + timeout
     text = ""
     while True:
         text = capture()
         if _terminal(text):
             return text
+        if remember_sent:
+            active = _active(text)
+            if active in ("account", "password"):
+                return text
+            if clock() >= end:
+                return text
+            sleep(0.2)
+            continue
         if _active(text) and last_prompt(text) != previous:
             return text
         if clock() >= end:
@@ -143,7 +293,10 @@ def _wait(capture, clock, sleep, timeout, previous=""):
         sleep(0.2)
 
 
-def run_console(account, password, *, capture, paste, clear_history, clock, sleep, step_wait=STEP_WAIT):
+def run_console(
+    account, password, *, capture, paste, clear_history, clock, sleep,
+    step_wait=STEP_WAIT, login_wait=LOGIN_WAIT,
+):
     """One sequence. ``paste`` receives the line including its single trailing CR."""
     transcript = []
     account_sent = password_sent = remember_sent = False
@@ -151,7 +304,10 @@ def run_console(account, password, *, capture, paste, clear_history, clock, slee
     previous = ""
     try:
         for _step in range(4):
-            text = _wait(capture, clock, sleep, step_wait, previous)
+            wait_for = login_wait if remember_sent else step_wait
+            text = _wait(
+                capture, clock, sleep, wait_for, previous, remember_sent=remember_sent,
+            )
             prompt = last_prompt(text)
             terminal = _terminal(text)
             if terminal:
@@ -194,6 +350,26 @@ def run_console(account, password, *, capture, paste, clear_history, clock, slee
         "retry": False,
         "transcript": transcript,
     }
+
+
+def confirm_login_with_qot(login, qot_logined):
+    """Upgrade a slow post-Y console result when the quote API is already in.
+
+    Does not send credentials. Auth failure and a verify-code prompt stay stops.
+    """
+    if login.get("kind") in (lr.AUTH_FAILED, lr.AUTH_CHALLENGE, lr.OK):
+        return login
+    if not login.get("remember_sent"):
+        return login
+    if login.get("kind") not in CONFIRMABLE_AFTER_REMEMBER:
+        return login
+    if qot_logined is not True:
+        return login
+    confirmed = dict(login)
+    confirmed["kind"] = lr.OK
+    confirmed["login_successful"] = True
+    confirmed["transcript"] = list(login.get("transcript") or []) + ["stop qot_logined"]
+    return confirmed
 
 
 def _tmux_base(tmux_bin, socket_name):
@@ -259,6 +435,7 @@ def main(argv=None, env=None, capture=None, paste=None, clear_history=None, cloc
     parser.add_argument("--transcript", default="")
     parser.add_argument("--outcome", default="")
     parser.add_argument("--step-wait", type=float, default=STEP_WAIT)
+    parser.add_argument("--login-wait", type=float, default=LOGIN_WAIT)
     parser.add_argument("--qot-timeout", type=float, default=telnet_login.QOT_TIMEOUT)
     args = parser.parse_args(argv)
     out = stdout or sys.stdout
@@ -272,12 +449,19 @@ def main(argv=None, env=None, capture=None, paste=None, clear_history=None, cloc
     login = run_console(
         account, password,
         capture=capture, paste=paste, clear_history=clear_history or (lambda: None),
-        clock=timer, sleep=pause, step_wait=args.step_wait,
+        clock=timer, sleep=pause, step_wait=args.step_wait, login_wait=args.login_wait,
     )
     imported = telnet_login.probe_import(args.python, runner=import_runner)
     qot = {"qot_logined": None, "reason": "not_run"}
-    if imported["ready"] and login["login_successful"]:
-        qot = telnet_login.probe_qot(args.python, args.host, args.api_port, timeout=args.qot_timeout, runner=qot_runner)
+    confirmable = (
+        login["remember_sent"]
+        and login["kind"] in CONFIRMABLE_AFTER_REMEMBER
+    )
+    if imported["ready"] and (login["login_successful"] or confirmable):
+        qot = telnet_login.probe_qot(
+            args.python, args.host, args.api_port, timeout=args.qot_timeout, runner=qot_runner,
+        )
+        login = confirm_login_with_qot(login, qot["qot_logined"])
     elif login["login_successful"]:
         qot = {"qot_logined": None, "reason": "interpreter_" + imported["reason"]}
     if login["login_successful"]:

@@ -20,10 +20,14 @@ start. `quote_as_of` is unknown. This pass starts `daemon.sh` only when
 1. Take `.recover.lock`. A second pass exits as a duplicate.
 2. Start one tmux session `opend` only when both 11111 and 22222 are closed
    and no owned `FutuOpenD` process exists. The session uses
-   `recover-tmux.conf` (`history-limit 0`, no pipe-pane) and
-   `sleep 0.4; exec ./FutuOpenD` with the existing flags. The tmux process
-   does not inherit `FUTU_LOGIN_ACCOUNT` or `FUTU_LOGIN_PWD`. No account or
-   password is in the command.
+   `recover-tmux.conf` (`history-limit 0`, `mouse off`, `default-size 200x50`,
+   no pipe-pane), `tmux new-session -x 200 -y 50`, and
+   `sleep 0.4; exec ./FutuOpenD` with the existing flags. The wide pane stops
+   the remember-password prompt wrapping at 80 columns. Do not set
+   `window-size manual`: tmux 3.5a on the box segfaults (`signal 11`) when
+   that option is set and `recover_once.py` starts `FutuOpenD` in the PTY.
+   The tmux process does not inherit `FUTU_LOGIN_ACCOUNT` or `FUTU_LOGIN_PWD`.
+   No account or password is in the command.
 3. If either port is open and no owned `FutuOpenD` exists, write
    `alert_port_busy` and do not start a session. If an owned process exists
    and a port does not, write `alert_opend_stuck` and do not kill it.
@@ -45,6 +49,11 @@ start. `quote_as_of` is unknown. This pass starts `daemon.sh` only when
    argument. Exit 2 and exit 3 stick. Three other failures stick as
    `login_stopped`. A missing variable sticks as `authmaterialmissing`.
    Exit 0 then starts the daemon. A `bad_output` quote check does not log in.
+   After `Y`, `Logging in` / `Login Method:` is in-progress, not a new prompt.
+   The helper waits for `Login successful` or `Required data is ready`. If the
+   console is still slow, a quote-login probe with `qot_logined` true is
+   success. `Login failed` and a verify-code prompt still stick and do not
+   retry credentials.
 8. A failure, a sticky stop, or `alert_recovered` is appended to
    `recover-events.log` when its fingerprint is new. The fingerprint is
    action, reason, freshness state, and session. It does not include
@@ -66,6 +75,9 @@ needs a person or that has lasted. Logs of 2026-12-17/18 showed a dozen wake-ups
   passes that span 240 s inside the collect window, or 1800 s outside it (lunch, closed). It is written once per
   outage. Passes more than 450 s apart are not consecutive, so a host pause restarts the count.
 * A stale snapshot younger than 600 s is `noop_stale_grace`, not an alert.
+* Published age uses `latest.json` mtime when that is known. A collect still
+  holding `.sync.lock` and still within 180 s does not raise
+  `alert_stale_while_supervisor_running`.
 * Immediate, never debounced: `alert_auth_failed`, `alert_auth_challenge`, `alert_login_stopped`,
   `alert_authmaterialmissing`, `alert_missing_deps`, `alert_opend_binary_missing`, login protocol stops, and any
   alert while `sticky` is set. The login rules above are unchanged; nothing here adds a login or a restart.

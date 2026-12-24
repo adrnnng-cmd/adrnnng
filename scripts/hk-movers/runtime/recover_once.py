@@ -42,6 +42,8 @@ import recover  # noqa: E402
 OPEND_DIR = "/workspace/futu/opend/current"
 DAEMON = "/workspace/futu/hk-movers/daemon.sh"
 CONF_NAME = "recover-tmux.conf"
+OPEND_TMUX_WIDTH = 200
+OPEND_TMUX_HEIGHT = 50
 ACCOUNT_PROMPT = "Please enter account"
 PIN = "futu-api==10.12.7208"
 SYSTEM_PYTHON = "/usr/bin/python3"
@@ -79,6 +81,7 @@ def opend_pty_command(runtime_dir, opend_dir=OPEND_DIR):
     )
     return [
         "tmux", "-f", conf, "new-session", "-d", "-s", "opend",
+        "-x", str(OPEND_TMUX_WIDTH), "-y", str(OPEND_TMUX_HEIGHT),
         "-c", opend_dir, inner,
     ]
 
@@ -180,7 +183,7 @@ def recovery_decision(previous_state, previous_collected_at, fresh):
 def plan(world):
     """Choose at most one process action. ``world`` is already observed."""
     now = world["now"]
-    fresh = recover.freshness(now, world.get("stamp"))
+    fresh = recover.freshness(now, world.get("stamp"), published_at=world.get("published_at"))
     sticky = world.get("sticky") or ""
     qot = world.get("qot_logined")
     base = {
@@ -218,6 +221,10 @@ def plan(world):
         return stop("alert_opend_stuck", "process_without_port")
     if qot is True and world.get("supervisor_running"):
         if fresh["state"] == "stale_trading":
+            if recover.stale_alert_suppressed(world, fresh):
+                decided = stop("noop_supervisor_running", "qot_logined")
+                decided["stale_suppressed"] = True
+                return decided
             if (fresh.get("age_s") or 0) < STALE_ALERT_AGE:
                 return stop("noop_stale_grace", "supervisor_already_running")
             return stop("alert_stale_while_supervisor_running", "supervisor_already_running")
@@ -430,7 +437,9 @@ def execute(world, effects):
         "alert": event,
         "deps_alert": deps_saved,
         "recovery_alert": recovery_saved,
-        "freshness_state": decision["freshness"]["state"],
+        "freshness_state": recover.persist_freshness_state(
+            world.get("previous_freshness_state"), decision,
+        ),
         "collected_at": decision["freshness"].get("collected_at") or "",
         "last_attempt_at": remembered.get("last_attempt_at"),
         "streak": streak,
@@ -462,6 +471,9 @@ def assemble(parts):
         "now": parts["now"],
         "stamp": parts.get("stamp"),
         "stamp_text": parts.get("stamp_text") or "",
+        "published_at": parts.get("published_at"),
+        "sync_lock_held": bool(parts.get("sync_lock_held")),
+        "collect_elapsed_s": parts.get("collect_elapsed_s"),
         "api_open": bool(parts.get("api_open")),
         "telnet_open": bool(parts.get("telnet_open")),
         "opend_listening": bool(parts.get("api_open")) and bool(parts.get("telnet_open")),
@@ -525,6 +537,43 @@ def _pane_prompt():
     return console_login.last_prompt(done.stdout)
 
 
+def _published_at(runtime_dir):
+    path = Path(runtime_dir) / "latest.json"
+    if not path.exists():
+        return None
+    try:
+        return datetime.fromtimestamp(path.stat().st_mtime, recover.HKT)
+    except OSError:
+        return None
+
+
+def _sync_progress(runtime_dir):
+    """Whether ``run_sync.sh`` holds ``.sync.lock``, and how long it has held it."""
+    path = Path(runtime_dir) / ".sync.lock"
+    if not path.exists():
+        return False, None
+    held = False
+    try:
+        handle = path.open("a")
+    except OSError:
+        return False, None
+    try:
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            held = True
+    finally:
+        handle.close()
+    elapsed = None
+    if held:
+        try:
+            elapsed = time.time() - path.stat().st_mtime
+        except OSError:
+            elapsed = None
+    return held, elapsed
+
+
 def _stamp(runtime_dir):
     path = Path(runtime_dir) / "latest.json"
     if not path.exists():
@@ -581,11 +630,15 @@ def collect_host(runtime_dir, python):
         except ValueError:
             last = None
     stamp, stamp_text = _stamp(runtime_dir)
+    sync_lock_held, collect_elapsed_s = _sync_progress(runtime_dir)
     return assemble({
         "runtime_dir": runtime_dir,
         "now": datetime.now(recover.HKT),
         "stamp": stamp,
         "stamp_text": stamp_text,
+        "published_at": _published_at(runtime_dir),
+        "sync_lock_held": sync_lock_held,
+        "collect_elapsed_s": collect_elapsed_s,
         "api_open": api_open,
         "telnet_open": telnet_open,
         "pids": _pids(),
@@ -689,6 +742,7 @@ def load_world(path, runtime_dir):
     raw = json.loads(Path(path).read_text())
     raw["now"] = _parse_hkt(raw.get("now"))
     raw["stamp"] = _parse_hkt(raw.get("stamp"))
+    raw["published_at"] = _parse_hkt(raw.get("published_at"))
     raw["last_attempt_at"] = _parse_hkt(raw.get("last_attempt_at"))
     raw["runtime_dir"] = runtime_dir
     world = assemble(raw)
