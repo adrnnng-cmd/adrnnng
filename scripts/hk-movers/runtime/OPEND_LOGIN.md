@@ -6,14 +6,19 @@ Do not send the account on telnet. Do not restart the process. Do not run
 `start_opend.sh`.
 
 `opend_console_login.py` reads `tmux capture-pane` and pastes one line only
-when the current console line is the matching prompt. `load-buffer` takes the
+when the current console line is the matching prompt. An 80-column wrap of
+the 81-character remember-password question is rejoined before that match.
+The recovery session starts at 200x50 so the question usually stays on one
+line. `load-buffer` takes the
 line on stdin. `paste-buffer -d` deletes the buffer. The line is not a tmux
 argument, not `send-keys`, and not a file. The line ending is one CR. A CR LF
 pair is two breaks on this tty. OpenD echoes the account and masks the
 password with asterisks. The transcript stores the prompt and
 `<redacted:...>` only. Scrollback is cleared at the end. One account, one
 password, one `Y`. A verify-code line, a login failure, or any other line
-stops the sequence.
+stops the sequence. After `Y`, `Logging in` is in-progress: wait for
+`Login successful` or `Required data is ready`, and treat `qot_logined` true
+as success if the console is slow. Do not send the account or password again.
 
 The process environment must already contain `FUTU_LOGIN_ACCOUNT` and
 `FUTU_LOGIN_PWD`. Nothing in this command is a secret:

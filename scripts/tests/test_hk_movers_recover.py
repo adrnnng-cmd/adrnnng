@@ -132,6 +132,39 @@ class Recovery(unittest.TestCase):
         self.assertTrue(advanced["duplicate"])
         self.assertNotIn("15:26:11", advanced["fingerprint"])
 
+    def test_published_mtime_keeps_a_slow_collect_fresh(self):
+        decided = recover.decide(obs(
+            login_kind="ok", qot_logined=True, supervisor_running=True,
+            now=at(14, 52), stamp=at(14, 46), published_at=at(14, 51),
+        ))
+        self.assertEqual(decided["freshness"]["state"], "fresh")
+        self.assertEqual(decided["freshness"]["collected_at"], "2026-11-25 14:46:00")
+        self.assertEqual(decided["freshness"]["published_at"], "2026-11-25 14:51:00")
+        self.assertEqual(decided["action"], "noop_supervisor_running")
+
+    def test_in_progress_collect_does_not_alert_stale(self):
+        decided = recover.decide(obs(
+            login_kind="ok", qot_logined=True, supervisor_running=True,
+            now=at(14, 52), stamp=at(14, 46),
+            sync_lock_held=True, collect_elapsed_s=90,
+        ))
+        self.assertEqual(decided["freshness"]["state"], "stale_trading")
+        self.assertEqual(decided["action"], "noop_supervisor_running")
+        self.assertTrue(decided["stale_suppressed"])
+        self.assertEqual(
+            recover.persist_freshness_state("fresh", decided),
+            "fresh",
+        )
+
+    def test_collect_past_timeout_still_alerts_stale(self):
+        decided = recover.decide(obs(
+            login_kind="ok", qot_logined=True, supervisor_running=True,
+            now=at(14, 52), stamp=at(14, 46),
+            sync_lock_held=True, collect_elapsed_s=181,
+        ))
+        self.assertEqual(decided["action"], "alert_stale_while_supervisor_running")
+        self.assertFalse(decided.get("stale_suppressed"))
+
 
 if __name__ == "__main__":
     unittest.main()

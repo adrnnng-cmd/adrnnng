@@ -8,6 +8,9 @@ login that already failed, challenged, or left qot_logined unknown.
 
 ``updated_at_hkt`` is the collector start stamp. It is not a quote time.
 ``quote_as_of`` stays unknown. Lunch and closed sessions are not trading-stale.
+Published snapshot age uses ``latest.json`` mtime when that is supplied, so it
+matches the supervisor interval. A collect still in progress and within
+``COLLECT_TIMEOUT`` does not raise ``alert_stale_while_supervisor_running``.
 """
 
 from __future__ import annotations
@@ -16,6 +19,8 @@ from datetime import datetime, timedelta, timezone
 
 HKT = timezone(timedelta(hours=8))
 COLLECT_MAX_AGE = 300
+COLLECT_TIMEOUT = 180
+STALE_HARD_AGE = COLLECT_MAX_AGE + COLLECT_TIMEOUT
 DAEMON = "/workspace/futu/hk-movers/daemon.sh"
 
 # Weekday collect windows from the installed supervisor: 09:20-12:06 and 12:55-16:16.
@@ -45,19 +50,24 @@ def market_session(moment):
     return "closed"
 
 
-def freshness(now, stamp):
-    """How to read a collector stamp. Does not rewrite it.
+def freshness(now, stamp, published_at=None):
+    """How to read a published snapshot. Does not rewrite it.
 
-    ``collected_at`` is when the collector started. It is not an exchange
-    as-of time. ``quote_as_of`` stays unknown.
+    ``collected_at`` is when the collector started (``updated_at_hkt``). It is
+    not an exchange as-of time. ``quote_as_of`` stays unknown.
+
+    Published age, and therefore fresh vs ``stale_trading``, uses
+    ``published_at`` (the ``latest.json`` mtime) when that is supplied.
+    Without it, age falls back to ``stamp``, which is the previous behaviour.
     """
     session = market_session(now)
     window = in_collect_window(now)
-    if stamp is None:
+    published = published_at if published_at is not None else stamp
+    if published is None:
         state = "missing"
         age = None
     else:
-        age = (now - stamp).total_seconds()
+        age = (now - published).total_seconds()
         if session in ("lunch", "closed", "pre_open", "closing_auction"):
             state = "expected"
         elif window and age > COLLECT_MAX_AGE:
@@ -72,9 +82,49 @@ def freshness(now, stamp):
         "collect_window": window,
         "age_s": age,
         "collected_at": stamp.astimezone(HKT).strftime("%Y-%m-%d %H:%M:%S") if stamp else None,
+        "published_at": published.astimezone(HKT).strftime("%Y-%m-%d %H:%M:%S") if published else None,
         "quote_as_of": "unknown",
         "collected_at_role": "collector_start",
     }
+
+
+def stale_alert_suppressed(obs, fresh=None):
+    """True when a collect is in progress and still within COLLECT_TIMEOUT.
+
+    ``sync_lock_held`` is the signal: the exclusive flock ``run_sync.sh`` takes
+    on ``.sync.lock``. Elapsed time is ``collect_elapsed_s``, measured from
+    that lock file's mtime (``run_sync.sh`` truncates the file when the collect
+    starts). Unknown or negative elapsed time does not suppress. This is
+    independent of how old the published file is; if the collect has already
+    exceeded 180 s, or the lock is not held, this returns False.
+    """
+    del fresh
+    if not obs.get("sync_lock_held"):
+        return False
+    elapsed = obs.get("collect_elapsed_s")
+    if elapsed is None:
+        return False
+    try:
+        elapsed = float(elapsed)
+    except (TypeError, ValueError):
+        return False
+    return 0 <= elapsed <= COLLECT_TIMEOUT
+
+
+def persist_freshness_state(previous_state, decision):
+    """Keep a prior stale/missing mark across an in-timeout collect.
+
+    Suppressing the stale alert must not rewrite freshness to stale_trading on
+    a healthy cycle (that would emit a false alert_recovered after the write),
+    and must not clear a real stale/missing mark (that would drop recovery).
+    """
+    if decision.get("stale_suppressed"):
+        previous = previous_state or ""
+        if previous in ("stale_trading", "missing"):
+            return previous
+        return previous or "fresh"
+    freshness = decision.get("freshness") or {}
+    return freshness.get("state") or previous_state or ""
 
 
 def backoff_delay(fails, base=30, cap=120):
@@ -83,8 +133,8 @@ def backoff_delay(fails, base=30, cap=120):
     return min(cap, base * (2 ** (fails - 1)))
 
 
-def _stop(action, reason, fresh, *, retry=False, commands=None):
-    return {
+def _stop(action, reason, fresh, *, retry=False, commands=None, stale_suppressed=False):
+    decided = {
         "action": action,
         "reason": reason,
         "retry": retry,
@@ -94,6 +144,9 @@ def _stop(action, reason, fresh, *, retry=False, commands=None):
         "freshness": fresh,
         "quote_as_of": "unknown",
     }
+    if stale_suppressed:
+        decided["stale_suppressed"] = True
+    return decided
 
 
 def decide(obs):
@@ -101,10 +154,11 @@ def decide(obs):
 
     ``obs`` keys: recover_lock_held, opend_listening, supervisor_running,
     login_kind (None if the helper has not run), qot_logined (True/False/None),
-    interpreter_ready, now, stamp, fails, last_attempt_at.
+    interpreter_ready, now, stamp, published_at, sync_lock_held,
+    collect_elapsed_s, fails, last_attempt_at.
     """
     now = obs["now"]
-    fresh = freshness(now, obs.get("stamp"))
+    fresh = freshness(now, obs.get("stamp"), published_at=obs.get("published_at"))
     if obs.get("recover_lock_held"):
         return _stop("noop_duplicate", "recover_lock_held", fresh)
     if not obs.get("opend_listening"):
@@ -135,10 +189,10 @@ def decide(obs):
     if qot is not True:
         return _stop("alert_qot_not_logined", "qot_logined_false", fresh)
     if obs.get("supervisor_running"):
-        action = "noop_supervisor_running"
-        if fresh["state"] == "stale_trading":
-            action = "alert_stale_while_supervisor_running"
-        return _stop(action, "supervisor_already_running", fresh)
+        if fresh["state"] == "stale_trading" and not stale_alert_suppressed(obs, fresh):
+            return _stop("alert_stale_while_supervisor_running", "supervisor_already_running", fresh)
+        suppressed = fresh["state"] == "stale_trading" and stale_alert_suppressed(obs, fresh)
+        return _stop("noop_supervisor_running", "qot_logined", fresh, stale_suppressed=suppressed)
     commands = ["setsid", "nohup", "bash", DAEMON]
     decided = _stop("start_supervisor_once", "qot_logined", fresh, commands=commands)
     decided["collect_due"] = fresh["state"] in ("stale_trading", "missing") and fresh["collect_window"]

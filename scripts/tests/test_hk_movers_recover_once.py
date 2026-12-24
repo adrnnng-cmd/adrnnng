@@ -104,6 +104,8 @@ class Plan(unittest.TestCase):
         self.assertNotIn("pkill", text)
         self.assertNotIn("FUTU_LOGIN", text)
         self.assertIn("sleep 0.4; exec ./FutuOpenD", text)
+        self.assertEqual(decided["exec"][decided["exec"].index("-x") + 1], "200")
+        self.assertEqual(decided["exec"][decided["exec"].index("-y") + 1], "50")
 
     def test_process_without_a_port_is_not_killed(self):
         decided = once.plan(world(opend_listening=False, opend_pids=[103847]))
