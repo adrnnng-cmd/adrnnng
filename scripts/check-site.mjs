@@ -171,9 +171,23 @@ const llmsPath = join(ROOT, 'llms.txt');
 if (!existsSync(llmsPath)) err('llms.txt missing');
 else {
   const llms = readFileSync(llmsPath, 'utf8');
-  for (const needle of ['Backtest', 'Politician Tracker', 'Morning Report', '/hsi-lab/', '/news/feed.xml', 'no site search']) {
+  for (const needle of ['Backtest', 'Politician Tracker', 'Morning Report', '/hsi-lab/', '/news/feed.xml', 'no site search', 'News Chart', '港股美股早報，每朝 9 點前']) {
     if (!llms.includes(needle)) err(`llms.txt must mention ${needle}`);
   }
+  for (const banned of ['ADRRR', 'News Lab', 'V14 Capital']) {
+    if (llms.toLowerCase().includes(banned.toLowerCase())) err(`llms.txt must not mention ${banned}`);
+  }
+  const publishedBlog = readdirSync(join(ROOT, 'blog'))
+    .filter((name) => existsSync(join(ROOT, 'blog', name, 'index.html')))
+    .sort();
+  const llmsBlog = [...llms.matchAll(/https:\/\/news-chart\.com\/blog\/([a-z0-9-]+)\//g)].map((m) => m[1]);
+  const llmsBlogSet = new Set(llmsBlog);
+  if (llmsBlog.length !== llmsBlogSet.size) err('llms.txt has duplicate /blog/<slug>/ URLs');
+  const missing = publishedBlog.filter((slug) => !llmsBlogSet.has(slug));
+  const extra = [...llmsBlogSet].filter((slug) => !publishedBlog.includes(slug)).sort();
+  if (missing.length) err(`llms.txt missing published blog guides: ${missing.join(', ')}`);
+  if (extra.length) err(`llms.txt lists unpublished blog guides: ${extra.join(', ')}`);
+  if (!missing.length && !extra.length) notes.push(`llms.txt lists ${publishedBlog.length} blog guides matching blog/<slug>/index.html`);
 }
 const brandIcon = join(ROOT, 'assets/brand/favicon.ico');
 const rootIcon = join(ROOT, 'favicon.ico');
