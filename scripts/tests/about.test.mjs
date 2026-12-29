@@ -8,6 +8,7 @@ import { extname, join, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { applyHeaders } from '../headers.mjs';
+import { SAME_AS } from '../seo-meta.mjs';
 import { buildSitemaps, extractLocs, isNoindexHtml } from '../sitemap.mjs';
 import { publicLinkAnchors } from '../../assets/js/chrome-html.js';
 
@@ -56,6 +57,10 @@ test('About page metadata, canonical and brand', () => {
   assert.match(html, /data-newsletter="off"/);
   assert.doesNotMatch(html, /<form\b|mailto:|@[a-z0-9-]+\.[a-z]{2,}/i);
   assert.equal((html.match(/<script type="module"/g) || []).length, 1);
+  const site = JSON.parse(/<script type="application\/ld\+json" id="adrnnng-site">([\s\S]*?)<\/script>/.exec(html)[1]);
+  const org = site['@graph'].find((node) => node['@type'] === 'Organization');
+  assert.equal(org['@id'], 'https://news-chart.com/#organization');
+  assert.deepEqual(org.sameAs, SAME_AS);
 });
 
 test('About is in the page sitemap and every other URL is unchanged', () => {

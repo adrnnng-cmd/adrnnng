@@ -10,7 +10,7 @@ import { bootStampError } from './home-assets.mjs';
 import { staticChromeError } from './static-chrome.mjs';
 import { indexingHeaderErrors } from './headers.mjs';
 import { findIndexNowKey } from './indexnow.mjs';
-import { SITE_ORIGIN } from './seo-meta.mjs';
+import { SAME_AS, SITE_ORIGIN } from './seo-meta.mjs';
 import { blogDrift } from './blog.mjs';
 import { blogPreflight } from './blog-preflight.mjs';
 import { sitemapDrift } from './sitemap.mjs';
@@ -232,6 +232,13 @@ for (const [file, canonical] of indexable) {
   }
   if (!html.includes('id="adrnnng-site"') || !html.includes('"@type":"Organization"') || !html.includes('"@type":"WebSite"')) {
     err(`${file}: missing Organization and WebSite JSON-LD`);
+  }
+  const siteLd = /<script type="application\/ld\+json" id="adrnnng-site">([\s\S]*?)<\/script>/.exec(html);
+  try {
+    const org = JSON.parse(siteLd?.[1] || '{}')['@graph']?.find((node) => node['@type'] === 'Organization');
+    if (JSON.stringify(org?.sameAs) !== JSON.stringify(SAME_AS)) err(`${file}: Organization sameAs must list the official News Chart profiles`);
+  } catch {
+    err(`${file}: Organization JSON-LD is not valid JSON`);
   }
   if (/SearchAction/.test(html)) err(`${file}: must not add SearchAction`);
   if (file !== 'movers/index.html' && /FAQPage/.test(html)) err(`${file}: must not add SearchAction or FAQPage`);

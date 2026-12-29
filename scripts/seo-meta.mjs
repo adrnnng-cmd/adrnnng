@@ -25,6 +25,13 @@ export const LOGO = {
 };
 export const RSS_HREF = `${SITE_ORIGIN}/news/feed.xml`;
 export const RSS_TITLE = `${PRODUCT_NAME} Morning Report`;
+export const SAME_AS = [
+  'https://www.instagram.com/news_chart/',
+  'https://www.threads.com/@news_chart',
+  'https://www.facebook.com/profile.php?id=61598150613108',
+  'https://www.youtube.com/@news-chart',
+  'https://newschart.substack.com/',
+];
 
 const SECTION_PAGES = [
   { rel: 'backtest/index.html', crumb: '策略回測', url: `${SITE_ORIGIN}/backtest/` },
@@ -39,6 +46,7 @@ export function organizationNode() {
     name: PRODUCT_NAME,
     url: `${SITE_ORIGIN}/`,
     logo: LOGO,
+    sameAs: SAME_AS,
   };
 }
 

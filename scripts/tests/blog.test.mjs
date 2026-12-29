@@ -178,6 +178,14 @@ test('blog index lists the HSI article with Traditional Chinese meta and collect
   const types = typesOf(jsonLdBlocks(html)[0]);
   assert.ok(types.includes('CollectionPage') && types.includes('Blog'));
   assert.ok(types.includes('BreadcrumbList'));
+  assert.ok(types.includes('Organization'));
+  assert.deepEqual(jsonLdBlocks(html)[0]['@graph'].find((node) => node['@type'] === 'Organization').sameAs, [
+    'https://www.instagram.com/news_chart/',
+    'https://www.threads.com/@news_chart',
+    'https://www.facebook.com/profile.php?id=61598150613108',
+    'https://www.youtube.com/@news-chart',
+    'https://newschart.substack.com/',
+  ]);
   assert.doesNotMatch(html, /FAQPage|adrnnng-site|twitter:site/);
   assert.doesNotMatch(html, BANNED);
 });
@@ -277,7 +285,16 @@ test('the HSI article keeps the approved head, 95 constituents, and article sche
   assert.doesNotMatch(html, /data:image/);
   assert.match(html, /港股美股早報，每朝 9 點前/);
   assert.doesNotMatch(html, BANNED);
-  assert.doesNotMatch(html, /instagram|threads\.net|twitter\.com|x\.com/i);
+  assert.doesNotMatch(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''), /instagram|threads\.net|twitter\.com|x\.com/i);
+  const org = jsonLdBlocks(html)[0]['@graph'].find((node) => node['@type'] === 'Organization');
+  assert.equal(org['@id'], 'https://news-chart.com/#organization');
+  assert.deepEqual(org.sameAs, [
+    'https://www.instagram.com/news_chart/',
+    'https://www.threads.com/@news_chart',
+    'https://www.facebook.com/profile.php?id=61598150613108',
+    'https://www.youtube.com/@news-chart',
+    'https://newschart.substack.com/',
+  ]);
   const codes = [...html.matchAll(/data-code="(\d{4})"/g)].map((m) => m[1]);
   assert.equal(codes.length, 95);
   assert.equal(new Set(codes).size, 95);
@@ -514,7 +531,14 @@ test('posts 16–20 keep their descriptions, calculators, and FAQ schema', () =>
     assert.match(html, /<nav class="postnav-cards" aria-label="更多文章">/);
     assert.match(html, /class="hk-playbook"/);
     assert.match(html, new RegExp(`src="/blog/${slug}/${meta.scripts[0]}"`));
-    assert.doesNotMatch(html, /草案預覽|尚未上線|Local preview|Not published|ADRRR|News Lab|V14 Capital|爭取|instagram\.com|threads\.net/i, slug);
+    assert.doesNotMatch(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''), /草案預覽|尚未上線|Local preview|Not published|ADRRR|News Lab|V14 Capital|爭取|instagram\.com|threads\.net/i, slug);
+    assert.deepEqual(jsonLdBlocks(html)[0]['@graph'].find((node) => node['@type'] === 'Organization').sameAs, [
+      'https://www.instagram.com/news_chart/',
+      'https://www.threads.com/@news_chart',
+      'https://www.facebook.com/profile.php?id=61598150613108',
+      'https://www.youtube.com/@news-chart',
+      'https://newschart.substack.com/',
+    ], slug);
     assert.doesNotMatch(read(`blog/posts/${slug}/body.html`), /data:image|nav-toggle/, slug);
   }
   assert.match(read('blog/posts/hk-stock-connect-southbound-guide/body.html'), /id="checker"/);

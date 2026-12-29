@@ -12,7 +12,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { headerInner } from '../assets/js/chrome-html.js';
-import { SITE_ORIGIN } from './seo-meta.mjs';
+import { SITE_ORIGIN, organizationNode } from './seo-meta.mjs';
 
 export const POSTS_PER_PAGE_DEFAULT = 24;
 const REQUIRED = ['slug', 'title', 'headline', 'description', 'summary', 'publishedAt', 'updatedAt', 'category', 'tags', 'readingMinutes', 'breadcrumb', 'faq', 'scripts'];
@@ -187,6 +187,7 @@ ${JSON.stringify(jsonLd, null, 2)}
 function articleJsonLd(post) {
   const url = `${SITE_ORIGIN}/blog/${post.slug}/`;
   const graph = [
+    organizationNode(),
     {
       '@type': 'Article',
       '@id': `${url}#article`,
@@ -234,6 +235,7 @@ function indexJsonLd(blog, posts) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
+      organizationNode(),
       {
         '@type': ['CollectionPage', 'Blog'],
         '@id': `${url}#page`,

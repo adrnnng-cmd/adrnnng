@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 import { join } from 'node:path';
 import { HOME_TITLE, ARCHIVE_TITLE, ARCHIVE_DESCRIPTION, HOME_DESCRIPTION } from '../home-preview.mjs';
-import { organizationNode, websiteNode, RSS_TITLE, SITE_ORIGIN, TWITTER_SITE, PRODUCT_NAME, AUTHOR_NAME } from '../seo-meta.mjs';
+import { organizationNode, websiteNode, RSS_TITLE, SAME_AS, SITE_ORIGIN, TWITTER_SITE, PRODUCT_NAME, AUTHOR_NAME } from '../seo-meta.mjs';
 
 const read = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
 
@@ -125,6 +125,7 @@ test('domain files, price data, and News Analyst stampers stay on the old contra
   assert.equal(websiteNode().name, 'News Chart');
   assert.equal(websiteNode().author.name, 'ADRRR');
   assert.equal(organizationNode().url, 'https://news-chart.com/');
+  assert.deepEqual(organizationNode().sameAs, SAME_AS);
   assert.match(websiteNode().url, /^https:\/\/news-chart\.com\//);
   assert.match(read('scripts/seo-meta.mjs'), /export const SITE_ORIGIN = 'https:\/\/news-chart\.com';/);
   assert.match(read('scripts/sitemap.mjs'), /base = SITE_ORIGIN/);
