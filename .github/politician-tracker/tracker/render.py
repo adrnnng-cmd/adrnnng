@@ -345,7 +345,7 @@ SHARED_FOOTER = """<footer class="site-footer" data-site-footer>
     <span><a href="/backtest/">Backtest</a> · <a href="/movers/">港股異動</a> · <a href="/politician-tracker/">Politician Tracker</a> · <a href="/news/">Morning Report</a> · <a href="/blog/">Blog</a></span>
   </div>
   <div class="site-links"><a href="https://buttondown.com/news-chart" target="_blank" rel="noopener noreferrer">Newsletter</a> · <a href="https://www.youtube.com/@news-chart" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="https://newschart.substack.com/" target="_blank" rel="noopener noreferrer">Substack</a></div>
-  <div class="fine">Research and education only. Not investment advice. Backtests are hypothetical and do not predict future results. <a href="/about/">About</a></div>
+  <div class="fine">Research and education only. Not investment advice. Backtests are hypothetical and do not predict future results. <a href="/about/">About</a> · <a href="/contact/">聯絡我們</a></div>
 </div>
 </footer>"""
 

@@ -52,6 +52,10 @@ class FooterTests(unittest.TestCase):
         for href, label in PUBLIC_LINKS:
             self.assertIn(f'<a href="{href}" target="_blank" rel="noopener noreferrer">{label}</a>', footer)
         self.assertIn('<a href="/about/">About</a>', footer)
+        self.assertIn('<a href="/contact/">聯絡我們</a>', footer)
+        self.assertNotIn('instagram.com', footer)
+        self.assertNotIn('threads.com', footer)
+        self.assertNotIn('facebook.com', footer)
         self.assertNotIn('data.json', footer)
         before, _, _after = html.partition('<footer class="site-footer" data-site-footer>')
         self.assertIn('<p class="data-feed"><a href="/politician-tracker/data.json">data.json</a></p>', before)

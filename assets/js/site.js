@@ -76,7 +76,10 @@ function renderFooter(el, reg) {
   want.innerHTML = footerInner(reg);
   if (!sameList(hrefsOf(el), hrefsOf(want))) el.innerHTML = footerInner(reg);
   const aboutLink = '<a href="/about/">About</a>';
-  if (!el.querySelector('.fine')?.innerHTML.includes(aboutLink)) el.querySelector('.fine')?.insertAdjacentHTML('beforeend', ` ${aboutLink}`);
+  const contactLink = '<a href="/contact/">聯絡我們</a>';
+  const fine = el.querySelector('.fine');
+  if (fine && !fine.innerHTML.includes(aboutLink)) fine.insertAdjacentHTML('beforeend', ` ${aboutLink}`);
+  if (fine && !fine.innerHTML.includes(contactLink)) fine.insertAdjacentHTML('beforeend', ` · ${contactLink}`);
 }
 
 export async function mountChrome() {

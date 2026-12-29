@@ -13,6 +13,7 @@ The public site is https://news-chart.com. Pages are static HTML on Cloudflare P
 - [Politician Tracker](https://news-chart.com/politician-tracker/): STOCK Act disclosures from a VIP list of members of Congress, plus any member's trade in a Watchlist ticker. Refreshed about 07:05 HKT. Members are listed on this one page; there is no separate URL per member unless a static member page is published later.
 - [Blog](https://news-chart.com/blog/): 港美亞指數成分股與權重拆解，以及香港股票實戰指南（港股通、除淨收息、交易費用等）。
 - [About](https://news-chart.com/about/): About News Chart, public positioning, data sources, update schedule (每朝 9 點前), and disclaimer.
+- [Contact](https://news-chart.com/contact/): 聯絡 News Chart. Email `info@news-chart.com` for reader corrections, product suggestions, commercial enquiries, and media requests. Official channels are listed on that page.
 - [Morning Report RSS](https://news-chart.com/news/feed.xml): One item per edition that exists under `/news/YYYYMMDD/`. Titles, links, and descriptions come from those pages. A publish time is included only when the page already has one.
 
 `/hsi-lab/` redirects to [Backtest](https://news-chart.com/backtest/) with the HSI futures SuperTrend recipe. That is the only strategy lab URL.

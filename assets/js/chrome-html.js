@@ -77,7 +77,7 @@ export function footerInner(reg) {
     `    <span>${sectionLinkHtml(reg)}</span>`,
     '  </div>',
     `  <div class="site-links">${publicLinkAnchors()}</div>`,
-    '  <div class="fine">Research and education only. Not investment advice. Backtests are hypothetical and do not predict future results. <a href="/about/">About</a></div>',
+    '  <div class="fine">Research and education only. Not investment advice. Backtests are hypothetical and do not predict future results. <a href="/about/">About</a> · <a href="/contact/">聯絡我們</a></div>',
     '</div>',
   ].join('\n');
 }
@@ -92,7 +92,7 @@ export function shellFooterInner(reg) {
     `    <span>${sectionLinkHtml(reg)}</span>`,
     '  </div>',
     `  <div class="site-links">${publicLinkAnchors()}</div>`,
-    '  <div class="fine"><a href="/about/">About</a></div>',
+    '  <div class="fine"><a href="/about/">About</a> · <a href="/contact/">聯絡我們</a></div>',
     '</div>',
   ].join('\n');
 }
