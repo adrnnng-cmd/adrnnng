@@ -1,18 +1,18 @@
 // Writes the homepage header, footer and four door cards into index.html as real links.
 //
-// The top menu itself is headerInner() in assets/js/chrome-html.js (TOP_NAV). /movers/ and
-// /backtest/ commit that same header by hand. Their footers are shellFooterInner(): the same
-// anchors as the homepage footer, so a crawler sees /blog/ and the official links without
+// The top menu itself is headerInner() in assets/js/chrome-html.js (TOP_NAV). /movers/,
+// /backtest/ and /contact/ commit that same header by hand. Their footers are shellFooterInner():
+// the same anchors as the homepage footer, so a crawler sees /blog/, About and Contact without
 // JavaScript, and site.js does not replace or duplicate them. /about/ keeps its short About
-// line. /thanks/, 404 and the tool template stay empty shells. The Politician Tracker renderer
-// emits the same header and the shared homepage footer. /blog/ is written by scripts/build-blog.mjs.
+// and Contact line. /thanks/, 404 and the tool template stay empty shells. The Politician Tracker
+// renderer emits the same header and the shared homepage footer. /blog/ is written by scripts/build-blog.mjs.
 // /news/ is not in this repo.
 //
 //   node scripts/static-chrome.mjs           rewrite the committed chrome in place
 //   node scripts/static-chrome.mjs --check   exit 1 when that chrome is stale (npm run check does this too)
 //
 // On index.html only the header, footer and door nav are touched, so the Morning Report cover that
-// scripts/home-preview.mjs rewrites at assemble time is not. On /movers/ and /backtest/ only the footer is touched.
+// scripts/home-preview.mjs rewrites at assemble time is not. On /movers/, /backtest/ and /contact/ only the footer is touched.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -20,8 +20,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { doorsInner, footerInner, headerInner, shellFooterInner } from '../assets/js/chrome-html.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-// Homepage header, footer and doors. /movers/ and /backtest/ footers only; their headers stay hand-written.
-const APPROVED = ['index.html', 'movers/index.html', 'backtest/index.html'];
+// Homepage header, footer and doors. /movers/, /backtest/ and /contact/ footers only; their headers stay hand-written.
+const APPROVED = ['index.html', 'movers/index.html', 'backtest/index.html', 'contact/index.html'];
 
 const HEADER_RE = /(<header\b[^>]*\bdata-site-header\b[^>]*>)([\s\S]*?)(<\/header>)/;
 const FOOTER_RE = /(<footer\b[^>]*\bdata-site-footer\b[^>]*>)([\s\S]*?)(<\/footer>)/;
@@ -96,6 +96,7 @@ export function staticChromeError(root = ROOT) {
     if (footer === undefined) continue;
     for (const href of CANONICAL) if (!footer.includes(`href="${href}"`)) missing.push(`${file} footer -> ${href}`);
     if (!footer.includes('href="/about/"')) missing.push(`${file} footer -> /about/`);
+    if (!footer.includes('href="/contact/"')) missing.push(`${file} footer -> /contact/`);
     if (!footer.includes('href="/blog/"')) missing.push(`${file} footer -> /blog/`);
   }
   const home = readFileSync(join(root, 'index.html'), 'utf8');

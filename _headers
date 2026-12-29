@@ -79,6 +79,15 @@
 /about/*
   ! X-Robots-Tag
 
+/contact
+  ! X-Robots-Tag
+
+/contact/
+  ! X-Robots-Tag
+
+/contact/*
+  ! X-Robots-Tag
+
 /blog
   ! X-Robots-Tag
 

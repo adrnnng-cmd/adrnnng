@@ -132,7 +132,7 @@ test('internal links and footers use 港股異動, and the Burry post is unchang
   assert.match(footerInner(registry), /href="\/movers\/">港股異動<\/a>/);
   assert.match(shellFooterInner(registry), /href="\/movers\/">港股異動<\/a>/);
   assert.doesNotMatch(footerInner(registry), />Movers</);
-  for (const file of ['index.html', 'movers/index.html', 'backtest/index.html', 'politician-tracker/index.html']) {
+  for (const file of ['index.html', 'movers/index.html', 'backtest/index.html', 'politician-tracker/index.html', 'contact/index.html']) {
     const html = await read(file);
     assert.match(html, /href="\/movers\/">港股異動<\/a>/, file);
     assert.doesNotMatch(html, /href="\/movers\/">Movers<\/a>/, file);

@@ -1,0 +1,85 @@
+/* /contact/ only. Layout and type follow /about/ and the shared theme. */
+.contact { border-bottom: 0; padding-top: 56px; margin-bottom: 8px; }
+.contact h1 { font-size: clamp(32px, 5vw, 52px); letter-spacing: -0.01em; }
+.contact .lede { max-width: 38em; }
+.contact-email { max-width: 38em; margin: 8px 0 28px; }
+.contact-email .panel-title { margin-bottom: 10px; }
+.contact-address {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.contact-address a,
+.contact-address a:hover {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.contact-copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+}
+#copy-email { min-width: 6.5em; }
+.contact-copy-status {
+  min-height: 1.4em;
+  font-size: 13px;
+  color: var(--muted);
+}
+.contact-block { max-width: 38em; margin: 0 0 28px; }
+.contact-block h2 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+.contact-block p,
+.contact-topics p,
+.contact-disc {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.9;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+}
+.contact-topics {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.contact-topics li {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 14px 16px 16px;
+}
+.contact-topics h3 {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
+}
+.contact-channels ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.contact-channels a,
+.contact-channels a:hover {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.contact-disc { max-width: 38em; padding-bottom: 24px; }
+@media (max-width: 640px) {
+  .contact { padding-top: 36px; }
+  .contact-address { font-size: 20px; }
+  .contact-block p,
+  .contact-topics p,
+  .contact-disc { font-size: 17px; line-height: 1.85; }
+}

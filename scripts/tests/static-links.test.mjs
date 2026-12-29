@@ -80,20 +80,22 @@ test('404, thanks and the tool template stay empty chrome shells', () => {
   }
   const about = read('about/index.html');
   assert.match(about, /<link rel="canonical" href="https:\/\/news-chart.com\/about\/">/);
-  assert.match(about, /<footer data-site-footer>\s*<div class="wrap"><div class="fine"><a href="\/about\/">About<\/a><\/div><\/div>\s*<\/footer>/);
+  assert.match(about, /<footer data-site-footer>\s*<div class="wrap"><div class="fine"><a href="\/about\/">About<\/a> · <a href="\/contact\/">聯絡我們<\/a><\/div><\/div>\s*<\/footer>/);
   assert.doesNotMatch(part(about, FOOTER), /href="\/backtest\/"/);
 });
 
 test('movers and backtest commit the shared footer so a crawler sees /blog/ without scripting', () => {
   const hrefsOf = (html) => [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map((m) => m[1]);
   const want = hrefsOf(footerInner(registry));
-  const banned = /ADRRR|adrnnng|News Lab|V14 Capital|爭取|如發現錯誤，本站擬按公開資料核對並更正|instagram\.com|threads\.net|(?:^|[^a-z])x\.com|twitter\.com/i;
-  for (const file of ['movers/index.html', 'backtest/index.html']) {
+  const banned = /ADRRR|adrnnng|News Lab|V14 Capital|爭取|如發現錯誤，本站擬按公開資料核對並更正|instagram\.com|threads\.(?:net|com)|facebook\.com|(?:^|[^a-z])x\.com|twitter\.com/i;
+  for (const file of ['movers/index.html', 'backtest/index.html', 'contact/index.html']) {
     const footer = part(read(file), FOOTER);
     assert.equal(footer.trim(), shellFooterInner(registry).replace(/^/gm, '    ').trim(), file);
     assert.deepEqual(hrefsOf(footer), want, `${file} anchors match the shared footer, so hydration does not replace them`);
     assert.equal((footer.match(/href="\/blog\/"/g) || []).length, 1, `${file} has one /blog/ link`);
     assert.equal((footer.match(/href="\/about\/"/g) || []).length, 1, `${file} has one About link`);
+    assert.equal((footer.match(/href="\/contact\/"/g) || []).length, 1, `${file} has one Contact link`);
+    assert.match(footer, />聯絡我們</);
     assert.match(footer, />News Chart</);
     assert.doesNotMatch(footer, /Not investment advice|不構成投資建議/);
     assert.doesNotMatch(footer, banned, file);
@@ -120,7 +122,7 @@ test('committed pages are exactly what the generator writes; a stale page is rep
       mkdirSync(dirname(join(tmp, f)), { recursive: true });
       cpSync(join(root, f), join(tmp, f));
     }
-    assert.deepEqual(pages(tmp), ['index.html', 'movers/index.html', 'backtest/index.html']);
+    assert.deepEqual(pages(tmp), ['index.html', 'movers/index.html', 'backtest/index.html', 'contact/index.html']);
     const homeShell = join(tmp, 'index.html');
     writeFileSync(homeShell, readFileSync(homeShell, 'utf8').replace(/<footer[\s\S]*?<\/footer>/, '<footer data-site-footer></footer>'));
     assert.deepEqual(staleFiles(tmp), ['index.html']);
@@ -154,7 +156,7 @@ test('the generator keeps everything outside the three regions byte for byte', (
     assert.match(part(stamped, HEADER), /<a href="\/news\/">晨報<\/a>/, 'the top menu label stays the shared contract');
     assert.doesNotMatch(part(stamped, HEADER), /Morning Brief|class="box"/);
     assert.match(part(stamped, FOOTER), />Morning Brief</, 'the registry title still flows into the footer');
-    for (const file of ['movers/index.html', 'backtest/index.html']) {
+    for (const file of ['movers/index.html', 'backtest/index.html', 'contact/index.html']) {
       const footer = part(readFileSync(join(tmp, file), 'utf8'), FOOTER);
       assert.match(footer, />Morning Brief</, `${file} footer follows the registry`);
       assert.doesNotMatch(part(readFileSync(join(tmp, file), 'utf8'), HEADER), /Morning Brief/, `${file} header is not rewritten`);
@@ -178,7 +180,7 @@ test('npm run new-tool leaves the new section in every static header, footer and
     assert.match(out, /static links added to/);
     const home = readFileSync(join(tmp, 'index.html'), 'utf8');
     assert.ok(hrefs(part(home, FOOTER)).includes('/fx-lab/'), 'homepage footer');
-    for (const file of ['movers/index.html', 'backtest/index.html']) {
+    for (const file of ['movers/index.html', 'backtest/index.html', 'contact/index.html']) {
       const after = readFileSync(join(tmp, file), 'utf8');
       assert.ok(hrefs(part(after, FOOTER)).includes('/fx-lab/'), `${file} footer`);
       assert.equal(after.replace(FOOTER, '$1$3'), read(file).replace(FOOTER, '$1$3'), `${file} outside the footer stays put`);
@@ -200,6 +202,7 @@ test('the browser module and the generator draw the same markup from one functio
   assert.equal(part(home, HEADER).trim(), norm(headerInner(registry, { path: '/' })));
   assert.equal(part(read('movers/index.html'), HEADER).trim(), norm(headerInner(registry, { path: '/movers/' })));
   assert.equal(part(read('about/index.html'), HEADER).trim(), norm(headerInner(registry, { path: '/about/' })));
+  assert.equal(part(read('contact/index.html'), HEADER).trim(), norm(headerInner(registry, { path: '/contact/' })));
   assert.equal(part(read('backtest/index.html'), HEADER).trim(), norm(headerInner(registry, { path: '/backtest/' })));
   assert.equal(part(home, DOORS).trim(), doorsInner(registry).trim());
   const site = read('assets/js/site.js');
