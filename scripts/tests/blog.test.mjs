@@ -174,7 +174,7 @@ test('blog index lists the HSI article with Traditional Chinese meta and collect
   assert.equal(postMatches(asEntry(techPost), { topic: 'ETF' }), false);
   assert.match(html, new RegExp(H1));
   assert.match(html, /恒生科技指數成分股與權重拆解：2026年12月7日擴容至50隻完整名單/);
-  assert.match(html, /QQQ 與納斯達克100指數成分股與權重拆解：100間公司、101隻代號全覽/);
+  assert.match(html, /美股 QQQ 成分股：納斯達克100指數成份股與權重拆解/);
   const types = typesOf(jsonLdBlocks(html)[0]);
   assert.ok(types.includes('CollectionPage') && types.includes('Blog'));
   assert.ok(types.includes('BreadcrumbList'));
@@ -388,8 +388,8 @@ test('the blog builder pages posts and republishes both articles from their sour
   assert.equal(stampHtml(tech, { kind: 'blog' }), tech);
   const qqq = read('blog/qqq-nasdaq-100-constituents-weights/index.html');
   assert.match(qqq, /<html lang="zh-Hant-HK">/);
-  assert.match(qqq, /<title>QQQ 與納斯達克100指數（Nasdaq-100）成分股與權重全覽｜2026年11月 — News Chart<\/title>/);
-  assert.match(qqq, /<h1>QQQ 與納斯達克100指數成分股與權重拆解：100間公司、101隻代號全覽<\/h1>/);
+  assert.match(qqq, /<title>美股 QQQ 成分股：納斯達克100指數成份股與權重全覽｜QQQ vs QQQM — News Chart<\/title>/);
+  assert.match(qqq, /<h1>美股 QQQ 成分股：納斯達克100指數成份股與權重拆解<\/h1>/);
   assert.match(qqq, /<link rel="canonical" href="https:\/\/news-chart\.com\/blog\/qqq-nasdaq-100-constituents-weights\/">/);
   assert.match(qqq, /property="og:url" content="https:\/\/news-chart\.com\/blog\/qqq-nasdaq-100-constituents-weights\/"/);
   assert.match(qqq, /property="og:type" content="article"/);
@@ -401,7 +401,7 @@ test('the blog builder pages posts and republishes both articles from their sour
   assert.doesNotMatch(qqq, /id="adrnnng-site"|twitter:site/);
   const qqqTypes = typesOf(jsonLdBlocks(qqq)[0]);
   assert.ok(qqqTypes.includes('Article') && qqqTypes.includes('BreadcrumbList') && qqqTypes.includes('FAQPage'));
-  assert.equal(jsonLdBlocks(qqq)[0]['@graph'].find((n) => n['@type'] === 'FAQPage').mainEntity.length, 8);
+  assert.equal(jsonLdBlocks(qqq)[0]['@graph'].find((n) => n['@type'] === 'FAQPage').mainEntity.length, 10);
   assert.equal((qqq.match(/<tr><td class="c-code">/g) || []).length, 101);
   assert.equal(stampHtml(qqq, { kind: 'blog' }), qqq);
 });
@@ -980,7 +980,7 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
       assert.ok(s.reviewOverflow <= 1, `${width} review table scrolls by ${s.reviewOverflow}`);
       assert.ok(s.longRight <= s.reviewRight + 1, `${width} long review cell escapes the table`);
     } else if (path.includes('/qqq-nasdaq')) {
-      assert.equal(s.h1, 'QQQ 與納斯達克100指數成分股與權重拆解：100間公司、101隻代號全覽');
+      assert.equal(s.h1, '美股 QQQ 成分股：納斯達克100指數成份股與權重拆解');
       assert.equal(s.rows, 101, `${width} rows`);
       assert.equal(s.qqqBadWrap, 0, `${width} table uses .wrap`);
       assert.equal(s.qqqWraps, 202, `${width} cell-wrap cells`);
@@ -996,7 +996,7 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
             const names = [...document.querySelectorAll('#qqq-table .c-name')].map((n) => n.textContent);
             document.querySelector('#reset').click();
             const sec = document.querySelector('#sec');
-            sec.value = '能源';
+            sec.value = 'American Depository Receipt';
             sec.dispatchEvent(new Event('change', { bubbles: true }));
             const energy = [...document.querySelectorAll('#qqq-table tbody tr')].map((row) => row.querySelectorAll('.c-code')[1].textContent);
             document.querySelector('[data-sort="ticker"]').click();
@@ -1020,9 +1020,9 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
         })).result.value;
         assert.deepEqual(interact.searched, ['AAPL'], 'search filters the holding table');
         assert.match(interact.names[0], /蘋果/);
-        assert.deepEqual(interact.energy, ['FANG', 'BKR']);
-        assert.deepEqual(interact.sorted, ['BKR', 'FANG'], 'ticker sort reorders the filtered rows');
-        assert.equal(interact.points, '+120.7 點');
+        assert.deepEqual(interact.energy, ['ARM', 'PDD']);
+        assert.deepEqual(interact.sorted, ['ARM', 'PDD'], 'ticker sort reorders the filtered rows');
+        assert.equal(interact.points, '+0.38%');
         assert.equal(interact.rows, 101, 'reset restores every holding');
         assert.equal(interact.wraps, 202);
         assert.equal(interact.bad, 0);
