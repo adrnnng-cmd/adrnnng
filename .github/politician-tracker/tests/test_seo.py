@@ -52,6 +52,7 @@ class SeoTests(unittest.TestCase):
         self.assertIn('<meta name="twitter:site" content="@adrnnng">', html)
         self.assertIn('"@type":"Organization"', html)
         self.assertIn('"@type":"WebSite"', html)
+        self.assertIn('"sameAs":["https://www.instagram.com/news_chart/","https://www.threads.com/@news_chart","https://www.facebook.com/profile.php?id=61598150613108","https://www.youtube.com/@news-chart","https://newschart.substack.com/"]', html)
         self.assertNotIn('SearchAction', html)
         self.assertNotIn('FAQPage', html)
 

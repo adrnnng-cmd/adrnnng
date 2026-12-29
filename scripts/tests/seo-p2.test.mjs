@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { buildSitemaps } from '../sitemap.mjs';
 import { collectFeedItems, renderFeed, writeNewsFeed } from '../news-feed.mjs';
-import { LOGO, SITE_ORIGIN, articlePublishedTime, siteGraph, stampHtml, usesPublicAuthor } from '../seo-meta.mjs';
+import { LOGO, SAME_AS, SITE_ORIGIN, articlePublishedTime, siteGraph, stampHtml, usesPublicAuthor } from '../seo-meta.mjs';
 
 const root = new URL('../..', import.meta.url).pathname;
 
@@ -15,6 +15,7 @@ test('site graph is Organization and WebSite, with no search and no FAQ', () => 
   assert.deepEqual(types, ['Organization', 'WebSite']);
   assert.equal(graph['@graph'][0].logo.url, LOGO.url);
   assert.equal(graph['@graph'][0].logo.width, 180);
+  assert.deepEqual(graph['@graph'][0].sameAs, SAME_AS);
   assert.equal(JSON.stringify(graph).includes('SearchAction'), false);
   assert.equal(JSON.stringify(graph).includes('FAQPage'), false);
   assert.equal(graph['@graph'][1].potentialAction, undefined);
@@ -192,6 +193,9 @@ test('committed key pages carry the site graph, locale, and root favicon', async
     assert.match(html, /"@type":"Organization"/, rel);
     assert.match(html, /"@type":"WebSite"/, rel);
     assert.doesNotMatch(html, /SearchAction|FAQPage/, rel);
+    const site = JSON.parse(/<script type="application\/ld\+json" id="adrnnng-site">([\s\S]*?)<\/script>/.exec(html)[1]);
+    const org = site['@graph'].find((node) => node['@type'] === 'Organization');
+    assert.deepEqual(org.sameAs, SAME_AS, rel);
   }
   for (const rel of ['index.html', 'backtest/index.html']) {
     const html = await readFile(join(root, rel), 'utf8');
@@ -233,6 +237,7 @@ test('home and backtest public metadata name News Chart and omit twitter:site', 
     const website = site['@graph'].find((node) => node['@type'] === 'WebSite');
     const org = site['@graph'].find((node) => node['@type'] === 'Organization');
     assert.equal(org.name, 'News Chart');
+    assert.deepEqual(org.sameAs, SAME_AS);
     assert.deepEqual(website.author, { '@type': 'Organization', name: 'News Chart' });
   }
   assert.match(backtest, /id="adrnnng-breadcrumb"/);

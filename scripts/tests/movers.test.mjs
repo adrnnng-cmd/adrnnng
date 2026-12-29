@@ -299,6 +299,13 @@ test('movers public metadata is the approved Traditional Chinese copy', () => {
   const org = site['@graph'].find((node) => node['@type'] === 'Organization');
   assert.equal(org.name, 'News Chart');
   assert.equal(org['@id'], 'https://news-chart.com/#organization');
+  assert.deepEqual(org.sameAs, [
+    'https://www.instagram.com/news_chart/',
+    'https://www.threads.com/@news_chart',
+    'https://www.facebook.com/profile.php?id=61598150613108',
+    'https://www.youtube.com/@news-chart',
+    'https://newschart.substack.com/',
+  ]);
   assert.deepEqual(website.author, { '@type': 'Organization', name: 'News Chart' });
   assert.equal(website.publisher['@id'], 'https://news-chart.com/#organization');
 });
