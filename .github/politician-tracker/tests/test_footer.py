@@ -12,16 +12,20 @@ from pathlib import Path
 from tracker.render import SHARED_FOOTER, render_page
 
 SECTION_LINKS = [
-    ('/backtest/', 'Backtest'),
+    ('/news/', '晨報'),
     ('/movers/', '港股異動'),
-    ('/politician-tracker/', 'Politician Tracker'),
-    ('/news/', 'Morning Report'),
+    ('/politician-tracker/', '政治人物持股動向'),
+    ('/backtest/', '策略回測'),
     ('/blog/', 'Blog'),
+    ('/about/', '關於與聯絡'),
 ]
 PUBLIC_LINKS = [
-    ('https://buttondown.com/news-chart', 'Newsletter'),
-    ('https://www.youtube.com/@news-chart', 'YouTube'),
-    ('https://newschart.substack.com/', 'Substack'),
+    'https://buttondown.com/news-chart',
+    'https://newschart.substack.com/',
+    'https://www.youtube.com/@news-chart',
+    'https://www.instagram.com/news_chart/',
+    'https://www.facebook.com/profile.php?id=61598150613108',
+    'https://www.threads.com/@news_chart',
 ]
 
 
@@ -46,16 +50,13 @@ class FooterTests(unittest.TestCase):
         self.assertIn(SHARED_FOOTER, html)
         self.assertNotIn('<footer class="foot">', html)
         footer = _footer(html)
-        self.assertIn("Research and education only. Not investment advice.", footer)
+        self.assertIn("不構成投資建議", footer)
+        self.assertIn('href="/assets/css/footer.css"', html)
         for href, label in SECTION_LINKS:
             self.assertIn(f'<a href="{href}">{label}</a>', footer)
-        for href, label in PUBLIC_LINKS:
-            self.assertIn(f'<a href="{href}" target="_blank" rel="noopener noreferrer">{label}</a>', footer)
-        self.assertIn('<a href="/about/">About</a>', footer)
-        self.assertIn('<a href="/contact/">聯絡我們</a>', footer)
-        self.assertNotIn('instagram.com', footer)
-        self.assertNotIn('threads.com', footer)
-        self.assertNotIn('facebook.com', footer)
+        for href in PUBLIC_LINKS:
+            self.assertEqual(footer.count(f'<a href="{href}" target="_blank" rel="noopener noreferrer"><svg '), 1, href)
+        self.assertNotIn('/contact/', footer)
         self.assertNotIn('data.json', footer)
         before, _, _after = html.partition('<footer class="site-footer" data-site-footer>')
         self.assertIn('<p class="data-feed"><a href="/politician-tracker/data.json">data.json</a></p>', before)

@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { dirname, join, resolve } from 'node:path';
 import { headerInner } from '../assets/js/chrome-html.js';
 import { SITE_ORIGIN, organizationNode } from './seo-meta.mjs';
+import { footerBlock } from './static-chrome.mjs';
 
 export const POSTS_PER_PAGE_DEFAULT = 24;
 const REQUIRED = ['slug', 'title', 'headline', 'description', 'summary', 'publishedAt', 'updatedAt', 'category', 'tags', 'readingMinutes', 'breadcrumb', 'faq', 'scripts'];
@@ -176,6 +177,7 @@ function head({ title, description, canonical, ogType, image, jsonLd, prev, next
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="${FONTS}">
   <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/footer.css">
   <link rel="stylesheet" href="/assets/css/blog.css">
   <link rel="stylesheet" href="/assets/css/newsletter.css">
   <script type="application/ld+json">
@@ -339,7 +341,7 @@ ${posts.map(card).join('\n')}
     </div>
   </main>
 
-  <footer data-site-footer></footer>
+  ${footerBlock(registry)}
   <script type="module" src="/assets/js/blog.js"></script>
   <script type="module" src="/assets/js/site.js"></script>
 </body>
@@ -449,7 +451,7 @@ ${mast(registry, `/blog/${post.slug}/`)}
 ${body}
   </main>
 
-  <footer data-site-footer></footer>
+  ${footerBlock(registry)}
 ${scripts.map((src) => `  <script type="module" src="${src}"></script>`).join('\n')}
 </body>
 </html>

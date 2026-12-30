@@ -68,18 +68,13 @@ function renderHeader(el, reg) {
 }
 
 // A committed footer whose anchors already match footerInner() is left in place: one copy of
-// each link, including /blog/, and the same markup a crawler read. A mismatch (a tool was
-// added since the HTML was built) is replaced once with footerInner().
+// each link and the same markup a crawler read. An empty shell, or a mismatch (a tool was
+// added since the HTML was built), is filled once with footerInner().
 function renderFooter(el, reg) {
   el.classList.add('site-footer');
   const want = document.createElement('div');
   want.innerHTML = footerInner(reg);
   if (!sameList(hrefsOf(el), hrefsOf(want))) el.innerHTML = footerInner(reg);
-  const aboutLink = '<a href="/about/">About</a>';
-  const contactLink = '<a href="/contact/">聯絡我們</a>';
-  const fine = el.querySelector('.fine');
-  if (fine && !fine.innerHTML.includes(aboutLink)) fine.insertAdjacentHTML('beforeend', ` ${aboutLink}`);
-  if (fine && !fine.innerHTML.includes(contactLink)) fine.insertAdjacentHTML('beforeend', ` · ${contactLink}`);
 }
 
 export async function mountChrome() {

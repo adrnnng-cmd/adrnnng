@@ -1,31 +1,36 @@
-// Writes the homepage header, footer and four door cards into index.html as real links.
+// Writes the shared chrome into committed HTML as real links, so view-source and a crawler without
+// JavaScript see them and site.js has nothing to replace.
 //
-// The top menu itself is headerInner() in assets/js/chrome-html.js (TOP_NAV). /movers/,
-// /backtest/ and /contact/ commit that same header by hand. Their footers are shellFooterInner():
-// the same anchors as the homepage footer, so a crawler sees /blog/, About and Contact without
-// JavaScript, and site.js does not replace or duplicate them. /about/ keeps its short About
-// and Contact line. /thanks/, 404 and the tool template stay empty shells. The Politician Tracker
-// renderer emits the same header and the shared homepage footer. /blog/ is written by scripts/build-blog.mjs.
-// /news/ is not in this repo.
+// Header and footer markup are headerInner() and footerInner() in assets/js/chrome-html.js.
+//   index.html                                header, footer and the four door cards
+//   about/, movers/, backtest/                footer only; their headers are committed by hand
+//   about/                                    also the official-channel grid (<ul data-channels>)
+//   politician-tracker/                       footer only
+//   .github/politician-tracker/tracker/footer.html
+//                                             the whole <footer>, which render.py reads, so the daily
+//                                             Python rebuild writes the same footer without Node
+// /blog/ pages get the same footer from scripts/build-blog.mjs. /thanks/, 404 and the tool template
+// stay empty shells that site.js fills. /news/ is not in this repo.
 //
 //   node scripts/static-chrome.mjs           rewrite the committed chrome in place
 //   node scripts/static-chrome.mjs --check   exit 1 when that chrome is stale (npm run check does this too)
 //
 // On index.html only the header, footer and door nav are touched, so the Morning Report cover that
-// scripts/home-preview.mjs rewrites at assemble time is not. On /movers/, /backtest/ and /contact/ only the footer is touched.
+// scripts/home-preview.mjs rewrites at assemble time is not.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { doorsInner, footerInner, headerInner, shellFooterInner } from '../assets/js/chrome-html.js';
+import { channelIcon, doorsInner, esc, footerInner, headerInner, PUBLIC_LINKS } from '../assets/js/chrome-html.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-// Homepage header, footer and doors. /movers/, /backtest/ and /contact/ footers only; their headers stay hand-written.
-const APPROVED = ['index.html', 'movers/index.html', 'backtest/index.html', 'contact/index.html'];
+const TRACKER_FOOTER = '.github/politician-tracker/tracker/footer.html';
+const APPROVED = ['index.html', 'about/index.html', 'movers/index.html', 'backtest/index.html', 'politician-tracker/index.html', TRACKER_FOOTER];
 
 const HEADER_RE = /(<header\b[^>]*\bdata-site-header\b[^>]*>)([\s\S]*?)(<\/header>)/;
 const FOOTER_RE = /(<footer\b[^>]*\bdata-site-footer\b[^>]*>)([\s\S]*?)(<\/footer>)/;
 const DOORS_RE = /(<nav\b[^>]*\bid="tools"[^>]*>)([\s\S]*?)(<\/nav>)/;
+const CHANNELS_RE = /(<ul\b[^>]*\bdata-channels\b[^>]*>)([\s\S]*?)(<\/ul>)/;
 
 export function pages(root = ROOT) {
   return APPROVED.filter((file) => existsSync(join(root, file)));
@@ -47,8 +52,22 @@ function withClass(openTag, cls) {
   return openTag.replace(/^<(\w+)/, `<$1 class="${cls}"`);
 }
 
-function footerMarkup(file, reg) {
-  return file === 'index.html' ? footerInner(reg) : shellFooterInner(reg);
+/** The whole shared footer element. build-blog.mjs and the stamped pages emit exactly this. */
+export function footerBlock(reg, open = '<footer class="site-footer" data-site-footer>') {
+  return `${open}\n${indent(footerInner(reg), 4)}\n  </footer>`;
+}
+
+/** Items of the channel grid on /about/, from the same list and icons as the footer. */
+export function channelsInner() {
+  return PUBLIC_LINKS.map((link) => [
+    '<li>',
+    `  <a href="${esc(link.href)}" target="_blank" rel="noopener noreferrer">`,
+    `    ${channelIcon(link.id, 22)}`,
+    `    <span class="ch-t"><b>${esc(link.label)}</b><span>${esc(link.handle)}</span></span>`,
+    '    <span class="ch-go" aria-hidden="true">↗</span>',
+    '  </a>',
+    '</li>',
+  ].join('\n')).join('\n');
 }
 
 export function stamped(html, file, reg) {
@@ -60,7 +79,10 @@ export function stamped(html, file, reg) {
     });
     out = out.replace(DOORS_RE, (m, open, _inner, close) => `${open}\n      ${doorsInner(reg)}\n    ${close}`);
   }
-  out = out.replace(FOOTER_RE, (m, open, _inner, close) => `${withClass(open, 'site-footer')}\n${indent(footerMarkup(file, reg), 4)}\n  ${close}`);
+  if (file === 'about/index.html') {
+    out = out.replace(CHANNELS_RE, (m, open, _inner, close) => `${open}\n${indent(channelsInner(), 8)}\n      ${close}`);
+  }
+  out = out.replace(FOOTER_RE, (m, open) => footerBlock(reg, withClass(open, 'site-footer')));
   return out;
 }
 
@@ -88,7 +110,7 @@ const CANONICAL = ['/backtest/', '/movers/', '/politician-tracker/', '/news/'];
 /** What a reader of view-source or a crawler without JavaScript must find. '' when everything is in place. */
 export function staticChromeError(root = ROOT) {
   const stale = staleFiles(root);
-  if (stale.length) return `static header/footer/doors are stale in ${stale.join(', ')}; run node scripts/static-chrome.mjs`;
+  if (stale.length) return `static header/footer/doors/channels are stale in ${stale.join(', ')}; run node scripts/static-chrome.mjs`;
   const missing = [];
   for (const file of pages(root)) {
     const html = readFileSync(join(root, file), 'utf8');
@@ -96,7 +118,7 @@ export function staticChromeError(root = ROOT) {
     if (footer === undefined) continue;
     for (const href of CANONICAL) if (!footer.includes(`href="${href}"`)) missing.push(`${file} footer -> ${href}`);
     if (!footer.includes('href="/about/"')) missing.push(`${file} footer -> /about/`);
-    if (!footer.includes('href="/contact/"')) missing.push(`${file} footer -> /contact/`);
+    for (const link of PUBLIC_LINKS) if (!footer.includes(`href="${link.href}"`)) missing.push(`${file} footer -> ${link.label}`);
     if (!footer.includes('href="/blog/"')) missing.push(`${file} footer -> /blog/`);
   }
   const home = readFileSync(join(root, 'index.html'), 'utf8');

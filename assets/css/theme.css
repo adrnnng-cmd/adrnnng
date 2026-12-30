@@ -133,27 +133,6 @@ p { margin: 0; }
   .mast, .site-header { position: relative; }
 }
 
-/* ---------- Footer (MREP colophon) ---------- */
-.site-footer, .foot {
-  margin-top: 40px; border-top: 3px solid #000; padding: 14px 0 50px;
-  font-size: 12px; color: var(--muted); line-height: 1.7; background: var(--bg);
-}
-.site-footer .container, .site-footer .row, .foot .row {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; align-items: baseline;
-}
-.site-footer a, .foot a { color: var(--text-2); text-decoration: none; }
-.site-footer a:hover, .foot a:hover { text-decoration: underline; }
-.site-footer .site-links a,
-.site-footer .site-links a:hover {
-  color: var(--link);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.site-footer .colophon { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
-.site-footer .colophon .brand-en { font-size: 16px; color: var(--text); }
-.site-footer nav { display: flex; flex-wrap: wrap; gap: 8px 14px; }
-.site-footer .fine, .site-footer .site-links { width: 100%; }
-
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px;

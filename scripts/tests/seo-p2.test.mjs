@@ -225,7 +225,7 @@ test('home and backtest public metadata name News Chart and omit twitter:site', 
   assert.match(home, /property="og:title" content="港股美股盤前早報｜News Chart"/);
   assert.match(home, /name="twitter:title" content="港股美股盤前早報｜News Chart"/);
   assert.match(home, /<h1 id="report-lead"><a href="\/news\/\d{8}\/">港股美股盤前早報<\/a><\/h1>/);
-  assert.match(home, /<span>News Chart · Hong Kong<\/span>/);
+  assert.match(home, /<a class="sf-mark" href="\/" aria-label="News Chart 首頁">/);
   assert.match(backtest, /<title>港股美股策略回測｜恒指期貨 SuperTrend 與 TD Sequential — News Chart<\/title>/);
   assert.match(backtest, /property="og:title" content="港股美股策略回測｜恒指期貨 SuperTrend 與 TD Sequential — News Chart"/);
   assert.match(backtest, /name="twitter:title" content="港股美股策略回測｜恒指期貨 SuperTrend 與 TD Sequential — News Chart"/);

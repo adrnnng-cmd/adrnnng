@@ -8,7 +8,7 @@ import test from 'node:test';
 import { rankStocks } from '../../movers/lib.js';
 import { liveDoc } from './movers-fixture.mjs';
 import { renderMoversHtml } from '../../functions/movers/snapshot-html.js';
-import { footerInner, shellFooterInner } from '../../assets/js/chrome-html.js';
+import { footerInner } from '../../assets/js/chrome-html.js';
 import { patchNewsArchive } from '../home-preview.mjs';
 import { repoRoot } from '../sitemap.mjs';
 
@@ -130,9 +130,8 @@ test('live SSR HTML exposes HK, HSTECH and HSI news without JavaScript, and foll
 test('internal links and footers use 港股異動, and the Burry post is unchanged', async () => {
   const registry = JSON.parse(await read('assets/tools.json'));
   assert.match(footerInner(registry), /href="\/movers\/">港股異動<\/a>/);
-  assert.match(shellFooterInner(registry), /href="\/movers\/">港股異動<\/a>/);
   assert.doesNotMatch(footerInner(registry), />Movers</);
-  for (const file of ['index.html', 'movers/index.html', 'backtest/index.html', 'politician-tracker/index.html', 'contact/index.html']) {
+  for (const file of ['index.html', 'movers/index.html', 'backtest/index.html', 'politician-tracker/index.html', 'about/index.html']) {
     const html = await read(file);
     assert.match(html, /href="\/movers\/">港股異動<\/a>/, file);
     assert.doesNotMatch(html, /href="\/movers\/">Movers<\/a>/, file);

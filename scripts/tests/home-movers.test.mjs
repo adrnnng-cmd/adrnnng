@@ -283,14 +283,14 @@ test('home doors lay out 2x2 at 1280 and one column at 390 with no overflow, cli
   const sub = await open(`http://127.0.0.1:${port}/movers/`, 1280, 900, false);
   let head = null;
   for (let i = 0; i < 40; i++) {
-    head = await sub.evaluate(`({ h1: document.querySelector('h1')?.textContent, sub: document.querySelector('.page-head .subtitle')?.textContent, footer: [...document.querySelectorAll('.site-footer .row span:last-child a')].map((a) => a.textContent + '>' + a.getAttribute('href')), nav: [...document.querySelectorAll('.mast-r a')].map((a) => a.textContent + '>' + a.getAttribute('href')), tiles: document.querySelectorAll('.hm-tile').length })`);
+    head = await sub.evaluate(`({ h1: document.querySelector('h1')?.textContent, sub: document.querySelector('.page-head .subtitle')?.textContent, footer: [...document.querySelectorAll('.sf-sections a')].map((a) => a.textContent + '>' + a.getAttribute('href')), nav: [...document.querySelectorAll('.mast-r a')].map((a) => a.textContent + '>' + a.getAttribute('href')), tiles: document.querySelectorAll('.hm-tile').length })`);
     if (head.footer.length && head.tiles) break;
     await settle(250);
   }
   assert.equal(head.h1, '今日港股異動｜升幅榜、跌幅榜與板塊熱力圖');
   assert.equal(head.sub, '港股異動與板塊熱力圖');
-  assert.deepEqual(head.footer, ['Backtest>/backtest/', '港股異動>/movers/', 'Politician Tracker>/politician-tracker/', 'Morning Report>/news/', 'Blog>/blog/']);
   assert.deepEqual(head.nav, ['晨報>/news/', '港股異動>/movers/', '政治人物持股動向>/politician-tracker/', '策略回測>/backtest/', 'Blog>/blog/']);
+  assert.deepEqual(head.footer, [...head.nav, '關於與聯絡>/about/']);
   await shot(sub, 'movers-subpage-1280.png', 'top');
   await sub.close();
 

@@ -1,0 +1,95 @@
+/* Shared site footer. Markup: footerInner() in assets/js/chrome-html.js.
+   Self-contained, with token fallbacks, so pages that do not load theme.css
+   (Politician Tracker, and /news/ when it adopts this footer) still match. */
+
+.site-footer {
+  margin-top: 56px;
+  padding: 44px 0 40px;
+  border-top: 3px solid #000;
+  background: var(--bg-2, #f7f7f5);
+  color: var(--text-2, #333);
+  font: 400 14px/1.6 var(--font-sans, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang HK", "PingFang TC", "Noto Sans TC", sans-serif);
+}
+.site-footer p,
+.site-footer ul { margin: 0; padding: 0; }
+.site-footer ul { list-style: none; }
+.site-footer a { color: inherit; text-decoration: none; }
+.site-footer a:focus-visible { outline: 2px solid var(--link, #1a3fd1); outline-offset: 2px; }
+
+.sf-top {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 4fr);
+  gap: 40px 64px;
+}
+
+.sf-mark { display: inline-block; }
+.sf-mark img { display: block; width: auto; height: 24px; }
+.site-footer .sf-tag {
+  margin-top: 18px;
+  color: var(--text, #111);
+  font: 600 18px/1.6 var(--font-display, "Source Serif 4", "Noto Serif TC", "Source Han Serif TC", Georgia, serif);
+}
+.sf-tag span { white-space: nowrap; }
+
+.site-footer .sf-h {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #111;
+  color: var(--text, #111);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+}
+.sf-col ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+}
+.sf-col li { border-bottom: 1px solid #dcdcd7; }
+.sf-col a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-underline-offset: 4px;
+}
+.sf-col svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  color: #555;
+  transition: color 0.15s;
+}
+.sf-col a:hover { color: #000; text-decoration: underline; }
+.sf-col a:hover svg { color: #000; }
+
+.sf-fine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 40px;
+  margin-top: 44px;
+  color: #5c5c5c;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.sf-about a { color: var(--text, #111); font-weight: 500; text-decoration: underline; text-decoration-color: #aaa; text-underline-offset: 4px; }
+.sf-about a:hover { text-decoration-color: currentColor; }
+
+@media (max-width: 1020px) {
+  .sf-top { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+  .sf-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .site-footer { padding: 36px 0 32px; }
+  .sf-top { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+  .site-footer .sf-tag { margin-top: 14px; font-size: 17px; }
+  .sf-col ul { column-gap: 20px; }
+  .sf-fine { margin-top: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-col svg { transition: none; }
+}

@@ -5,13 +5,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { doorsInner, footerInner, headerInner, PUBLIC_LINKS, publicLinkAnchors, shellFooterInner, TOP_NAV } from '../../assets/js/chrome-html.js';
-import { pages, plan, staleFiles, staticChromeError, writeAll } from '../static-chrome.mjs';
+import { doorsInner, footerInner, footerSections, headerInner, PUBLIC_LINKS, TOP_NAV } from '../../assets/js/chrome-html.js';
+import { footerBlock, pages, plan, staleFiles, staticChromeError, writeAll } from '../static-chrome.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const registry = JSON.parse(read('assets/tools.json'));
 const CANONICAL = ['/backtest/', '/movers/', '/politician-tracker/', '/news/'];
+const STAMPED = ['about/index.html', 'movers/index.html', 'backtest/index.html', 'politician-tracker/index.html', '.github/politician-tracker/tracker/footer.html'];
 
 /** What view-source shows: the HTML as committed, with every script removed, so only real markup is counted. */
 function withoutScripts(html) {
@@ -63,14 +64,37 @@ test('links are the canonical production paths: relative, no preview host, no le
   const html = read('index.html');
   const chrome = [part(html, HEADER), part(html, FOOTER), part(html, DOORS)].join('\n');
   const publicHrefs = new Set(PUBLIC_LINKS.map((link) => link.href));
-  const internal = chrome.replace(publicLinkAnchors(), '');
-  assert.doesNotMatch(internal, /hk-movers|localhost|127\.0\.0\.1|pages\.dev|workers\.dev|demo|preview|https?:\/\/(?!buttondown)/i);
+  const internal = PUBLIC_LINKS.reduce((text, link) => text.replace(link.href, ''), chrome);
+  assert.doesNotMatch(internal, /hk-movers|localhost|127\.0\.0\.1|pages\.dev|workers\.dev|demo|preview|https?:\/\//i);
   for (const href of hrefs(chrome)) {
     if (publicHrefs.has(href)) continue;
     assert.match(href, /^\/(?:[a-z-]+\/)?$/, href);
   }
-  assert.match(part(html, FOOTER), new RegExp(publicLinkAnchors().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.deepEqual(PUBLIC_LINKS.map((link) => link.label), ['Newsletter', 'YouTube', 'Substack']);
+});
+
+test('the footer has the brand block, every section, all six channels with icons, and one fine-print link', () => {
+  const footer = footerInner(registry);
+  assert.match(footer, /<a class="sf-mark" href="\/" [^>]*><img src="\/assets\/brand\/news-chart\.svg" alt="News Chart"/);
+  assert.equal(footer.replace(/<[^>]+>/g, '').includes('港股美股早報，每朝 9 點前'), true);
+  assert.deepEqual(footerSections(registry).map((item) => `${item.label} ${item.href}`), [
+    '晨報 /news/', '港股異動 /movers/', '政治人物持股動向 /politician-tracker/', '策略回測 /backtest/', 'Blog /blog/', '關於與聯絡 /about/',
+  ]);
+  assert.deepEqual(PUBLIC_LINKS.map((link) => `${link.label} ${link.href}`), [
+    'Newsletter https://buttondown.com/news-chart',
+    'Substack https://newschart.substack.com/',
+    'YouTube https://www.youtube.com/@news-chart',
+    'Instagram https://www.instagram.com/news_chart/',
+    'Facebook https://www.facebook.com/profile.php?id=61598150613108',
+    'Threads https://www.threads.com/@news_chart',
+  ]);
+  assert.deepEqual(hrefs(footer), ['/', ...footerSections(registry).map((item) => item.href), ...PUBLIC_LINKS.map((link) => link.href), '/about/']);
+  for (const link of PUBLIC_LINKS) {
+    assert.ok(new RegExp(`<a href="${link.href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}" target="_blank" rel="noopener noreferrer"><svg [^>]*fill="currentColor"[^>]*aria-hidden="true"[^>]*><path d="M[^"]+"/></svg><span>${link.label}</span></a>`).test(footer), link.label);
+  }
+  const fine = footer.slice(footer.indexOf('class="sf-fine"'));
+  assert.match(fine, /不構成投資建議/);
+  assert.deepEqual(hrefs(fine), ['/about/']);
+  assert.doesNotMatch(footer, /\/contact\/|聯絡我們|ADRRR|adrnnng|News Lab|V14 Capital|\/\/(?:www\.)?(?:x|twitter)\.com/i);
 });
 
 test('404, thanks and the tool template stay empty chrome shells', () => {
@@ -78,30 +102,14 @@ test('404, thanks and the tool template stay empty chrome shells', () => {
     assert.match(read(file), /<footer data-site-footer><\/footer>/, file);
     assert.doesNotMatch(part(read(file), FOOTER), /href="\/backtest\/"/, `${file} footer is not rewritten`);
   }
-  const about = read('about/index.html');
-  assert.match(about, /<link rel="canonical" href="https:\/\/news-chart.com\/about\/">/);
-  assert.match(about, /<footer data-site-footer>\s*<div class="wrap"><div class="fine"><a href="\/about\/">About<\/a> · <a href="\/contact\/">聯絡我們<\/a><\/div><\/div>\s*<\/footer>/);
-  assert.doesNotMatch(part(about, FOOTER), /href="\/backtest\/"/);
 });
 
-test('movers and backtest commit the shared footer so a crawler sees /blog/ without scripting', () => {
-  const hrefsOf = (html) => [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map((m) => m[1]);
-  const want = hrefsOf(footerInner(registry));
-  const banned = /ADRRR|adrnnng|News Lab|V14 Capital|爭取|如發現錯誤，本站擬按公開資料核對並更正|instagram\.com|threads\.(?:net|com)|facebook\.com|(?:^|[^a-z])x\.com|twitter\.com/i;
-  for (const file of ['movers/index.html', 'backtest/index.html', 'contact/index.html']) {
-    const footer = part(read(file), FOOTER);
-    assert.equal(footer.trim(), shellFooterInner(registry).replace(/^/gm, '    ').trim(), file);
-    assert.deepEqual(hrefsOf(footer), want, `${file} anchors match the shared footer, so hydration does not replace them`);
-    assert.equal((footer.match(/href="\/blog\/"/g) || []).length, 1, `${file} has one /blog/ link`);
-    assert.equal((footer.match(/href="\/about\/"/g) || []).length, 1, `${file} has one About link`);
-    assert.equal((footer.match(/href="\/contact\/"/g) || []).length, 1, `${file} has one Contact link`);
-    assert.match(footer, />聯絡我們</);
-    assert.match(footer, />News Chart</);
-    assert.doesNotMatch(footer, /Not investment advice|不構成投資建議/);
-    assert.doesNotMatch(footer, banned, file);
-    for (const link of PUBLIC_LINKS) {
-      assert.equal((footer.match(new RegExp(`href="${link.href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g')) || []).length, 1, link.label);
-    }
+test('every section page commits the same footer bytes, so a crawler sees the links and hydration keeps them', () => {
+  const block = footerBlock(registry);
+  for (const file of ['index.html', ...STAMPED, 'blog/index.html', 'blog/hsi-constituents-weights/index.html']) {
+    const html = read(file);
+    assert.ok(html.includes(block), file);
+    assert.equal((html.match(/data-site-footer/g) || []).length, 1, `${file} has one shared footer`);
   }
 });
 
@@ -122,7 +130,7 @@ test('committed pages are exactly what the generator writes; a stale page is rep
       mkdirSync(dirname(join(tmp, f)), { recursive: true });
       cpSync(join(root, f), join(tmp, f));
     }
-    assert.deepEqual(pages(tmp), ['index.html', 'movers/index.html', 'backtest/index.html', 'contact/index.html']);
+    assert.deepEqual(pages(tmp), ['index.html', ...STAMPED]);
     const homeShell = join(tmp, 'index.html');
     writeFileSync(homeShell, readFileSync(homeShell, 'utf8').replace(/<footer[\s\S]*?<\/footer>/, '<footer data-site-footer></footer>'));
     assert.deepEqual(staleFiles(tmp), ['index.html']);
@@ -140,7 +148,7 @@ test('committed pages are exactly what the generator writes; a stale page is rep
   }
 });
 
-test('the generator keeps everything outside the three regions byte for byte', () => {
+test('the generator keeps everything outside the generated regions byte for byte', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'static-chrome-'));
   try {
     for (const f of [...pages(root), 'assets/tools.json']) {
@@ -155,11 +163,10 @@ test('the generator keeps everything outside the three regions byte for byte', (
     const stamped = readFileSync(join(tmp, 'index.html'), 'utf8');
     assert.match(part(stamped, HEADER), /<a href="\/news\/">晨報<\/a>/, 'the top menu label stays the shared contract');
     assert.doesNotMatch(part(stamped, HEADER), /Morning Brief|class="box"/);
-    assert.match(part(stamped, FOOTER), />Morning Brief</, 'the registry title still flows into the footer');
-    for (const file of ['movers/index.html', 'backtest/index.html', 'contact/index.html']) {
-      const footer = part(readFileSync(join(tmp, file), 'utf8'), FOOTER);
-      assert.match(footer, />Morning Brief</, `${file} footer follows the registry`);
-      assert.doesNotMatch(part(readFileSync(join(tmp, file), 'utf8'), HEADER), /Morning Brief/, `${file} header is not rewritten`);
+    for (const file of ['index.html', ...STAMPED]) {
+      const html = readFileSync(join(tmp, file), 'utf8');
+      assert.match(part(html, FOOTER), /<a href="\/news\/">晨報<\/a>/, `${file} footer uses the top menu label`);
+      assert.doesNotMatch(part(html, HEADER) + part(html, FOOTER), /Morning Brief/, file);
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
@@ -180,7 +187,7 @@ test('npm run new-tool leaves the new section in every static header, footer and
     assert.match(out, /static links added to/);
     const home = readFileSync(join(tmp, 'index.html'), 'utf8');
     assert.ok(hrefs(part(home, FOOTER)).includes('/fx-lab/'), 'homepage footer');
-    for (const file of ['movers/index.html', 'backtest/index.html', 'contact/index.html']) {
+    for (const file of STAMPED) {
       const after = readFileSync(join(tmp, file), 'utf8');
       assert.ok(hrefs(part(after, FOOTER)).includes('/fx-lab/'), `${file} footer`);
       assert.equal(after.replace(FOOTER, '$1$3'), read(file).replace(FOOTER, '$1$3'), `${file} outside the footer stays put`);
@@ -197,12 +204,9 @@ test('the browser module and the generator draw the same markup from one functio
   const home = read('index.html');
   const norm = (text) => text.replace(/^/gm, '    ').trim();
   assert.equal(part(home, FOOTER).trim(), footerInner(registry).replace(/^/gm, '    ').trim());
-  assert.match(part(home, FOOTER), /<span>News Chart · Hong Kong<\/span>/);
-  assert.doesNotMatch(part(home, FOOTER), /ADRRR/);
   assert.equal(part(home, HEADER).trim(), norm(headerInner(registry, { path: '/' })));
   assert.equal(part(read('movers/index.html'), HEADER).trim(), norm(headerInner(registry, { path: '/movers/' })));
   assert.equal(part(read('about/index.html'), HEADER).trim(), norm(headerInner(registry, { path: '/about/' })));
-  assert.equal(part(read('contact/index.html'), HEADER).trim(), norm(headerInner(registry, { path: '/contact/' })));
   assert.equal(part(read('backtest/index.html'), HEADER).trim(), norm(headerInner(registry, { path: '/backtest/' })));
   assert.equal(part(home, DOORS).trim(), doorsInner(registry).trim());
   const site = read('assets/js/site.js');

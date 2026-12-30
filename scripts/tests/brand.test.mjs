@@ -30,7 +30,7 @@ test('current pages use the News Chart wordmark and keep the live host', () => {
   assert.match(home, /"name":"News Chart"/);
   assert.match(home, /"url":"https:\/\/news-chart\.com\/"/);
   assert.match(home, /"author":\{"@type":"Organization","name":"News Chart"\}/);
-  assert.match(home, /<span>News Chart · Hong Kong<\/span>/);
+  assert.match(home, /<a class="sf-mark" href="\/" aria-label="News Chart 首頁">/);
   assert.match(home, /aria-label="News Chart home"/);
   assert.match(home, /src="\/assets\/brand\/news-chart-white\.svg"/);
   assert.match(home, /title="News Chart Morning Report"/);
@@ -85,7 +85,7 @@ test('shared chrome reads the registry name and does not draw the old wordmark',
   const home = read('assets/js/home.js');
   const card = read('assets/js/newsletter.js');
   assert.match(site, /news-chart-white\.svg/);
-  assert.match(read('assets/js/chrome-html.js'), /\$\{esc\(reg\.site\.name\)\} · Hong Kong/);
+  assert.match(read('assets/js/chrome-html.js'), /const name = esc\(reg\.site\.name\);/);
   assert.doesNotMatch(read('assets/js/chrome-html.js'), /reg\.site\.owner/);
   assert.doesNotMatch(site, /adrrr-wordmark/);
   assert.match(home, /reg\?\.site\?\.name/);

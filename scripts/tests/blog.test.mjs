@@ -82,7 +82,7 @@ test('blog index lists the HSI article with Traditional Chinese meta and collect
   assert.match(html, /href="\/assets\/css\/theme\.css"/);
   assert.match(html, /src="\/assets\/js\/site\.js"/);
   assert.match(html, /data-site-header/);
-  assert.match(html, /<footer data-site-footer><\/footer>/);
+  assert.match(html, /<footer class="site-footer" data-site-footer>\s*<div class="wrap">/);
   assert.match(html, /港股專題/);
   assert.match(html, /2026年12月1日/);
   assert.match(html, /約 9 分鐘閱讀/);
@@ -285,7 +285,7 @@ test('the HSI article keeps the approved head, 95 constituents, and article sche
   assert.doesNotMatch(html, /data:image/);
   assert.match(html, /港股美股早報，每朝 9 點前/);
   assert.doesNotMatch(html, BANNED);
-  assert.doesNotMatch(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''), /instagram|threads\.net|twitter\.com|x\.com/i);
+  assert.doesNotMatch(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''), /threads\.net|twitter\.com|\/x\.com/i);
   const org = jsonLdBlocks(html)[0]['@graph'].find((node) => node['@type'] === 'Organization');
   assert.equal(org['@id'], 'https://news-chart.com/#organization');
   assert.deepEqual(org.sameAs, [
@@ -531,7 +531,7 @@ test('posts 16–20 keep their descriptions, calculators, and FAQ schema', () =>
     assert.match(html, /<nav class="postnav-cards" aria-label="更多文章">/);
     assert.match(html, /class="hk-playbook"/);
     assert.match(html, new RegExp(`src="/blog/${slug}/${meta.scripts[0]}"`));
-    assert.doesNotMatch(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''), /草案預覽|尚未上線|Local preview|Not published|ADRRR|News Lab|V14 Capital|爭取|instagram\.com|threads\.net/i, slug);
+    assert.doesNotMatch(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''), /草案預覽|尚未上線|Local preview|Not published|ADRRR|News Lab|V14 Capital|爭取|threads\.net/i, slug);
     assert.deepEqual(jsonLdBlocks(html)[0]['@graph'].find((node) => node['@type'] === 'Organization').sameAs, [
       'https://www.instagram.com/news_chart/',
       'https://www.threads.com/@news_chart',
@@ -841,6 +841,7 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
       nav,
       footer,
       ready: document.readyState,
+      scripted: document.querySelector('[data-site-header] .d')?.textContent.includes('HKT') || false,
       rows: document.querySelectorAll('#hsi-body tr, #hstech-body tr, #qqq-table tbody tr').length,
       qqqCount: document.querySelector('#qqq-table') ? (document.querySelector('#count')?.textContent || '') : '',
       qqqWraps: document.querySelectorAll('#qqq-table td.cell-wrap').length,
@@ -902,7 +903,7 @@ test('blog pages fit the viewport and the delta column is fully visible', { time
     for (let i = 0; i < 50; i++) {
       s = (await send('Runtime.evaluate', { expression: probe, returnByValue: true })).result?.value || null;
       const qqqReady = !path.includes('/qqq-nasdaq') || String(s?.qqqCount || '').includes('101 / 101');
-      if (s?.nav?.length === 5 && s.footer?.includes('/blog/') && s.scroll <= s.client + 1 && qqqReady) break;
+      if (s?.scripted && s.nav?.length === 5 && s.footer?.includes('/blog/') && s.scroll <= s.client + 1 && qqqReady) break;
       await new Promise((r) => setTimeout(r, 200));
     }
     if (path.startsWith('/blog')) assert.deepEqual(pageErrors, [], `${path} ${width} console errors`);
