@@ -767,7 +767,8 @@ class InstallTests(unittest.TestCase):
     def test_install_backs_up_installs_and_rolls_back_byte_for_byte(self):
         done = self.sh("install.sh")
         self.assertEqual(done.returncode, 0, done.stderr)
-        for name in ("supervisor.py", "publish_gate.py", "run_sync.sh", "daemon.sh"):
+        for name in ("supervisor.py", "publish_gate.py", "run_sync.sh", "daemon.sh",
+                     "ensure_running.sh", "recover_timer.sh", "recover_check.sh", "recover_once.py"):
             self.assertEqual((self.dir / name).read_bytes(), (RUNTIME / name).read_bytes(), name)
             self.assertTrue((self.dir / name).stat().st_mode & stat.S_IXUSR, name)
         env = self.dir / "runtime.env"

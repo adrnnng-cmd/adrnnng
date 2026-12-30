@@ -3,7 +3,7 @@
 #   install.sh [--dir DIR] [--dry-run]
 # Files are staged on the same filesystem and renamed into place under the .sync.lock flock (exit 75 if a collect
 # holds it). A running bash daemon keeps reading its old inode, so replacing daemon.sh is safe. Restarting
-# daemon.sh is a separate step (README.md).
+# daemon.sh is a separate step (README.md). runtime.env is left untouched when it already exists.
 set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 DIR=${HK_MOVERS_DIR:-/workspace/futu/hk-movers}
@@ -15,11 +15,28 @@ while [ $# -gt 0 ]; do
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
-FILES=(publish_gate.py run_sync.sh supervisor.py daemon.sh)
-SCRIPTS=(run_sync.sh daemon.sh install.sh rollback.sh)
+FILES=(
+  publish_gate.py run_sync.sh supervisor.py daemon.sh
+  recover.py recover_once.py recover_check.sh recover_timer.sh ensure_running.sh
+  runtime_guard.py login_readiness.py opend_login.py opend_console_login.py
+  recover-tmux.conf requirements-futu.txt
+)
+SCRIPTS=(
+  run_sync.sh daemon.sh install.sh rollback.sh
+  recover_check.sh recover_timer.sh ensure_running.sh
+)
+PYFILES=(
+  supervisor.py publish_gate.py recover.py recover_once.py runtime_guard.py
+  login_readiness.py opend_login.py opend_console_login.py
+)
+EXEC_FILES=(
+  run_sync.sh daemon.sh supervisor.py recover_once.py recover_check.sh recover_timer.sh
+  ensure_running.sh runtime_guard.py opend_login.py opend_console_login.py publish_gate.py
+  recover.py login_readiness.py
+)
 
 for f in "${SCRIPTS[@]}"; do bash -n "$HERE/$f"; done
-for f in supervisor.py publish_gate.py; do
+for f in "${PYFILES[@]}"; do
   python3 -c 'import ast,sys; ast.parse(open(sys.argv[1]).read(), sys.argv[1])' "$HERE/$f"
 done
 [ -d "$DIR" ] || { echo "no such directory: $DIR" >&2; exit 2; }
@@ -66,8 +83,13 @@ if [ -n "$NEW_ENV" ]; then
 fi
 for f in "${FILES[@]}"; do
   cp "$HERE/$f" "$DIR/.stage.$f.$$"
-  chmod 755 "$DIR/.stage.$f.$$"
+  mode=644
+  for exe in "${EXEC_FILES[@]}"; do
+    if [ "$f" = "$exe" ]; then mode=755; break; fi
+  done
+  chmod "$mode" "$DIR/.stage.$f.$$"
 done
 for f in "${FILES[@]}"; do mv -f "$DIR/.stage.$f.$$" "$DIR/$f"; done
 echo "installed. backup: $BACKUP"
 echo "rollback: bash $HERE/rollback.sh --dir $DIR $BACKUP"
+echo "start: bash $DIR/ensure_running.sh"

@@ -38,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import opend_console_login as console_login  # noqa: E402
 import opend_login  # noqa: E402
 import recover  # noqa: E402
+import runtime_guard  # noqa: E402
 
 OPEND_DIR = "/workspace/futu/opend/current"
 DAEMON = "/workspace/futu/hk-movers/daemon.sh"
@@ -225,6 +226,8 @@ def plan(world):
                 decided = stop("noop_supervisor_running", "qot_logined")
                 decided["stale_suppressed"] = True
                 return decided
+            if world.get("resume_grace"):
+                return stop("noop_resume_grace", "post_resume_sync_retry")
             if (fresh.get("age_s") or 0) < STALE_ALERT_AGE:
                 return stop("noop_stale_grace", "supervisor_already_running")
             return stop("alert_stale_while_supervisor_running", "supervisor_already_running")
@@ -320,7 +323,7 @@ def state_payload(state):
     }
 
 
-HEALTHY_ACTIONS = ("noop_supervisor_running", "start_supervisor_once", "noop_stale_grace")
+HEALTHY_ACTIONS = ("noop_supervisor_running", "start_supervisor_once", "noop_stale_grace", "noop_resume_grace")
 
 
 def _fmt(moment):
@@ -498,6 +501,7 @@ def assemble(parts):
         "pin": parts.get("pin") or "",
         "auth_material": parts.get("auth_material", True),
         "lock_held": bool(parts.get("lock_held")),
+        "resume_grace": bool(parts.get("resume_grace")),
     }
 
 
@@ -642,7 +646,8 @@ def collect_host(runtime_dir, python):
         "api_open": api_open,
         "telnet_open": telnet_open,
         "pids": _pids(),
-        "supervisor_running": _supervisor_running(),
+        "supervisor_running": _supervisor_running(runtime_dir),
+        "resume_grace": runtime_guard.resume_grace_active(runtime_dir),
         "binary_ready": (Path(OPEND_DIR) / "FutuOpenD").is_file(),
         "interpreter_ready": interpreter["ready"],
         "pane_prompt": _pane_prompt() if telnet_open else "",
@@ -665,15 +670,8 @@ def collect_host(runtime_dir, python):
     })
 
 
-def _supervisor_running():
-    pid_path = Path("/workspace/futu/hk-movers/daemon.pid")
-    if not pid_path.exists():
-        return False
-    try:
-        pid = int(pid_path.read_text().strip())
-    except (OSError, ValueError):
-        return False
-    return Path("/proc/%s" % pid).exists()
+def _supervisor_running(runtime_dir="/workspace/futu/hk-movers"):
+    return runtime_guard.supervisor_alive(runtime_dir)
 
 
 class HostEffects:
@@ -764,6 +762,7 @@ def load_world(path, runtime_dir):
     world["previous_outage_notified"] = bool(saved.get("outage_notified"))
     world["previous_freshness_state"] = saved.get("freshness_state") or ""
     world["previous_collected_at"] = saved.get("collected_at") or ""
+    world["resume_grace"] = bool(raw.get("resume_grace")) or runtime_guard.resume_grace_active(runtime_dir)
     if saved.get("fails"):
         world["fails"] = saved["fails"]
     if saved.get("last_attempt_at"):

@@ -14,10 +14,18 @@ done
 exec 9>"$DIR/.sync.lock"
 flock -n 9 || { echo "a collect holds $DIR/.sync.lock; try again when it has finished" >&2; exit 75; }
 
-for f in publish_gate.py run_sync.sh supervisor.py daemon.sh runtime.env; do
+FILES=(
+  publish_gate.py run_sync.sh supervisor.py daemon.sh
+  recover.py recover_once.py recover_check.sh recover_timer.sh ensure_running.sh
+  runtime_guard.py login_readiness.py opend_login.py opend_console_login.py
+  recover-tmux.conf requirements-futu.txt
+  runtime.env
+)
+
+for f in "${FILES[@]}"; do
   if grep -qx "$f" "$BACKUP/ABSENT"; then
     rm -f "$DIR/$f"
-  else
+  elif [ -e "$BACKUP/$f" ]; then
     cp -p "$BACKUP/$f" "$DIR/.stage.$f.$$"
     mv -f "$DIR/.stage.$f.$$" "$DIR/$f"
   fi
