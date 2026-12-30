@@ -3,6 +3,7 @@
 // name a handle, optional breadcrumbs, and NewsArticle publisher.logo /
 // article:published_time when the page already has a publish time.
 // / and /backtest/ omit twitter:site and set WebSite.author to News Chart.
+// /about/ sets WebSite.author to News Chart and keeps twitter:site.
 // No SearchAction (the site has no search URL) and no FAQPage.
 // Day-page <title>, og:title, twitter:title, and NewsArticle headline are left as
 // News Analyst wrote them.
@@ -137,6 +138,11 @@ function dropMeta(html, attr, key) {
 /** / and /backtest/ name News Chart as the public author and carry no X handle. */
 export function usesPublicAuthor(kind, url) {
   return kind === 'home' || (kind === 'section' && url === `${SITE_ORIGIN}/backtest/`);
+}
+
+/** /about/ names News Chart as WebSite.author, matching /, while keeping twitter:site. */
+export function usesNewsChartAuthor(kind, url) {
+  return usesPublicAuthor(kind, url) || (kind === 'section' && url === `${SITE_ORIGIN}/about/`);
 }
 
 function ensureMeta(html, attr, key, content) {
@@ -292,6 +298,7 @@ export function stampHtml(html, { kind = 'home', crumb = '', url = '', ymd = '' 
   if (kind === 'blog') return html;
   let out = html;
   const brandAuthor = usesPublicAuthor(kind, url);
+  const newsChartAuthor = usesNewsChartAuthor(kind, url);
   out = ensureMeta(out, 'property', 'og:locale', LOCALE);
   out = ensureMeta(out, 'property', 'og:site_name', PRODUCT_NAME);
   out = brandAuthor ? dropMeta(out, 'name', 'twitter:site') : ensureMeta(out, 'name', 'twitter:site', TWITTER_SITE);
@@ -316,7 +323,7 @@ export function stampHtml(html, { kind = 'home', crumb = '', url = '', ymd = '' 
       { name: crumb, url },
     ]));
   }
-  out = upsertJsonLd(out, 'adrnnng-site', siteGraph(brandAuthor ? PRODUCT_NAME : AUTHOR_NAME));
+  out = upsertJsonLd(out, 'adrnnng-site', siteGraph(newsChartAuthor ? PRODUCT_NAME : AUTHOR_NAME));
   return out;
 }
 
