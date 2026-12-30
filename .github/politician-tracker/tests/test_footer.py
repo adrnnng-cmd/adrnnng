@@ -16,7 +16,7 @@ SECTION_LINKS = [
     ('/movers/', '港股異動'),
     ('/politician-tracker/', '政治人物持股動向'),
     ('/backtest/', '策略回測'),
-    ('/blog/', '投資指南'),
+    ('/blog/', 'Blog'),
     ('/about/', '關於與聯絡'),
 ]
 PUBLIC_LINKS = [

@@ -16,15 +16,11 @@ export function isActive(href, path) {
 
 /**
  * Shared top menu. Labels, order, and hrefs are fixed so /news/ can match this
- * markup without reading tools.json titles. The footer keeps the same order;
- * the /blog/ footer label is 投資指南, while the top menu stays Blog.
+ * markup without reading tools.json titles. The footer uses the same labels and order.
  * `home` and `toggle` are accepted and ignored: every page shows all five links,
  * and the Menu button is in the markup (site.js only binds the click).
  */
 export const BLOG_LINK = { href: '/blog/', label: 'Blog' };
-
-/** Footer 欄目 label for /blog/. The top menu keeps BLOG_LINK. */
-export const FOOTER_BLOG_LINK = { href: BLOG_LINK.href, label: '投資指南' };
 
 export const TOP_NAV = [
   { href: '/news/', label: '晨報' },
@@ -54,7 +50,7 @@ export const ABOUT_LINK = { href: '/about/', label: '關於與聯絡' };
 
 /** Verified outbound channels, in display order. The footer and the /about/ channel grid both read this list. */
 export const PUBLIC_LINKS = [
-  { id: 'newsletter', label: '電子報', href: 'https://buttondown.com/news-chart', handle: 'Buttondown 免費訂閱' },
+  { id: 'newsletter', label: '電子報', href: 'https://buttondown.com/news-chart', handle: 'Buttondown 電子報' },
   { id: 'substack', label: 'Substack', href: 'https://newschart.substack.com/', handle: 'newschart.substack.com' },
   { id: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@news-chart', handle: '@news-chart' },
   { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/news_chart/', handle: '@news_chart' },
@@ -77,11 +73,11 @@ export function channelIcon(id, size = 16) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="${CHANNEL_PATHS[id]}"/></svg>`;
 }
 
-/** Top-menu sections in menu order, any other live registry tool, then 投資指南 and About. */
+/** Top-menu sections in menu order, any other live registry tool, then Blog and About. */
 export function footerSections(reg) {
   const inMenu = new Set(TOP_NAV.map((item) => item.href));
   const extra = reg.tools.filter((t) => t.href && !inMenu.has(t.href)).map((t) => ({ href: t.href, label: t.zh || t.title }));
-  return [...TOP_NAV.filter((item) => item !== BLOG_LINK), ...extra, FOOTER_BLOG_LINK, ABOUT_LINK];
+  return [...TOP_NAV.filter((item) => item !== BLOG_LINK), ...extra, BLOG_LINK, ABOUT_LINK];
 }
 
 /** Inner HTML of <footer data-site-footer>, the same on every page. Styles: /assets/css/footer.css. */
