@@ -470,7 +470,7 @@ def render_page(cfg: dict, payload: dict, now: datetime) -> str:
         '{"@context":"https://schema.org","@graph":['
         f'{{"@type":"Organization","@id":"{origin}/#organization","name":"News Chart","url":"{origin}/",'
         f'"logo":{{"@type":"ImageObject","url":"{origin}/assets/brand/apple-touch-icon.png","width":180,"height":180}},'
-        '"sameAs":["https://www.instagram.com/news_chart/","https://www.threads.com/@news_chart","https://www.facebook.com/profile.php?id=61598150613108","https://www.youtube.com/@news-chart","https://newschart.substack.com/"]}},'
+        '"sameAs":["https://www.instagram.com/news_chart/","https://www.threads.com/@news_chart","https://www.facebook.com/profile.php?id=61598150613108","https://www.youtube.com/@news-chart","https://newschart.substack.com/"]},'
         f'{{"@type":"WebSite","@id":"{origin}/#website","name":"News Chart","url":"{origin}/","inLanguage":"zh-Hant-HK",'
         f'"publisher":{{"@id":"{origin}/#organization"}},"author":{{"@type":"Organization","name":"ADRRR"}}}}'
         ']}</script>\n'
