@@ -50,7 +50,7 @@
 .ab-contact { padding: 32px 0 72px; border-top: 3px solid #000; scroll-margin-top: 16px; }
 .ab-contact-head { display: grid; grid-template-columns: var(--rail); gap: 14px 48px; align-items: baseline; }
 .ab-contact-head h2 { font-size: clamp(28px, 3vw, 36px); line-height: 1.3; }
-.ab-contact-head p { max-width: 46em; color: var(--text-2); font-size: 16px; line-height: 1.8; text-wrap: pretty; }
+.ab-contact-head p { max-width: 46em; color: var(--text-2); font-size: 16px; line-height: 1.8; }
 .ab-contact-head span { display: inline-block; }
 
 .ab-mail {
