@@ -11,6 +11,9 @@ both public APIs and the 5 minute cadence are not changed by anything in this di
 | `run_sync.sh` | `run_sync.sh` | One collect + publish: flock, collect with one retry, publish gate, curl PUT to KV, atomic local replace. |
 | `publish_gate.py` | new | Refuses a stale, overdue or older-than-live document before KV and before the local replace. |
 | `install.sh`, `rollback.sh` | new | Backup, atomic install and restore, under `.sync.lock`. Neither restarts anything. |
+| `ensure_running.sh` | new | Idempotent self-heal: recreate the SDK venv, keep `recover_timer.sh` alive, run one recovery pass if needed. |
+| `recover_timer.sh`, `recover_check.sh` | new | Local 5-minute recovery loop and the one-pass wrapper around `recover_once.py`. |
+| `runtime_guard.py` | new | Lock-aware liveness, venv bootstrap, resume-state, and log trim. |
 
 ## What went wrong on 2026-11-23
 
@@ -91,6 +94,7 @@ cd <this directory>            # or wherever the files were copied
 cp /path/to/repo/scripts/hk_movers_sync.py /path/to/repo/scripts/hk_movers_returns.py "$DIR/"
 bash install.sh --dry-run      # checks syntax, shows the hashes, writes nothing
 bash install.sh                # exit 75 if a collect holds .sync.lock: wait and rerun
+bash /workspace/futu/hk-movers/ensure_running.sh
 ```
 
 `install.sh` takes `.sync.lock`, copies the files it replaces to `$DIR/rollout-runtime-<UTC time>/` (with `SHA256SUMS`
@@ -125,7 +129,7 @@ before (`supervisor.py`, `publish_gate.py`, `runtime.env`). The old daemon's beh
   fresh one on its next ticks (about 5 s later; OpenD may need a few seconds to reconnect, and then the ordinary backoff
   applies). The public snapshot is as old as the pause until that collect publishes.
 * An external runner is not possible: OpenD is only reachable on `127.0.0.1` of this box.
-* The daemon does not survive a reboot (no systemd/cron on the box).
+* After a box restart, nothing is PID 1 except `tini`. Call `bash /workspace/futu/hk-movers/ensure_running.sh` from a startup hook or a rare fallback. While the box is up, `supervisor.py` and `recover_timer.sh` restart each other.
 * A document older than 210 s at publish time is rejected even when it is the only one: with OpenD down the public
   snapshot simply stays old, and the page flags it as 快照過時 in an active session.
 * History K-line quota (`100/100`) is not touched; a failed attempt can still spend quota, which is why retries back off.
@@ -137,3 +141,6 @@ before (`supervisor.py`, `publish_gate.py`, `runtime.env`). The old daemon's beh
 trees (blocked collector, TERM ignored, orphan holding the lock, child leaving its process group), resume jump, 180 s
 expiry, lock contention, backoff, publish gate, `run_sync.sh` with a stub curl, install and rollback in a temp
 directory, and the real supervisor process with a real SIGTERM. They never contact OpenD, KV or the network.
+
+`python3 -m unittest scripts/tests/test_hk_movers_ensure_running.py`: venv bootstrap from `/tmp`, pid/lock liveness,
+one recover timer, post-resume snapshot grace, supervisor restart of a dead timer, and `install.sh --dry-run`.

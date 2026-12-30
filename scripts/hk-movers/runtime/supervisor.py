@@ -29,6 +29,9 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import runtime_guard  # noqa: E402
+
 HKT = timezone(timedelta(hours=8))
 DEFAULT_DIR = "/workspace/futu/hk-movers"
 NEVER = 999999
@@ -118,8 +121,8 @@ class SystemClock:
 class Config:
     def __init__(self, directory=DEFAULT_DIR, run_sync=None, interval=300, poll=15, tick=1.0, timeout=180,
                  term_grace=15, jump=20, publish_reserve=25, backoff_base=30, backoff_max=120, settle=5,
-                 log_lines=400, always_run=False, fast_after=8 * 60, fast_timeout=75, inhibit_sleep=False,
-                 resume_window=180, resume_retry=10):
+                 log_lines=2000, always_run=False, fast_after=8 * 60, fast_timeout=75, inhibit_sleep=False,
+                 resume_window=180, resume_retry=10, watch_timer=True):
         self.dir = Path(directory)
         self.run_sync = Path(run_sync) if run_sync else self.dir / "run_sync.sh"
         self.interval = interval
@@ -139,6 +142,7 @@ class Config:
         self.inhibit_sleep = inhibit_sleep
         self.resume_window = resume_window
         self.resume_retry = resume_retry
+        self.watch_timer = watch_timer
 
     @property
     def latest(self):
@@ -300,6 +304,10 @@ class Supervisor:
         self._last_wall, self._last_mono = wall, mono
         if gap >= self.cfg.jump:
             self._resumed_mono = mono
+            try:
+                runtime_guard.write_resume_state(self.cfg.dir, gap, now=wall)
+            except OSError:
+                pass
         return gap
 
     def recently_resumed(self):
@@ -369,10 +377,28 @@ class Supervisor:
             return False, age
         return True, age
 
+    def ensure_recover_timer(self):
+        """Restart the local recovery timer if it died while this supervisor is up."""
+        if not self.cfg.watch_timer:
+            return
+        script = self.cfg.dir / "recover_timer.sh"
+        if not script.is_file():
+            return
+        if runtime_guard.timer_alive(self.cfg.dir):
+            return
+        try:
+            started = runtime_guard.start_timer(self.cfg.dir)
+        except OSError as exc:
+            self.log("recover_timer restart failed: %s" % exc)
+            return
+        if started:
+            self.log("recover_timer was not alive; started it detached")
+
     def cycle(self):
         jump = self.observe()
         if jump >= self.cfg.jump:
             self.log("clock jumped %ds ahead of the monotonic clock (host pause/resume or clock step)" % jump)
+        self.ensure_recover_timer()
         now = self.clock.wall()
         if self.cfg.inhibit_sleep:
             self.guard.update(keep_awake(datetime.fromtimestamp(now, HKT)), self.log)

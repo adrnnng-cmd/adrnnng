@@ -1,8 +1,11 @@
-# Recovery pass for approval
+# Recovery pass
 
-`recover_once.py` is the one pass a 5-minute caller would run. It is not
-installed. This tree does not create the caller. Nothing here publishes,
-kills OpenD, or runs `start_opend.sh`.
+`recover_once.py` is the one recovery pass. `recover_timer.sh` runs it locally
+every 5 minutes. `ensure_running.sh` is the idempotent entrypoint after a box
+replace or a rare fallback check: it recreates `/workspace/futu/.venv` when
+the SDK interpreter is missing, starts the timer if it is not alive, and runs
+one pass when the supervisor or quote login is not healthy. Nothing here
+publishes, kills OpenD, or runs `start_opend.sh`.
 
 Two afternoon collector starts are already confirmed: 2026-11-25 15:19:16,
 then 2026-11-25 15:26:11 (sha256 prefix `8918f1a7`). The 15:19:16 file is
@@ -34,8 +37,9 @@ start. `quote_as_of` is unknown. This pass starts `daemon.sh` only when
 4. If `/workspace/futu/.venv/bin/python` is absent, do not log in and do not
    start the daemon. Append `alert_missing_deps` with reason `venv_missing`
    and pin `futu-api==10.12.7208` from `requirements-futu.txt`. This still
-   happens on the same pass that starts OpenD. The pass does not run
-   `python -m venv` and does not run pip. The venv is not restored.
+   happens on the same pass that starts OpenD. `recover_once.py` itself does
+   not run `python -m venv` and does not run pip. `ensure_running.sh` recreates
+   the venv from `/tmp` before a pass when the interpreter is missing.
 5. If the quote check is true and `daemon.pid` is alive, do nothing. Lunch
    and a closed session are not trading-stale. `quote_as_of` is unknown.
    `updated_at_hkt` is the collector start, not an exchange as-of time.
@@ -75,6 +79,9 @@ needs a person or that has lasted. Logs of 2026-12-17/18 showed a dozen wake-ups
   passes that span 240 s inside the collect window, or 1800 s outside it (lunch, closed). It is written once per
   outage. Passes more than 450 s apart are not consecutive, so a host pause restarts the count.
 * A stale snapshot younger than 600 s is `noop_stale_grace`, not an alert.
+* After `supervisor.py` records a host pause/resume in `resume-state.json`,
+  a stale snapshot inside the 300 s grace window is `noop_resume_grace`, so
+  the post-resume quotes-only sync and retry can finish without a stuck alert.
 * Published age uses `latest.json` mtime when that is known. A collect still
   holding `.sync.lock` and still within 180 s does not raise
   `alert_stale_while_supervisor_running`.
@@ -87,9 +94,10 @@ needs a person or that has lasted. Logs of 2026-12-17/18 showed a dozen wake-ups
 
 ## External routine
 
-Adrian creates this after approval. This tree does not create it. A host
-crontab can disappear when the box is replaced, so the wake lives outside
-the box: one saved GrokBot routine, weekdays, every 5 minutes.
+The local timer is `recover_timer.sh`. A Grok Bot poll every 15 minutes is
+not required to recreate the venv, run the pass, or restart the timer.
+A remaining outside routine, if kept, only needs to notify on `notify=1`
+lines and may call `ensure_running.sh` after a box replace.
 
 The routine does four things and nothing else:
 
@@ -128,12 +136,11 @@ guess again.
 
 ## Approvals still required
 
-- Create the external 5-minute GrokBot routine above. Weekdays only, flock, no secrets in the command. Do not rely on host cron as the only wake.
 - Leave the two login variables in the existing environment. Do not add a credential file.
 - Allow one tmux session and one `FutuOpenD` only when no OpenD process exists and both ports are closed.
-- Do not grant a standing permission to kill a process, to run `start_opend.sh`, to create the venv, or to log in again after `auth_failed`, `auth_challenge`, `login_stopped`, or `authmaterialmissing`.
-- Run `install_recover.sh --apply /workspace/futu/hk-movers` only after those are accepted. The default is a dry-run. Rollback is `rollback_recover.sh --apply` and it does not stop the gateway or the daemon.
-- `recover-state.json` does not survive a replace that wipes the workspace. This pass does not claim the box comes back by itself. Missing SDK stays an alert. Missing login variables stay one sticky `authmaterialmissing` event.
+- Do not grant a standing permission to kill a process, to run `start_opend.sh`, or to log in again after `auth_failed`, `auth_challenge`, `login_stopped`, or `authmaterialmissing`.
+- After `install.sh`, run `bash /workspace/futu/hk-movers/ensure_running.sh`. That entrypoint may recreate the venv. Missing login variables stay one sticky `authmaterialmissing` event.
+- `recover-state.json` does not survive a replace that wipes the workspace. After such a replace, one `ensure_running.sh` call recreates the venv and starts the local timer.
 
 ## Quote record
 
