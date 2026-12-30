@@ -148,7 +148,6 @@ test('function routes cover the public HTML pages that need the tag', () => {
     '/backtest/',
     '/politician-tracker/',
     '/about/',
-    '/contact/',
     '/thanks/',
     '/404.html',
   ];

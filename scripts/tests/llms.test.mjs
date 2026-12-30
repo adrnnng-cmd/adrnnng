@@ -30,6 +30,6 @@ test('llms.txt keeps News Chart branding and drops retired names', () => {
   assert.match(llms, /News Chart/);
   assert.match(llms, /港股美股早報，每朝 9 點前/);
   assert.doesNotMatch(llms, /ADRRR|News Lab|V14 Capital/i);
-  assert.match(llms, /https:\/\/news-chart\.com\/contact\//);
+  assert.match(llms, /https:\/\/news-chart\.com\/about\/#contact\)/);
   assert.match(llms, /info@news-chart\.com/);
 });
