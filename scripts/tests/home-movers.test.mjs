@@ -290,7 +290,7 @@ test('home doors lay out 2x2 at 1280 and one column at 390 with no overflow, cli
   assert.equal(head.h1, '今日港股異動｜升幅榜、跌幅榜與板塊熱力圖');
   assert.equal(head.sub, '港股異動與板塊熱力圖');
   assert.deepEqual(head.nav, ['晨報>/news/', '港股異動>/movers/', '政治人物持股動向>/politician-tracker/', '策略回測>/backtest/', 'Blog>/blog/']);
-  assert.deepEqual(head.footer, [...head.nav, '關於與聯絡>/about/']);
+  assert.deepEqual(head.footer, ['晨報>/news/', '港股異動>/movers/', '政治人物持股動向>/politician-tracker/', '策略回測>/backtest/', '投資指南>/blog/', '關於與聯絡>/about/']);
   await shot(sub, 'movers-subpage-1280.png', 'top');
   await sub.close();
 

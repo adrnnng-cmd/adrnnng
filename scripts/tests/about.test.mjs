@@ -84,7 +84,9 @@ test('the contact section publishes the inbox, reply time, three categories, cha
   const grid = /<ul class="ab-channels" data-channels>([\s\S]*?)<\/ul>/.exec(contact)[1];
   assert.deepEqual([...grid.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), PUBLIC_LINKS.map((link) => link.href));
   for (const href of SAME_AS) assert.ok(grid.includes(`href="${href}"`), href);
-  for (const text of ['@news_chart', '@news-chart', 'newschart.substack.com', 'News Chart']) assert.ok(grid.includes(`<span>${text}</span>`), text);
+  for (const text of ['@news_chart', '@news-chart', 'newschart.substack.com', 'News Chart', 'Buttondown 免費訂閱']) assert.ok(grid.includes(`<span>${text}</span>`), text);
+  assert.match(grid, /<b>電子報<\/b>/);
+  assert.doesNotMatch(grid, /Newsletter|Buttondown 電子報/);
   assert.equal((grid.match(/<svg /g) || []).length, 6);
   assert.doesNotMatch(html, SIMPLIFIED);
   assert.doesNotMatch(html, /\bfutu\b|富途|\byahoo\b|雅虎/i);
@@ -299,7 +301,8 @@ test('About and Contact renders at phone and desktop widths, with balanced grids
     assert.equal(new Set(s.topics.map((b) => b.h)).size === 1 || width < 768, true, `${width} categories share a height`);
     assert.equal(rows(s.channels), width >= 768 ? 2 : 6, `${width} channel grid`);
     assert.equal(rows(s.footerCols), width >= 1280 ? 1 : width >= 768 ? 2 : 3, `${width} footer columns`);
-    assert.deepEqual(s.footerSections, ['晨報>/news/', '港股異動>/movers/', '政治人物持股動向>/politician-tracker/', '策略回測>/backtest/', 'Blog>/blog/', '關於與聯絡>/about/']);
+    assert.deepEqual(s.footerSections, ['晨報>/news/', '港股異動>/movers/', '政治人物持股動向>/politician-tracker/', '策略回測>/backtest/', '投資指南>/blog/', '關於與聯絡>/about/']);
+    assert.deepEqual(s.navLinks, ['晨報>/news/', '港股異動>/movers/', '政治人物持股動向>/politician-tracker/', '策略回測>/backtest/', 'Blog>/blog/']);
     assert.deepEqual(s.footerChannels, PUBLIC_LINKS.map((link) => `${link.label}>${link.href}`));
     assert.deepEqual(s.footerFine, ['關於與聯絡>/about/']);
     assert.ok(s.tap >= 44, `${width} footer rows are ${s.tap}px tall`);
