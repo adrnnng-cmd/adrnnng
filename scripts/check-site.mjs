@@ -171,7 +171,7 @@ const llmsPath = join(ROOT, 'llms.txt');
 if (!existsSync(llmsPath)) err('llms.txt missing');
 else {
   const llms = readFileSync(llmsPath, 'utf8');
-  for (const needle of ['Backtest', 'Politician Tracker', 'Morning Report', '/hsi-lab/', '/news/feed.xml', 'no site search', 'News Chart', '港股美股早報，每朝 9 點前', 'https://news-chart.com/contact/', 'info@news-chart.com']) {
+  for (const needle of ['Backtest', 'Politician Tracker', 'Morning Report', '/hsi-lab/', '/news/feed.xml', 'no site search', 'News Chart', '港股美股早報，每朝 9 點前', 'https://news-chart.com/about/#contact', 'info@news-chart.com']) {
     if (!llms.includes(needle)) err(`llms.txt must mention ${needle}`);
   }
   for (const banned of ['ADRRR', 'News Lab', 'V14 Capital']) {
@@ -200,7 +200,6 @@ const indexable = [
   ['politician-tracker/index.html', `${SITE_ORIGIN}/politician-tracker/`],
   ['movers/index.html', `${SITE_ORIGIN}/movers/`],
   ['about/index.html', `${SITE_ORIGIN}/about/`],
-  ['contact/index.html', `${SITE_ORIGIN}/contact/`],
 ];
 const titles = [];
 for (const [file, canonical] of indexable) {
@@ -225,8 +224,8 @@ for (const [file, canonical] of indexable) {
     if (!html.includes(`name="${name}"`)) err(`${file}: missing ${name}`);
   }
   if (!html.includes('property="og:locale" content="zh_HK"')) err(`${file}: missing og:locale zh_HK`);
-  // /, /backtest/, /movers/, and /contact/ omit twitter:site. Every other indexable page still names @adrnnng.
-  if (file === 'index.html' || file === 'backtest/index.html' || file === 'movers/index.html' || file === 'contact/index.html') {
+  // /, /backtest/, and /movers/ omit twitter:site. Every other indexable page still names @adrnnng.
+  if (file === 'index.html' || file === 'backtest/index.html' || file === 'movers/index.html') {
     if (/name="twitter:site"/i.test(html)) err(`${file}: must not set twitter:site`);
   } else if (!html.includes('name="twitter:site" content="@adrnnng"')) {
     err(`${file}: missing twitter:site @adrnnng`);
@@ -247,40 +246,29 @@ for (const [file, canonical] of indexable) {
   if (/\bnoindex\b/i.test(html)) err(`${file}: must not set noindex`);
 }
 {
-  const contact = existsSync(join(ROOT, 'contact/index.html')) ? readFileSync(join(ROOT, 'contact/index.html'), 'utf8') : '';
-  if (!contact) err('contact/index.html missing');
-  else {
-    for (const needle of [
-      'mailto:info@news-chart.com',
-      '複製電郵',
-      '讀者報錯與功能建議',
-      '商業合作與贊助查詢',
-      '媒體與其他查詢',
-      '一般於 2–3 個工作天內回覆',
-      'News Chart 僅提供公開市場資訊與研究工具，不提供個人投資意見、買賣建議或個別持倉諮詢。',
-      'https://www.instagram.com/news_chart/',
-      'https://www.threads.com/@news_chart',
-      'https://www.facebook.com/profile.php?id=61598150613108',
-      'https://www.youtube.com/@news-chart',
-      'https://newschart.substack.com/',
-      '/assets/js/site.js',
-      'data-site-footer',
-    ]) {
-      if (!contact.includes(needle)) err(`contact/index.html must include ${needle}`);
-    }
-    if (/\bADRRR\b/.test(contact)) err('contact/index.html must not use ADRRR branding');
-    if (/\bfutu\b|富途|\byahoo\b|雅虎/i.test(contact)) err('contact/index.html must not name a quote vendor');
-    const simplified = contact.match(/[价涨额汇资业医药网专这们两东车银证债险类盘场营续]/);
-    if (simplified) err(`contact/index.html has simplified character ${simplified[0]}`);
+  const about = readFileSync(join(ROOT, 'about/index.html'), 'utf8');
+  for (const needle of [
+    'id="contact"',
+    'href="mailto:info@news-chart.com"',
+    '複製電郵',
+    '讀者報錯與功能建議',
+    '商業合作與贊助查詢',
+    '媒體與其他查詢',
+    '一般於 2–3 個工作天內回覆',
+    'News Chart 僅提供公開市場資訊與研究工具，不提供個人投資意見、買賣建議或個別持倉諮詢。',
+    '/assets/js/about.js',
+  ]) {
+    if (!about.includes(needle)) err(`about/index.html must include ${needle}`);
   }
-  const movers = readFileSync(join(ROOT, 'movers/index.html'), 'utf8');
-  if (!movers.includes('/assets/js/site.js') || !movers.includes('data-site-footer')) err('movers/index.html must load the shared site footer');
-  if (!movers.includes('href="/contact/"')) err('movers/index.html footer must link /contact/');
-  const footerChrome = readFileSync(join(ROOT, 'assets/js/chrome-html.js'), 'utf8');
-  if (!footerChrome.includes('href="/contact/"') || !footerChrome.includes('聯絡我們')) err('shared footer must include 聯絡我們 -> /contact/');
-  if (/instagram\.com|threads\.com|facebook\.com|(?:^|[^a-z])x\.com|twitter\.com/i.test(footerChrome)) {
-    err('shared footer must not add Instagram, Threads, Facebook, or X links');
-  }
+  if (/\bfutu\b|富途|\byahoo\b|雅虎/i.test(about)) err('about/index.html must not name a quote vendor');
+  const simplified = about.match(/[价涨额汇资业医药网专这们两东车银证债险类盘场营续]/);
+  if (simplified) err(`about/index.html has simplified character ${simplified[0]}`);
+  if (existsSync(join(ROOT, 'contact'))) err('contact/ is merged into /about/#contact; a file there would shadow the redirect');
+}
+for (const f of files.filter((f) => f.endsWith('.html') && !rel(f).startsWith('scripts/tests/'))) {
+  const html = readFileSync(f, 'utf8');
+  if (/<footer\b[^>]*\bdata-site-footer\b/.test(html) && /<\/head>/i.test(html) && !html.includes('href="/assets/css/footer.css"')) err(`${rel(f)}: a page with the shared footer must load /assets/css/footer.css`);
+  if (/href="\/contact\/?"/.test(html)) err(`${rel(f)}: link /about/ or /about/#contact, not /contact/`);
 }
 if (new Set(titles.filter(Boolean)).size !== titles.filter(Boolean).length) err(`page titles must be unique: ${titles.join(' | ')}`);
 if (existsSync(notFound) && !/\bnoindex\b/i.test(readFileSync(notFound, 'utf8'))) err('404.html should stay noindex');

@@ -16,7 +16,8 @@ const OLD = join(root, 'scripts/tests/fixtures/pre-static');
 const SHOT_DIR = process.env.STATIC_SHOT_DIR || '';
 const CANONICAL = ['/backtest/', '/movers/', '/politician-tracker/', '/news/'];
 const PUBLIC = PUBLIC_LINKS.map((link) => link.href);
-const FOOTER = [...CANONICAL, '/blog/', ...PUBLIC, '/about/', '/contact/'];
+const FOOTER = ['/', '/news/', '/movers/', '/politician-tracker/', '/backtest/', '/blog/', '/about/', ...PUBLIC, '/about/'];
+const FOOTER_TWICE = ['/about/']; // in the section list and again in the fine print
 
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -205,7 +206,7 @@ const SNAPSHOT = `(() => {
   };
 })()`;
 
-const hydrated = `document.querySelector('[data-site-header] .d')?.textContent.includes('HKT') && document.querySelectorAll('#tools .door-photo img').length === 4 && [...document.querySelectorAll('#tools .door-photo img')].every((i) => i.complete) && document.querySelector('[data-site-footer] .row')`;
+const hydrated = `document.querySelector('[data-site-header] .d')?.textContent.includes('HKT') && document.querySelectorAll('#tools .door-photo img').length === 4 && [...document.querySelectorAll('#tools .door-photo img')].every((i) => i.complete) && document.querySelector('[data-site-footer] .sf-top')`;
 
 const dupes = (list) => list.filter((h, i) => list.indexOf(h) !== i);
 
@@ -269,7 +270,7 @@ test('scripting on: links stay where they are, none is duplicated or removed, la
     const removed = await page.evaluate('window.__removed');
     assert.deepEqual(removed.filter((h) => CANONICAL.includes(h) && !h.startsWith('#')).sort(), [], `${name}: no card or chrome link was ever removed from the page`);
     const maxes = await page.evaluate('window.__max');
-    for (const [key, n] of Object.entries(maxes)) assert.equal(n, 1, `${name}: ${key} existed ${n} times at once`);
+    for (const [key, n] of Object.entries(maxes)) assert.equal(n, key === 'f:/about/' ? 2 : 1, `${name}: ${key} existed ${n} times at once`);
     assert.equal(s.masthead.h, before.masthead.h, `${name}: masthead height does not move`);
     assert.ok(s.rects.every((r, i) => Math.abs(r.h - before.rects[i].h) <= 16), `${name}: card heights stay within 16px of the no-script layout`);
     assert.deepEqual(s.rects.map((r) => [r.x, r.w]), before.rects.map((r) => [r.x, r.w]), `${name}: cards keep their columns and widths`);
@@ -295,19 +296,20 @@ test('scripting on: links stay where they are, none is duplicated or removed, la
   }
 });
 
-test('an empty shared shell still receives the same scripted header and footer, with the current page marked', { timeout: 120000 }, async (t) => {
+test('an empty shared shell receives the scripted header and footer, and a section page marks itself', { timeout: 120000 }, async (t) => {
   const { tab } = await launch(t);
-  const page = await tab({ path: '/backtest/', width: 390, height: 844, mobile: true });
-  await page.waitFor(`document.querySelector('[data-site-header] .d')?.textContent.includes('HKT')`, 'header hydrated');
-  await settle(500);
-  const s = await page.evaluate(`({ header: [...document.querySelectorAll('[data-site-header] a')].map((a) => a.getAttribute('href')), footer: [...document.querySelectorAll('[data-site-footer] .row a')].map((a) => a.getAttribute('href')), current: [...document.querySelectorAll('[aria-current="page"]')].map((a) => a.getAttribute('href')), toggles: document.querySelectorAll('.nav-toggle').length })`);
-  assert.deepEqual(dupes(s.header), []);
-  assert.deepEqual(s.footer, [...CANONICAL, '/blog/']);
-  assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('[data-site-footer] .fine a')].map((a) => a.getAttribute('href'))`), ['/about/', '/contact/']);
-  assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('[data-site-footer] .site-links a')].map((a) => a.textContent + '>' + a.getAttribute('href') + '>' + a.getAttribute('target') + '>' + a.getAttribute('rel'))`), PUBLIC_LINKS.map((link) => `${link.label}>${link.href}>_blank>noopener noreferrer`));
-  assert.deepEqual(s.current, ['/backtest/']);
-  assert.equal(s.toggles, 1);
-  await page.close();
+  for (const [path, current] of [['/thanks/', []], ['/backtest/', ['/backtest/']]]) {
+    const page = await tab({ path, width: 390, height: 844, mobile: true });
+    await page.waitFor(`document.querySelector('[data-site-header] .d')?.textContent.includes('HKT')`, `${path} header hydrated`);
+    await settle(500);
+    const s = await page.evaluate(`({ header: [...document.querySelectorAll('[data-site-header] a')].map((a) => a.getAttribute('href')), footer: [...document.querySelectorAll('[data-site-footer] a')].map((a) => a.getAttribute('href')), current: [...document.querySelectorAll('[data-site-header] [aria-current="page"]')].map((a) => a.getAttribute('href')), toggles: document.querySelectorAll('.nav-toggle').length })`);
+    assert.deepEqual(dupes(s.header), [], path);
+    assert.deepEqual(s.footer, FOOTER, path);
+    assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('.sf-channels a')].map((a) => a.textContent + '>' + a.getAttribute('href') + '>' + a.getAttribute('target') + '>' + a.getAttribute('rel') + '>' + a.querySelectorAll('svg').length)`), PUBLIC_LINKS.map((link) => `${link.label}>${link.href}>_blank>noopener noreferrer>1`), path);
+    assert.deepEqual(s.current, current, path);
+    assert.equal(s.toggles, 1, path);
+    await page.close();
+  }
 });
 
 test('caches from before the change: old script + new HTML, new script + old HTML, a registry with an extra tool', { timeout: 180000 }, async (t) => {
@@ -341,7 +343,7 @@ test('caches from before the change: old script + new HTML, new script + old HTM
   assert.deepEqual(dupes(v2.s.header), []);
   assert.equal(v2.s.toggles, 1);
   assert.deepEqual(v2.errors, []);
-  for (const [k, n] of Object.entries(v2.max)) assert.equal(n, 1, `${k} existed ${n} times`);
+  for (const [k, n] of Object.entries(v2.max)) assert.equal(n, k === 'f:/about/' ? 2 : 1, `${k} existed ${n} times`);
 
   // 3. A later visit: everything new and cached together.
   const v3 = await visit();
@@ -369,6 +371,16 @@ test('caches from before the change: old script + new HTML, new script + old HTM
   assert.deepEqual(v5.s.doors, CANONICAL, 'the four sections are the cover doors');
   assert.equal(v5.s.toggles, 1);
   assert.ok(requests.length > 0);
+});
+
+test('a registry tool missing from the committed footer is added by the current script', { timeout: 60000 }, async (t) => {
+  const { tab } = await launch(t, { html: 'new', site: 'new', home: 'new', registry: 'extra' });
+  const page = await tab();
+  await page.waitFor(`document.querySelector('[data-site-footer] a[href="/fx-lab/"]')?.textContent === 'FX Lab'`, 'footer rebuilt');
+  const { footer } = await page.evaluate(SNAPSHOT);
+  assert.deepEqual(footer.filter((href) => href !== '/fx-lab/'), FOOTER);
+  assert.deepEqual(dupes(footer), FOOTER_TWICE);
+  await page.close();
 });
 
 test('reload and Back keep one copy of every link', { timeout: 120000 }, async (t) => {

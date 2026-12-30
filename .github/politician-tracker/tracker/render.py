@@ -3,6 +3,7 @@ from __future__ import annotations
 import statistics
 from datetime import date, datetime, timedelta
 from html import escape
+from pathlib import Path
 
 from .model import band_min, display_ticker, parse_date
 
@@ -156,12 +157,6 @@ a.badge.vip{text-decoration:none}a.badge.vip:hover{background:#333}
 .disc{margin-top:30px;padding:14px 16px;background:var(--off);border-left:2px solid #000;font-size:12.5px;color:var(--ink2);line-height:1.7}
 .data-feed{margin:28px 0 0;font-size:12px;color:var(--mut)}
 .data-feed a{color:var(--link);text-decoration:underline;text-underline-offset:3px}
-.site-footer{margin-top:40px;border-top:3px solid #000;padding:14px 0 50px;font-size:12px;color:var(--mut);line-height:1.7;background:var(--bg)}
-.site-footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px;align-items:baseline}
-.site-footer a{color:var(--ink2);text-decoration:none}
-.site-footer a:hover{text-decoration:underline}
-.site-footer .site-links a,.site-footer .site-links a:hover{color:var(--link);text-decoration:underline;text-underline-offset:3px}
-.site-footer .fine,.site-footer .site-links{width:100%}
 .psel{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);font-weight:600;letter-spacing:.04em}
 .psel select{font-weight:600;max-width:240px}
 .more{display:block;margin:14px auto 0;font:600 13px var(--sans);background:#fff;color:var(--ink);border:1px solid var(--ink);border-radius:2px;padding:10px 18px;cursor:pointer}
@@ -335,19 +330,10 @@ TOP_NAV = (
     ("/blog/", "Blog"),
 )
 
-# Same anchors as footerInner() in assets/js/chrome-html.js. The tracker does not load
-# theme.css, so the matching rules live in CSS above. data.json stays outside this
+# The shared footer, generated from footerInner() in assets/js/chrome-html.js by
+# scripts/static-chrome.mjs. Do not edit footer.html by hand. data.json stays outside this
 # footer: site.js replaces the footer when its anchors differ from footerInner().
-SHARED_FOOTER = """<footer class="site-footer" data-site-footer>
-<div class="wrap">
-  <div class="row">
-    <span>ADRRR · Hong Kong · News Chart</span>
-    <span><a href="/backtest/">Backtest</a> · <a href="/movers/">港股異動</a> · <a href="/politician-tracker/">Politician Tracker</a> · <a href="/news/">Morning Report</a> · <a href="/blog/">Blog</a></span>
-  </div>
-  <div class="site-links"><a href="https://buttondown.com/news-chart" target="_blank" rel="noopener noreferrer">Newsletter</a> · <a href="https://www.youtube.com/@news-chart" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="https://newschart.substack.com/" target="_blank" rel="noopener noreferrer">Substack</a></div>
-  <div class="fine">Research and education only. Not investment advice. Backtests are hypothetical and do not predict future results. <a href="/about/">About</a> · <a href="/contact/">聯絡我們</a></div>
-</div>
-</footer>"""
+SHARED_FOOTER = Path(__file__).with_name("footer.html").read_text(encoding="utf-8").strip()
 
 
 def _top_nav(path: str) -> str:
@@ -470,7 +456,7 @@ def render_page(cfg: dict, payload: dict, now: datetime) -> str:
         '{"@context":"https://schema.org","@graph":['
         f'{{"@type":"Organization","@id":"{origin}/#organization","name":"News Chart","url":"{origin}/",'
         f'"logo":{{"@type":"ImageObject","url":"{origin}/assets/brand/apple-touch-icon.png","width":180,"height":180}},'
-        '"sameAs":["https://www.instagram.com/news_chart/","https://www.threads.com/@news_chart","https://www.facebook.com/profile.php?id=61598150613108","https://www.youtube.com/@news-chart","https://newschart.substack.com/"]}},'
+        '"sameAs":["https://www.instagram.com/news_chart/","https://www.threads.com/@news_chart","https://www.facebook.com/profile.php?id=61598150613108","https://www.youtube.com/@news-chart","https://newschart.substack.com/"]},'
         f'{{"@type":"WebSite","@id":"{origin}/#website","name":"News Chart","url":"{origin}/","inLanguage":"zh-Hant-HK",'
         f'"publisher":{{"@id":"{origin}/#organization"}},"author":{{"@type":"Organization","name":"ADRRR"}}}}'
         ']}</script>\n'
@@ -486,6 +472,7 @@ def render_page(cfg: dict, payload: dict, now: datetime) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
 <link rel="stylesheet" href="/assets/css/newsletter.css">
+<link rel="stylesheet" href="/assets/css/footer.css">
 <style>{CSS}</style></head>
 <body data-today="{today.isoformat()}">
 <header class="mast" data-site-header><div class="wrap mast-in">

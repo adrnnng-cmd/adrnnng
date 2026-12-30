@@ -1,7 +1,6 @@
 /* Backtest workspace on the shared light chrome. */
 
 .bt-page { background: var(--bg); }
-.bt-page .site-footer { margin-top: 48px; }
 
 .bt, .bt-page .nl-card { min-width: 0; }
 .bt { width: 100%; max-width: 1360px; margin: 0 auto; padding: 24px 20px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }

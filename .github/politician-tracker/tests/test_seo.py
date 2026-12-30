@@ -1,5 +1,7 @@
 """The tracker page is indexable unless site.noindex is turned back on."""
 
+import json
+import re
 import unittest
 from datetime import datetime
 
@@ -53,6 +55,8 @@ class SeoTests(unittest.TestCase):
         self.assertIn('"@type":"Organization"', html)
         self.assertIn('"@type":"WebSite"', html)
         self.assertIn('"sameAs":["https://www.instagram.com/news_chart/","https://www.threads.com/@news_chart","https://www.facebook.com/profile.php?id=61598150613108","https://www.youtube.com/@news-chart","https://newschart.substack.com/"]', html)
+        for block in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S):
+            json.loads(block)
         self.assertNotIn('SearchAction', html)
         self.assertNotIn('FAQPage', html)
 
