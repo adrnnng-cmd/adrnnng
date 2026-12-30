@@ -8,7 +8,7 @@ import { extname, join, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { applyHeaders } from '../headers.mjs';
-import { SAME_AS, siteGraph, stampHtml } from '../seo-meta.mjs';
+import { PRODUCT_NAME, SAME_AS, siteGraph, stampHtml } from '../seo-meta.mjs';
 import { buildSitemaps, extractLocs, isNoindexHtml } from '../sitemap.mjs';
 import { PUBLIC_LINKS } from '../../assets/js/chrome-html.js';
 import { copyText, fallbackCopy } from '../../assets/js/about.js';
@@ -19,7 +19,7 @@ const read = (rel) => readFileSync(join(root, rel), 'utf8');
 // The owner-approved About body. Paragraph breaks are allowed; wording is not.
 const APPROVED_BODY =
   '在資訊充斥、雜音不斷的時代，News Chart 希望為香港投資者與交易者提供優質、清晰的財經資訊。我們將新聞、圖表與實用工具集中於一個容易使用的平台，讓讀者更方便掌握市場，把時間留給分析與判斷。'
-  + '本站由 ADRRR 編寫，公開提供港股與美股盤前晨報、港股異動觀察及策略回測，內容免費閱覽，亦可免費訂閱電子報。'
+  + '本站由 News Chart 編寫，公開提供港股與美股盤前晨報、港股異動觀察及策略回測，內容免費閱覽，亦可免費訂閱電子報。'
   + '晨報整理公開報道與市場數據，每朝 9 點前更新；部分圖表及指標由本站自行計算，並會說明來源與算法，並非官方數字。'
   + '內容屬研究與參考用途，不構成針對個人的投資建議。';
 
@@ -60,8 +60,11 @@ test('About page metadata, breadcrumb, canonical and JSON-LD', () => {
   assert.match(html, /data-newsletter="off"/);
   assert.doesNotMatch(html, /<form\b/i);
   const site = JSON.parse(/<script type="application\/ld\+json" id="adrnnng-site">([\s\S]*?)<\/script>/.exec(html)[1]);
-  assert.deepEqual(site, siteGraph());
+  assert.deepEqual(site, siteGraph(PRODUCT_NAME));
+  assert.equal(site['@graph'].find((node) => node['@type'] === 'WebSite').author.name, 'News Chart');
   assert.deepEqual(site['@graph'].find((node) => node['@type'] === 'Organization').sameAs, SAME_AS);
+  assert.doesNotMatch(html, /\bADRRR\b/);
+  assert.match(html, /name="twitter:site" content="@adrnnng"/);
   assert.equal(stampHtml(html, { kind: 'section', crumb: '關於與聯絡', url: 'https://news-chart.com/about/' }), html, 'the assemble step has nothing to change');
 });
 
