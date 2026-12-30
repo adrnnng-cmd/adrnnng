@@ -50,7 +50,7 @@ export const ABOUT_LINK = { href: '/about/', label: '關於與聯絡' };
 
 /** Verified outbound channels, in display order. The footer and the /about/ channel grid both read this list. */
 export const PUBLIC_LINKS = [
-  { id: 'newsletter', label: 'Newsletter', href: 'https://buttondown.com/news-chart', handle: 'Buttondown 電子報' },
+  { id: 'newsletter', label: '電子報', href: 'https://buttondown.com/news-chart', handle: 'Buttondown 電子報' },
   { id: 'substack', label: 'Substack', href: 'https://newschart.substack.com/', handle: 'newschart.substack.com' },
   { id: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@news-chart', handle: '@news-chart' },
   { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/news_chart/', handle: '@news_chart' },

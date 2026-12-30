@@ -127,7 +127,7 @@ that attribute and `aria-expanded`. `/news/` is owned by News Analyst and should
 
 The footer is one block on every page, from `footerInner()` in `assets/js/chrome-html.js`, styled by
 `assets/css/footer.css`: the wordmark and tagline, 欄目 (the top-menu sections, any other live registry tool,
-Blog, 關於與聯絡 `/about/`), 官方頻道 (`PUBLIC_LINKS`: Newsletter, Substack, YouTube, Instagram, Facebook,
+Blog, 關於與聯絡 `/about/`), 官方頻道 (`PUBLIC_LINKS`: 電子報, Substack, YouTube, Instagram, Facebook,
 Threads, each with an inline SVG icon), then the disclaimer and one 關於與聯絡 link. `footer.css` does not
 depend on `theme.css`, so any page can load it.
 

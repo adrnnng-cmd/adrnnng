@@ -80,7 +80,7 @@ test('the footer has the brand block, every section, all six channels with icons
     '晨報 /news/', '港股異動 /movers/', '政治人物持股動向 /politician-tracker/', '策略回測 /backtest/', 'Blog /blog/', '關於與聯絡 /about/',
   ]);
   assert.deepEqual(PUBLIC_LINKS.map((link) => `${link.label} ${link.href}`), [
-    'Newsletter https://buttondown.com/news-chart',
+    '電子報 https://buttondown.com/news-chart',
     'Substack https://newschart.substack.com/',
     'YouTube https://www.youtube.com/@news-chart',
     'Instagram https://www.instagram.com/news_chart/',
@@ -94,6 +94,9 @@ test('the footer has the brand block, every section, all six channels with icons
   const fine = footer.slice(footer.indexOf('class="sf-fine"'));
   assert.match(fine, /不構成投資建議/);
   assert.deepEqual(hrefs(fine), ['/about/']);
+  assert.match(footer, /<a href="\/blog\/">Blog<\/a>/);
+  assert.match(footer, /<span>電子報<\/span>/);
+  assert.doesNotMatch(footer, />Newsletter</);
   assert.doesNotMatch(footer, /\/contact\/|聯絡我們|ADRRR|adrnnng|News Lab|V14 Capital|\/\/(?:www\.)?(?:x|twitter)\.com/i);
 });
 
