@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-01T03:03:39+00:00",
+ "generated_at": "2027-01-02T02:51:14+00:00",
  "source": {
   "name": "Daily history",
   "note": "Daily OHLCV, cash dividends and splits, refreshed on a schedule. Prices are split-adjusted as delivered; dividend adjustment is applied in the browser."
@@ -154,7 +154,7 @@
    "first": "1990-01-02",
    "last": "2026-12-31",
    "bars": 9318,
-   "last_close": 27264.361328,
+   "last_close": 27264.359375,
    "change_pct": -1.055,
    "adj_check": 0.0,
    "stale": false
@@ -178,16 +178,16 @@
   {
    "symbol": "2800.HK",
    "file": "2800.HK.csv",
-   "name": "Tracker Fund Of Hong Kong",
+   "name": "Tracker Fund of Hong Kong",
    "group": "Indices & ETFs",
    "exchange": "HKSE",
    "currency": "HKD",
    "type": "ETF",
    "first": "2008-01-02",
-   "last": "2026-12-30",
-   "bars": 4681,
-   "last_close": 22.92,
-   "change_pct": 1.147,
+   "last": "2026-12-31",
+   "bars": 4682,
+   "last_close": 22.9,
+   "change_pct": -0.087,
    "adj_check": 1e-06,
    "stale": false
   },
@@ -284,7 +284,7 @@
    "bars": 9318,
    "last_close": 1326.72998,
    "change_pct": -0.935,
-   "adj_check": 1e-06,
+   "adj_check": 2e-06,
    "stale": false
   },
   {
@@ -744,10 +744,10 @@
    "currency": "USD",
    "type": "CRYPTOCURRENCY",
    "first": "2014-09-17",
-   "last": "2026-12-30",
-   "bars": 4488,
-   "last_close": 49938.203125,
-   "change_pct": 3.966,
+   "last": "2026-12-31",
+   "bars": 4489,
+   "last_close": 49323.1875,
+   "change_pct": -1.232,
    "adj_check": 0.0,
    "stale": false
   },
@@ -760,10 +760,10 @@
    "currency": "USD",
    "type": "CRYPTOCURRENCY",
    "first": "2017-11-09",
-   "last": "2026-12-30",
-   "bars": 3339,
-   "last_close": 1594.556885,
-   "change_pct": 3.797,
+   "last": "2026-12-31",
+   "bars": 3340,
+   "last_close": 1597.609375,
+   "change_pct": 0.191,
    "adj_check": 0.0,
    "stale": false
   }
